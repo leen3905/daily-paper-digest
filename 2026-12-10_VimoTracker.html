@@ -1,0 +1,1209 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-active-lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VimoTracker - Daily Paper Digest</title>
+  <style>
+    :root {
+      --bg-page: #faf9f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --text-main: #1f2328;
+      --text-muted: #57606a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-teal: #0f766e;
+      --accent-teal-soft: #f0fdfa;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fffbeb;
+      --border: #e5e2dc;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.82;
+      font-size: 16.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 22px 80px;
+    }
+
+    .toc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .toc-bar a {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .toc-bar a.primary { background: var(--accent-soft); color: var(--accent); }
+    .toc-bar a:hover { background: var(--accent); color: #ffffff; }
+
+    .selection-note {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .selection-note strong { color: var(--text-main); }
+
+    header.paper-header {
+      margin-bottom: 34px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge { font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .badge.teal { background: var(--accent-teal-soft); color: var(--accent-teal); }
+    .badge.amber { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge.neutral { background: var(--bg-subtle); color: var(--text-muted); }
+
+    h1.paper-title {
+      font-family: "Noto Serif TC", Georgia, "Times New Roman", serif;
+      font-size: 1.9rem;
+      line-height: 1.32;
+      margin: 0 0 12px;
+      color: #111827;
+    }
+
+    .paper-subtitle { font-size: 1.06rem; color: var(--text-muted); margin: 0 0 18px; }
+    .authors { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 18px; }
+    .resource-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .resource-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    section { margin-bottom: 42px; }
+
+    h2 {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.42rem;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .read-time {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    h3 { font-size: 1.12rem; margin: 24px 0 10px; color: #1e293b; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    .callout {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 20px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .callout.teal { border-left-color: var(--accent-teal); }
+    .callout.amber { border-left-color: var(--accent-amber); }
+    .callout-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; color: var(--accent); }
+    .callout.teal .callout-title { color: var(--accent-teal); }
+    .callout.amber .callout-title { color: var(--accent-amber); }
+
+    .quick-read-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent-teal);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      margin: 28px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-read-card.trend { border-top-color: var(--accent-amber); }
+
+    .quick-read-card h3.qr-title {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.32rem;
+      margin: 10px 0 8px;
+      color: #111827;
+    }
+
+    .figure-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 24px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      cursor: zoom-in;
+      border-radius: 6px;
+    }
+
+    .svg-scroll svg { width: 100%; height: auto; display: block; }
+
+    .svg-hint {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .figure-caption { margin-top: 12px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+
+    .svg-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-modal.open { display: flex; }
+
+    .svg-modal-inner {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 1100px;
+      max-height: 90vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .svg-modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+
+    .formula-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .formula-row { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+
+    .math-eq {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 1.16rem;
+      line-height: 1.5;
+      color: #111827;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px 0;
+    }
+
+    .math-var { font-style: italic; }
+    .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid #111827; padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; line-height: 1; }
+    .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; margin: 20px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: #111827; }
+    tr:last-child td { border-bottom: none; }
+    .highlight-row { background: var(--accent-soft); font-weight: 600; }
+
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+    .glossary-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+    .glossary-term { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 0.95rem; }
+
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.84rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 14px 10px 64px; }
+      main { padding: 22px 16px 64px; }
+      h1.paper-title { font-size: 1.52rem; }
+      h2 { font-size: 1.24rem; }
+      .figure-card, .quick-read-card { padding: 15px 13px; }
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.05rem; }
+    }
+
+    @media print {
+      .topbar, .toc-bar, .svg-hint, .svg-modal { display: none !important; }
+      body { background: #ffffff; font-size: 11pt; }
+      main { max-width: 100%; padding: 0; }
+      .figure-card, .callout, .formula-box, .quick-read-card, .selection-note { box-shadow: none; break-inside: avoid; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="brand">Daily Paper Digest · 2026-12-10</div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+      <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Top Jump-Nav Bar -->
+    <nav class="toc-bar" aria-label="Issue navigation">
+      <a href="#paper-a" class="primary">
+        <span data-lang="zh">主讀 A · VimoTracker（20 分鐘）</span>
+        <span data-lang="en">Deep Read A · VimoTracker (20m)</span>
+      </a>
+      <a href="#paper-b">
+        <span data-lang="zh">技術快讀 B · TouchCompass（5 分鐘）</span>
+        <span data-lang="en">Tech Spotlight B · TouchCompass (5m)</span>
+      </a>
+      <a href="#paper-c">
+        <span data-lang="zh">趨勢快讀 C · PrototypeBench（5 分鐘）</span>
+        <span data-lang="en">Trend Radar C · PrototypeBench (5m)</span>
+      </a>
+    </nav>
+
+    <!-- Selection Note -->
+    <div class="selection-note">
+      <div data-lang="zh">
+        <strong>今日篩選說明（Selection Note）：</strong>本期雙時間窗共檢索 <strong>170 篇 arXiv 論文</strong>（前沿 7–14 天 120 篇 ＋ 成熟開源 14–90 天 50 篇）結合 Hugging Face Daily Papers 與 <code>paper_pool</code> 既有 5 篇庫存，排除 5 篇已讀紀錄後由百分制量表決選：主讀 <strong>VimoTracker（87/100，開源可跑 15/15）</strong>、技術快讀 <strong>TouchCompass／TouchAtlas（80/100）</strong>、趨勢快讀 <strong>PrototypeBench（83/100）</strong>。另有 5 篇高分新遺珠（VGGT-&mu; 85、ManyUp 85、LiteVA 84、Code Any Shape 83、DejaVenu 78）已同步更新進 <code>paper_pool</code>；<strong>未入選範例</strong>：WildTrack3D（75/100，GitHub 404 未釋出）、SPARK（74/100，純模擬且無程式碼）、VectorReLoc（ECCV 2026，72/100，無程式碼與資料集連結）。
+      </div>
+      <div data-lang="en">
+        <strong>Selection Note:</strong> Today's dual-window funnel screened <strong>170 arXiv papers</strong> (120 frontier 7–14d + 50 mature open-source 14–90d), Hugging Face Daily Papers, and 5 active <code>paper_pool</code> items, excluding 5 previously covered papers. Final rubric picks: Deep Read <strong>VimoTracker (87/100, verified code 15/15)</strong>, Tech Spotlight <strong>TouchCompass / TouchAtlas (80/100)</strong>, Trend Radar <strong>PrototypeBench (83/100)</strong>. Five high-scoring runners-up (VGGT-&mu; 85, ManyUp 85, LiteVA 84, Code Any Shape 83, DejaVenu 78) were merged into <code>paper_pool</code>. <strong>Notable rejects:</strong> WildTrack3D (75/100, GitHub 404), SPARK (74/100, sim-only &amp; no code), VectorReLoc (ECCV 2026, 72/100, no released code or data).
+      </div>
+    </div>
+
+    <!-- ==================== PAPER A: DEEP READ ==================== -->
+    <article id="paper-a">
+      <header class="paper-header">
+        <div class="meta-badges">
+          <span class="badge">arXiv:2612.13468</span>
+          <span class="badge teal">arXiv Preprint · cs.CV</span>
+          <span class="badge teal">Apache-2.0 Code · CC BY-NC Weights</span>
+          <span class="badge neutral">2026-12-08</span>
+          <span class="badge neutral">
+            <span data-lang="zh">深度主讀 · 約 20 分鐘 · 87/100</span>
+            <span data-lang="en">Deep Read · ~20 min (B1–B2) · 87/100</span>
+          </span>
+        </div>
+
+        <h1 class="paper-title">Robust, Then Precise: Making Video Models Great Point Trackers</h1>
+
+        <p class="paper-subtitle" data-lang="zh">
+          讓預訓練影片擴散模型（Wan / Cosmos）直接推論全局點軌跡、再用 31M 輕量模組修出像素精度——純合成影片訓練就刷新十大基準（困難場景 +7.6 PCK），蒸餾後的 10 倍小學生更在單張 RTX 4090 上狂飆 80 fps。
+        </p>
+        <p class="paper-subtitle" data-lang="en">
+          Adapting pretrained video diffusion models (Wan / Cosmos) to predict global point tracks directly—then refining pixels with a 31M module—sets a new SOTA across 10 benchmarks (+7.6 PCK on Challenging) using only synthetic training videos, while a 10&times; smaller student runs at ~80 fps on one RTX 4090.
+        </p>
+
+        <div class="authors">
+          Kolja Bauer, Bj&ouml;rn Ommer (CompVis @ LMU Munich; Munich Center for Machine Learning)
+        </div>
+
+        <div class="resource-links">
+          <a href="https://arxiv.org/abs/2612.13468" target="_blank" rel="noopener">arXiv Abstract</a>
+          <a href="https://arxiv.org/html/2612.13468" target="_blank" rel="noopener">arXiv HTML</a>
+          <a href="https://arxiv.org/pdf/2612.13468" target="_blank" rel="noopener">PDF Paper</a>
+          <a href="https://compvis.github.io/vimo-tracker/" target="_blank" rel="noopener">Project Page</a>
+          <a href="https://github.com/CompVis/vimo-tracker" target="_blank" rel="noopener">GitHub Code</a>
+          <a href="https://huggingface.co/CompVis/vimo-tracker" target="_blank" rel="noopener">HF Weights</a>
+        </div>
+      </header>
+
+      <!-- Section 1 -->
+      <section>
+        <h2>
+          <span data-lang="zh">1. 一分鐘快覽、發表狀態與前置知識</span>
+          <span data-lang="en">1. Overview, Status &amp; Beginner Prerequisites</span>
+          <span class="read-time">2 min</span>
+        </h2>
+
+        <div class="callout">
+          <div class="callout-title">
+            <span data-lang="zh">一句話核心貢獻（arXiv Preprint · 已驗證可執行開源）</span>
+            <span data-lang="en">One-Sentence Core Contribution (arXiv Preprint · Verified Runnable Code)</span>
+          </div>
+          <p data-lang="zh">
+            VimoTracker 打破「把影片生成模型當凍結特徵抽取器」的慣性做法，改把預訓練影片擴散 DiT（Wan2.1-1.3B／Cosmos-2B）全參微調為<strong>單步全局點軌跡預測器</strong>，再串接僅 31M 的局部 4D 代價體積精修器。兩階段皆僅以合成影片訓練，卻在困難真實影片基準上領先先前最強方法 <strong>+7.6 PCK</strong>（Horse10 暴衝 +17.0、CroHD +12.9）、TAP-Vid +2.1 PCK，並可蒸餾為 195M 的線上學生模型 <code>VimoTracker-Fast</code>，在單張 RTX 4090 上達 <strong>79.3 fps</strong> 且仍超越所有既有追蹤器。
+          </p>
+          <p data-lang="en">
+            Instead of using video diffusion models as passive feature extractors, VimoTracker fine-tunes pretrained video DiTs (Wan2.1-1.3B / Cosmos-2B) as <strong>single-step global point trajectory predictors</strong>, followed by a 31M local 4D cost-volume refiner. Trained solely on synthetic videos, it beats the best prior tracker by <strong>+7.6 PCK</strong> on Challenging benchmarks (+17.0 on Horse10, +12.9 on CroHD) and +2.1 on TAP-Vid, and distills into an online 195M student (<code>VimoTracker-Fast</code>) running at <strong>79.3 fps</strong> on one RTX 4090 while still outperforming every prior tracker.
+          </p>
+        </div>
+
+        <p data-lang="zh">
+          影片點追蹤（Point Tracking）是機器人操作、動態 3D 重建與影片編輯的基礎積木：給定畫面裡某個物體表面的一個點，模型必須在接下來的數百幀中死盯著同一個物理點，就算它快速翻轉、形變、或被遮住幾十幀後重新出現也不能跟丟。VimoTracker 給出一個非常直覺的工程哲學——<strong>「先求不跟丟（Robust），再修到像素準（Precise）」</strong>：把最難的全局運動理解交給看過海量真實影片的生成式影片大模型，再把最後幾像素的對齊交給小而精的局部匹配器。
+        </p>
+        <p data-lang="en">
+          Point tracking is a core building block for robotics, dynamic 3D reconstruction, and video editing: given a query point on a surface, the tracker must follow that exact physical point across hundreds of frames through fast motion, deformation, and occlusion. VimoTracker follows a crisp two-step philosophy—<strong>robust first, precise second</strong>: let a pretrained video model solve hard global motion, then let a tiny local matcher polish the final few pixels.
+        </p>
+
+        <div class="callout teal">
+          <div class="callout-title">
+            <span data-lang="zh">初學者前置知識（讀懂本篇必備 3 個概念）</span>
+            <span data-lang="en">Beginner Prerequisites (3 Key Concepts Before Reading)</span>
+          </div>
+          <ul data-lang="zh">
+            <li><strong>點追蹤指標（PCK &delta;<sup>x</sup><sub>avg</sub>、OA、AJ）：</strong>PCK 衡量預測點落在真實位置 1/2/4/8/16 像素門檻內的平均比例；OA（Occlusion Accuracy）測模型判對「可見／被遮擋」的準確率；AJ（Average Jaccard）同時考驗位置與可見度。</li>
+            <li><strong>影片擴散模型（Video DiT）與 VAE 壓縮：</strong>像 Wan2.1、Cosmos 這類影片生成模型會先用 VAE 把影片在空間與時間上大幅壓縮成潛在 token（latent tokens），再交給 Transformer（DiT）處理。壓縮讓它能看懂整段長動作，卻也天然損失了 1–2 像素的精細邊界。</li>
+            <li><strong>偽標籤蒸餾（Pseudo-Label Distillation）：</strong>用大而準的離線老師模型（Cosmos 2.37B）替大量「無標註真實影片」自動生成高品質軌跡當教材，再訓練輕量線上學生模型（195M）達到即時速度。</li>
+          </ul>
+          <ul data-lang="en">
+            <li><strong>Tracking Metrics (&delta;<sup>x</sup><sub>avg</sub>, OA, AJ):</strong> Average PCK (&delta;<sup>x</sup><sub>avg</sub>) measures the share of points within 1/2/4/8/16 pixels of ground truth; OA checks visible vs. occluded accuracy; AJ combines position and occlusion accuracy.</li>
+            <li><strong>Video Diffusion DiT &amp; VAE Compression:</strong> Video generators like Wan2.1 and Cosmos compress frames spatially and temporally via a VAE into latent tokens before transformer attention—great for global motion priors, but coarse for 1–2 px precision.</li>
+            <li><strong>Pseudo-Label Distillation:</strong> An accurate offline teacher (2.37B) labels unlabeled real videos automatically so a fast 195M online student can learn real-world motion at 80 fps.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section>
+        <h2>
+          <span data-lang="zh">2. 問題背景與前代方法的雙重瓶頸</span>
+          <span data-lang="en">2. Problem Background &amp; Prior Bottlenecks</span>
+          <span class="read-time">3 min</span>
+        </h2>
+
+        <p data-lang="zh">
+          為什麼今天的點追蹤器在簡單桌面移動表現不錯，一進到擁擠人群（CroHD）、奔跑動物四肢（Horse10、TigDog）或劇烈非剛體形變就立刻「亂跳」？論文點出兩條既有路線各自的結構性瓶頸：
+        </p>
+        <p data-lang="en">
+          Why do modern point trackers work well on clean scenes yet fail badly on crowded humans (CroHD), running animal legs (Horse10, TigDog), or strong non-rigid deformation? The paper diagnoses two structural walls:
+        </p>
+
+        <ul data-lang="zh">
+          <li><strong>傳統點追蹤器（CoTracker3、Track-On2、TAPNext++、AllTracker）：</strong>核心仰賴局部外觀比對與合成資料（Kubric、PointOdyssey）。一旦物體快速旋轉形變，局部紋理面目全非；遇到外觀高度重複的部位（例如馬的四條腿、成群蜜蜂或擁擠人潮），只看局部視窗根本分不清「哪一條腿才是原本那條」，軌跡立刻飄走或跳到別的個體。</li>
+          <li><strong>既有影片模型追蹤器（如 DiTracker）把大模型「大材小用」：</strong>過去嘗試把影片擴散模型拿來做追蹤，通常只抽它的中間層特徵，再交給外部追蹤頭（如 CoTracker3 相關頭）去算對應。這造成兩個硬傷：一是抽出的特徵與查詢點無關，沒真正動用大模型本身的時空推理能力；二是為了挽救 VAE 時間壓縮造成的模糊，DiTracker 被迫改成逐幀獨立編碼（token 暴增近 4 倍），既慢（~10 fps）精準度仍輸給頂級傳統追蹤器。</li>
+        </ul>
+        <ul data-lang="en">
+          <li><strong>Conventional trackers (CoTracker3, Track-On2, TAPNext++, AllTracker):</strong> Built around local appearance matching and synthetic training clips. Under strong rotation, deformation, or repeated parts (a horse's four legs, crowds, honeybees), local patches look ambiguous and tracks drift or jump to nearby objects.</li>
+          <li><strong>Naive video-model feature extractors (e.g., DiTracker):</strong> Extracting query-independent diffusion features for an external tracking head leaves correspondence reasoning outside the video backbone. Worse, to work around VAE temporal compression, DiTracker encodes every frame separately (~4&times; more latent frames), slowing to ~10 fps while still lagging top conventional trackers.</li>
+        </ul>
+      </section>
+
+      <!-- Section 3 -->
+      <section>
+        <h2>
+          <span data-lang="zh">3. 核心方法與直覺拆解</span>
+          <span data-lang="en">3. Core Method &amp; Intuitive Breakdown</span>
+          <span class="read-time">7 min</span>
+        </h2>
+
+        <p data-lang="zh">
+          VimoTracker 的解題思路乾淨俐落：<strong>不要把影片生成模型當特徵抽取器，而是直接讓 DiT 自己看懂「查詢點」並在單次前饋中輸出全局粗軌跡；接著交給專職像素微調的 31M 局部精修器補回 VAE 壓縮損失的 1–2 像素細節；最後若需要即時速度，就用老師模型產生的真實影片偽標籤蒸餾出 80 fps 線上學生。</strong>
+        </p>
+        <p data-lang="en">
+          VimoTracker's design is strikingly direct: <strong>fine-tune the video DiT itself to read query points and predict global coarse trajectories in one forward pass; hand those tracks to a lightweight 31M local refiner to recover 1–2 px precision lost in VAE compression; and optionally distill real-video pseudo-labels into an 80 fps online student.</strong>
+        </p>
+
+        <div class="figure-card">
+          <div class="svg-scroll">
+<svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VimoTracker two-stage robust-then-precise pipeline and fast student distillation">
+  <defs>
+    <marker id="va" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="vab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="vat" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="360" rx="10" fill="#faf9f6"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#111827">VimoTracker: Robust Global Video-DiT -&gt; Precise Local Refiner -&gt; 80 FPS Student</text>
+
+  <!-- Inputs -->
+  <rect x="18" y="58" width="122" height="148" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="79" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Inputs</text>
+  <rect x="28" y="96" width="102" height="42" rx="6" fill="#f8fafc" stroke="#cbd5e1"/>
+  <text x="79" y="114" text-anchor="middle" font-size="13" font-weight="600" fill="#334155">Video Frames</text>
+  <text x="79" y="131" text-anchor="middle" font-size="13" fill="#64748b">Frozen VAE</text>
+  <rect x="28" y="148" width="102" height="44" rx="6" fill="#eff6ff" stroke="#93c5fd"/>
+  <text x="79" y="167" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">Queries q_i</text>
+  <text x="79" y="184" text-anchor="middle" font-size="13" fill="#475569">3D RoPE + Anchor</text>
+
+  <!-- Stage 1 -->
+  <rect x="168" y="50" width="210" height="164" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="273" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Stage 1: Global Correspondence</text>
+  <text x="273" y="98" text-anchor="middle" font-size="13" fill="#1e293b">Adapted Video DiT (Full FT)</text>
+  <text x="273" y="118" text-anchor="middle" font-size="13" fill="#475569">Wan2.1-1.3B or Cosmos-2B</text>
+  <rect x="184" y="130" width="178" height="40" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="273" y="148" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">Clean Latents, Single Step (t=1)</text>
+  <text x="273" y="164" text-anchor="middle" font-size="13" fill="#475569">Joint Video + Track Attention</text>
+  <text x="273" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#1e293b">Coarse Tracks p_hat + Vis v_hat</text>
+
+  <!-- Stage 2 -->
+  <rect x="410" y="50" width="194" height="164" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="507" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">Stage 2: Local Refiner</text>
+  <text x="507" y="98" text-anchor="middle" font-size="13" fill="#1e293b">Lightweight 31M Module</text>
+  <text x="507" y="118" text-anchor="middle" font-size="13" fill="#475569">6-Layer CNN (2-Level Pyr.)</text>
+  <rect x="424" y="130" width="166" height="40" rx="6" fill="#ffffff" stroke="#5eead4"/>
+  <text x="507" y="148" text-anchor="middle" font-size="13" font-weight="600" fill="#0f766e">4D Local Cost Volume</text>
+  <text x="507" y="164" text-anchor="middle" font-size="13" fill="#475569">6-L Temporal Transf. (K=2)</text>
+  <text x="507" y="196" text-anchor="middle" font-size="13" font-weight="600" fill="#0f766e">Pixel-Accurate Tracks p_tilde</text>
+
+  <!-- Teacher Output Box -->
+  <rect x="632" y="72" width="110" height="120" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <text x="687" y="100" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Teacher</text>
+  <text x="687" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="#111827">65.1 PCK</text>
+  <text x="687" y="142" text-anchor="middle" font-size="13" fill="#475569">(Challenging)</text>
+  <text x="687" y="164" text-anchor="middle" font-size="13" fill="#64748b">~20 fps H200</text>
+  <text x="687" y="182" text-anchor="middle" font-size="13" fill="#64748b">~13 GB VRAM</text>
+
+  <!-- Arrows Row 1 -->
+  <line x1="140" y1="132" x2="166" y2="132" stroke="#475569" stroke-width="2" marker-end="url(#va)"/>
+  <line x1="378" y1="132" x2="408" y2="132" stroke="#1d4ed8" stroke-width="2" marker-end="url(#vab)"/>
+  <line x1="604" y1="132" x2="630" y2="132" stroke="#0f766e" stroke-width="2" marker-end="url(#vat)"/>
+
+  <!-- Distillation Row -->
+  <rect x="168" y="246" width="574" height="78" rx="10" fill="#fffbeb" stroke="#b45309" stroke-width="1.6"/>
+  <text x="188" y="274" font-size="14" font-weight="700" fill="#b45309">Stage 3 (Optional): Pseudo-Label Distillation -&gt; VimoTracker-Fast (195M, 10x Smaller)</text>
+  <text x="188" y="296" font-size="13" fill="#334155">Cosmos teacher pseudo-labels real videos (TAO, OVIS, VSPW) + 50% Kubric -&gt; Online TAPNext++ Student</text>
+  <text x="188" y="314" font-size="13" font-weight="600" fill="#b45309">Result: 79.3 fps (~80 fps) on 1x RTX 4090 | 59.6 Chall. PCK &amp; 81.8 TAP-Vid PCK (beats all prior trackers)</text>
+
+  <!-- Arrow Teacher -> Distillation -->
+  <path d="M 687 192 L 687 224 L 455 224 L 455 244" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5,3" marker-end="url(#va)"/>
+
+  <text x="20" y="346" font-size="13" fill="#64748b">Stages 1 &amp; 2 train strictly on synthetic videos (PointOdyssey + Kubric 50:50); real videos enter only as unlabeled distillation data.</text>
+</svg>
+</div>
+          <div class="svg-hint">
+            <span data-lang="zh">&#8596; 左右滑動或點擊圖片放大檢視</span>
+            <span data-lang="en">&#8596; Scroll horizontally or tap diagram to zoom</span>
+          </div>
+          <div class="figure-caption" data-lang="zh">
+            <strong>圖 1：VimoTracker 兩階段「先穩後準」架構與快速學生蒸餾流程。</strong>階段一用乾淨無噪聲潛在影片、固定時間步 <em>t</em>=1 單次前饋輸出全局粗軌跡與可見度；階段二以 31M 局部 4D 代價體積 ＋ 時間 Transformer 迭代 2 次精修座標；階段三將 Cosmos 老師的真實影片偽標籤蒸餾進 195M 線上 TAPNext++ 學生。
+          </div>
+          <div class="figure-caption" data-lang="en">
+            <strong>Figure 1: VimoTracker two-stage pipeline and student distillation.</strong> Stage 1 adapts a video DiT (clean latents, single step <em>t</em>=1) for global tracks and visibility. Stage 2 refines coordinates via a 31M local 4D cost volume + temporal transformer (<em>K</em>=2). Stage 3 distills real-video pseudo-labels into a 195M online student.
+          </div>
+        </div>
+
+        <h3>
+          <span data-lang="zh">3.1 階段一：讓影片 DiT 直接當單步全局追蹤器</span>
+          <span data-lang="en">3.1 Stage 1: Turning Video DiTs into Single-Step Global Trackers</span>
+        </h3>
+        <p data-lang="zh">
+          作者直接拿現成的潛在影片擴散骨幹（<strong>Wan2.1-T2V-1.3B</strong> 或 <strong>Cosmos-Predict2.5-2B</strong>），拔掉文字條件、鎖死 VAE 不動，並且<strong>完全不做多步擴散去噪</strong>——影片以乾淨無噪聲狀態編碼、時間步固定為 1，進行全參數微調。每個查詢點 <em>q<sub>i</sub></em> 會生出 <em>T</em> 個軌跡 token（每幀一個，全幀率預測），共享同一個隨機傅立葉查詢嵌入，唯獨透過<strong>分數座標 3D RoPE</strong> 把每個軌跡 token 精準釘在「空間上對齊查詢位置、時間上對齊第 <em>t</em> 幀」的影片座標系裡，直接與所有影片 token 做完整自注意力！
+        </p>
+        <p data-lang="en">
+          Starting from pretrained <strong>Wan2.1-T2V-1.3B</strong> or <strong>Cosmos-Predict2.5-2B</strong>, VimoTracker removes text conditioning, freezes the VAE, and runs <strong>zero denoising steps</strong>—feeding clean video latents at fixed timestep 1 with full DiT fine-tuning. Each query <em>q<sub>i</sub></em> spawns <em>T</em> full-frame-rate track tokens sharing a Fourier query embedding, placed directly inside the video's <strong>3D RoPE coordinate frame</strong> (spatially at the query location, temporally at frame <em>t</em>) to attend jointly with all video tokens.
+        </p>
+
+        <h3>
+          <span data-lang="zh">3.2 長影片不跟丟的秘密：重疊視窗、17 個外觀錨點與破壞式展開訓練</span>
+          <span data-lang="en">3.2 Long Videos &amp; Occlusion Recovery: Overlapping Windows &amp; 17 Anchors</span>
+        </h3>
+        <p data-lang="zh">
+          影片一長過 61 幀怎麼辦？VimoTracker 以 <strong>61 幀視窗、步幅 40（重疊 21 幀）</strong>滑動推進，重疊區直接把上一視窗的預測歷史塞回軌跡 token 當起點。但若物體在視窗交界處被遮擋超過一百幀，光靠歷史座標一定跟丟！為此作者替每個查詢點單獨以「無時間壓縮的單幀 VAE」擷取 <strong>17 個外觀錨點 token（Appearance Anchors）</strong>：包含查詢點周圍 4&times;4 網格的 16 個 patch 錨點，外加 1 個精準對齊查詢中心的 3&times;3 鄰域錨點。訓練時更故意對歷史預測加噪聲或隨機丟棄（History Dropout），逼模型學會「歷史不可信時立刻回頭查外觀錨點」。
+        </p>
+        <p data-lang="en">
+          For long videos, Stage 1 slides a <strong>61-frame window with stride 40 (21-frame overlap)</strong>, feeding prior-window predictions as history. To survive long occlusions across windows, VimoTracker encodes each query frame individually (no temporal VAE compression) into <strong>17 Appearance Anchor tokens</strong> (a 4&times;4 latent crop grid of 16 tokens plus 1 exact query-centered 3&times;3 token). During rollout training, history is randomly corrupted or dropped so the model learns to recover from drift and rely on anchors after long occlusions.
+        </p>
+
+        <div class="figure-card">
+          <div class="svg-scroll">
+<svg viewBox="0 0 760 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Long-video overlapping window rollout and 17-token appearance anchor mechanism">
+  <defs>
+    <marker id="aa" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="at" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="315" rx="10" fill="#faf9f6"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#111827">Long-Video Rollout: 61-Frame Windows, 21-Frame Overlap &amp; 17 Appearance Anchors</text>
+
+  <!-- Window w-1 -->
+  <rect x="24" y="58" width="240" height="72" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+  <text x="144" y="84" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">Window W_(w-1): 61 Frames</text>
+  <text x="144" y="106" text-anchor="middle" font-size="13" fill="#64748b">Frames [0 .. 60] (Stride S = 40)</text>
+
+  <!-- Overlap highlight -->
+  <rect x="176" y="58" width="88" height="72" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.6" stroke-dasharray="4,3"/>
+  <text x="220" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">21-Frame</text>
+  <text x="220" y="106" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">Overlap</text>
+
+  <!-- Window w -->
+  <rect x="176" y="156" width="260" height="76" rx="8" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="306" y="182" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Window W_w: 61 Frames</text>
+  <text x="306" y="202" text-anchor="middle" font-size="13" fill="#334155">Frames [40 .. 100]</text>
+  <text x="306" y="220" text-anchor="middle" font-size="13" fill="#475569">Predicts offsets from History</text>
+
+  <!-- Arrow Overlap -> Window w -->
+  <line x1="220" y1="130" x2="220" y2="154" stroke="#1d4ed8" stroke-width="2" marker-end="url(#aa)"/>
+
+  <!-- Appearance Anchor Box -->
+  <rect x="478" y="54" width="260" height="178" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="608" y="80" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">Appearance Anchors a_i (17 Tokens)</text>
+  <text x="608" y="102" text-anchor="middle" font-size="13" fill="#334155">Single-Frame VAE(I_q) (No Time Comp.)</text>
+
+  <!-- 4x4 Grid icon -->
+  <g transform="translate(502,116)">
+    <rect x="0" y="0" width="64" height="64" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+    <line x1="16" y1="0" x2="16" y2="64" stroke="#5eead4" stroke-width="1"/>
+    <line x1="32" y1="0" x2="32" y2="64" stroke="#5eead4" stroke-width="1"/>
+    <line x1="48" y1="0" x2="48" y2="64" stroke="#5eead4" stroke-width="1"/>
+    <line x1="0" y1="16" x2="64" y2="16" stroke="#5eead4" stroke-width="1"/>
+    <line x1="0" y1="32" x2="64" y2="32" stroke="#5eead4" stroke-width="1"/>
+    <line x1="0" y1="48" x2="64" y2="48" stroke="#5eead4" stroke-width="1"/>
+    <circle cx="32" cy="32" r="5" fill="#b45309"/>
+  </g>
+  <text x="582" y="136" font-size="13" font-weight="600" fill="#0f766e">16 Grid Tokens</text>
+  <text x="582" y="154" font-size="13" fill="#475569">(4x4 latent patch crop)</text>
+  <text x="582" y="176" font-size="13" font-weight="600" fill="#b45309">+ 1 Center Token</text>
+  <text x="582" y="194" font-size="13" fill="#475569">(3x3 exact query MLP)</text>
+
+  <text x="608" y="218" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">120-240f Occlusion: 47.9 vs 15.5 PCK</text>
+
+  <!-- Arrow Anchor -> Window w -->
+  <line x1="478" y1="186" x2="438" y2="186" stroke="#0f766e" stroke-width="2" marker-end="url(#at)"/>
+
+  <!-- Bottom note -->
+  <rect x="24" y="254" width="714" height="44" rx="8" fill="#f3f1ec" stroke="#e5e2dc"/>
+  <text x="381" y="274" text-anchor="middle" font-size="13" fill="#334155">Rollout training corrupts &amp; drops history randomly so Stage 1 recovers from drift and relies on Anchors after long occlusions.</text>
+  <text x="381" y="292" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">On EgoPoints, corrupted rollouts jump accuracy from 45.0 (teacher forcing) to 58.0 (+13.0 PCK).</text>
+</svg>
+</div>
+          <div class="svg-hint">
+            <span data-lang="zh">&#8596; 左右滑動或點擊圖片放大檢視</span>
+            <span data-lang="en">&#8596; Scroll horizontally or tap diagram to zoom</span>
+          </div>
+          <div class="figure-caption" data-lang="zh">
+            <strong>圖 2：長影片重疊滑動視窗與 17 個外觀錨點機制。</strong>當目標經歷 120–240 幀超長遮擋（跨越數個視窗）重新現身時，17 個網格＋中心外觀錨點將重現追蹤 PCK 從無錨點的 15.5% 一口氣拉高到 47.9%。
+          </div>
+          <div class="figure-caption" data-lang="en">
+            <strong>Figure 2: Overlapping rollout windows and 17 appearance anchors.</strong> After 120–240 frame occlusions spanning multiple windows, the 17 grid+center anchors boost reappearance tracking from 15.5% (no anchor) to 47.9% PCK.
+          </div>
+        </div>
+
+        <h3>
+          <span data-lang="zh">3.3 階段二：31M 局部精修器與核心數學公式</span>
+          <span data-lang="en">3.3 Stage 2: 31M Local Refiner &amp; Core Mathematical Formulation</span>
+        </h3>
+        <p data-lang="zh">
+          階段一已把目標鎖在正確物體與大致位置，階段二（僅 <strong>31M 參數</strong>）專心修補 VAE 壓縮造成的細微偏移：它用 6 層輕量 CNN 在 256&times;444 解析度建出兩層特徵金字塔，在階段一粗軌跡周圍採樣 17&times;17 局部區域與 7&times;7 查詢塊計算 <strong>4D 局部餘弦代價體積</strong>，再送入一個<strong>只沿時間軸做注意力</strong>的 6 層 Transformer（各軌跡獨立運算，一次就能精修超過 1,000 幀！），透過 <strong><em>K</em> = 2 次迭代</strong>修出亞像素精度（可見度沿用階段一）。精修器訓練時有 50% 直接吃階段一自己的真實滾動誤差，這一步在消融中被證實至關重要。
+        </p>
+        <p data-lang="en">
+          Once Stage 1 locks onto the right object, Stage 2 (just <strong>31M parameters</strong>) recovers fine pixel accuracy. A 6-layer CNN builds a 2-level feature pyramid at 256&times;444, computes a <strong>4D local cosine cost volume</strong> between a 7&times;7 query patch and a 17&times;17 search patch around the coarse track, and feeds it to a 6-layer <strong>time-only transformer</strong> (handling &gt;1,000 frames in one pass) for <strong><em>K</em> = 2</strong> coordinate refinement steps. Crucially, 50% of its training inputs are Stage 1's own real rollout errors.
+        </p>
+
+        <div class="formula-box">
+          <div class="formula-row">
+            <div class="formula-label">Stage 1 Fractional 3D RoPE Alignment for Track Tokens</div>
+            <div class="math-eq">
+              PE(<span class="math-var">i</span>, <span class="math-var">t</span>) = PE<sub>video</sub>&#40;
+              <span class="math-frac"><span class="num"><span class="math-var">t</span></span><span class="den"><span class="math-var">s<sub>t</sub></span></span></span>, &nbsp;
+              <span class="math-frac"><span class="num"><span class="math-var">y<sub>i</sub><sup>q</sup></span></span><span class="den"><span class="math-var">s<sub>s</sub></span></span></span>, &nbsp;
+              <span class="math-frac"><span class="num"><span class="math-var">x<sub>i</sub><sup>q</sup></span></span><span class="den"><span class="math-var">s<sub>s</sub></span></span></span>
+              &#41;
+            </div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-label">Overlapping Window Rollout with Anchors &amp; History</div>
+            <div class="math-eq">
+              (<span class="math-vec">p&#770;</span>, <span class="math-var">v&#770;</span>)<sub>W<sub>w</sub></sub> =
+              <span class="math-var">F</span><sub>&theta;</sub>&#40;
+              <span class="math-var">I</span><sub>W<sub>w</sub></sub>, &nbsp;
+              <span class="math-vec">q</span><sub>1:N</sub>, &nbsp;
+              <span class="math-vec">a</span><sub>1:N</sub>, &nbsp;
+              (<span class="math-vec">p&#770;</span>, <span class="math-var">v&#770;</span>)<sub>W<sub>w&minus;1</sub>&cap;W<sub>w</sub></sub>
+              &#41;
+            </div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-label">Stage 1 Coordinate L1 + Visibility BCE Loss (&lambda; = 0.05)</div>
+            <div class="math-eq">
+              <span class="math-var">L</span> =
+              <span class="math-frac"><span class="num">1</span><span class="den">|M|</span></span>
+              <span class="math-sum"><span class="sym">&Sigma;</span><span class="sub">(<span class="math-var">i,t</span>)&isin;M</span></span>
+              &#91; &#8214;<span class="math-vec">p&#770;</span><sub><span class="math-var">i,t</span></sub> &minus; <span class="math-vec">p</span><sub><span class="math-var">i,t</span></sub>&#8214;<sub>1</sub> + &lambda; BCE(<span class="math-var">v&#770;</span><sub><span class="math-var">i,t</span></sub>, <span class="math-var">v</span><sub><span class="math-var">i,t</span></sub>) &#93;
+            </div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-label">Stage 2 Iterative Local Refinement (K = 2 Steps, 31M Refiner R_&phi;)</div>
+            <div class="math-eq">
+              <span class="math-vec">p&#771;</span><sub><span class="math-var">i,t</span></sub><sup>(<span class="math-var">k</span>+1)</sup> =
+              <span class="math-vec">p&#771;</span><sub><span class="math-var">i,t</span></sub><sup>(<span class="math-var">k</span>)</sup> +
+              <span class="math-var">R</span><sub>&phi;</sub>&#40;<span class="math-vec">f</span><sub><span class="math-var">i</span></sub><sup>q</sup>, <span class="math-var">C</span><sub><span class="math-var">i</span>,0:T&minus;1</sub><sup>(<span class="math-var">k</span>)</sup>&#41;<sub><span class="math-var">t</span></sub>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4 -->
+      <section>
+        <h2>
+          <span data-lang="zh">4. 實驗結果、消融與「宣稱 vs. 實證」查核</span>
+          <span data-lang="en">4. Results, Ablations &amp; Claim vs. Evidence Check</span>
+          <span class="read-time">4 min</span>
+        </h2>
+
+        <p data-lang="zh">
+          論文在兩大主力基準組共 10 個資料集上進行全面對比：<strong>Challenging 困難真實組</strong>（CroHD、DAVIS-C、Horse10、ITTO-MOSE、Penn Action、TigDog）與 <strong>TAP-Vid 標準組</strong>（DAVIS、Kinetics、RGB-Stacking、RoboTAP），另加 5 個額外困難集（EgoPoints、DAVIS-Animals、Bees、STIR 手術組織、Skating）。結果非常壓倒性：
+        </p>
+        <p data-lang="en">
+          VimoTracker is evaluated on 10 main benchmarks across two groups—<strong>Challenging</strong> (CroHD, DAVIS-C, Horse10, ITTO-MOSE, Penn Action, TigDog) and <strong>TAP-Vid</strong> (DAVIS, Kinetics, RGB-Stacking, RoboTAP)—plus 5 extra real-world datasets (EgoPoints, DAVIS-Animals, Bees, STIR surgical, Skating):
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tracker</th>
+                <th>Params</th>
+                <th>Challenging &delta;<sup>x</sup><sub>avg</sub> / AJ</th>
+                <th>TAP-Vid &delta;<sup>x</sup><sub>avg</sub> / AJ</th>
+                <th>CroHD / Horse10</th>
+                <th>Throughput (H200 / 4090)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td>VimoTracker-Cosmos</td>
+                <td>2,371M</td>
+                <td><strong>65.1</strong> / <strong>47.5</strong></td>
+                <td><strong>82.9</strong> / <strong>71.6</strong></td>
+                <td><strong>68.3</strong> / <strong>70.2</strong></td>
+                <td>~20 fps (H200) · ~13 GB</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>VimoTracker-Wan</td>
+                <td>1,664M</td>
+                <td>63.7 / 46.6</td>
+                <td>81.5 / 69.4</td>
+                <td>66.3 / 67.5</td>
+                <td>~21 fps (H200) · ~15 GB</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>VimoTracker-Fast</td>
+                <td>195M</td>
+                <td>59.6 / 44.9</td>
+                <td>81.8 / 70.3</td>
+                <td>55.6 / 59.4</td>
+                <td>~120 fps (H200) · <strong>79.3 fps (4090)</strong></td>
+              </tr>
+              <tr>
+                <td>Track-On-R</td>
+                <td>53M</td>
+                <td>57.5 / 43.8</td>
+                <td>79.1 / 66.0</td>
+                <td>55.4 / 53.2</td>
+                <td>~38 fps (H200)</td>
+              </tr>
+              <tr>
+                <td>CoWTracker</td>
+                <td>975M</td>
+                <td>55.0 / 40.7</td>
+                <td>80.8 / 67.8</td>
+                <td>42.9 / 51.6</td>
+                <td>~12 fps (H200, windowed)</td>
+              </tr>
+              <tr>
+                <td>TAPNext++ (base)</td>
+                <td>195M</td>
+                <td>54.0 / 40.0</td>
+                <td>77.1 / 63.8</td>
+                <td>44.1 / 52.6</td>
+                <td>~122 fps (H200)</td>
+              </tr>
+              <tr>
+                <td>DiTracker</td>
+                <td>1,969M</td>
+                <td>52.8 / 38.2</td>
+                <td>77.5 / 65.2</td>
+                <td>43.5 / 45.2</td>
+                <td>~10 fps (H200)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="figure-card">
+          <div class="svg-scroll">
+<svg viewBox="0 0 760 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="VimoTracker vs prior point trackers on Challenging benchmarks and CroHD/Horse10">
+  <rect x="0" y="0" width="760" height="340" rx="10" fill="#faf9f6"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#111827">Challenging Real-World Tracking: Mean PCK (delta_avg %) &amp; Hardest Gains</text>
+
+  <!-- Left Panel: Challenging Suite Mean PCK -->
+  <rect x="18" y="46" width="388" height="262" rx="8" fill="#ffffff" stroke="#e5e2dc"/>
+  <text x="34" y="70" font-size="14" font-weight="700" fill="#1d4ed8">Challenging Suite Mean PCK (6 Datasets)</text>
+
+  <!-- Scale: max 70% -> 185px (2.64 px/%) -->
+  <text x="34" y="102" font-size="13" fill="#334155">DiTracker (1.97B)</text>
+  <rect x="174" y="89" width="139" height="15" rx="3" fill="#94a3b8"/>
+  <text x="320" y="102" font-size="13" fill="#475569">52.8%</text>
+
+  <text x="34" y="130" font-size="13" fill="#334155">CoTracker3 (26M)</text>
+  <rect x="174" y="117" width="141" height="15" rx="3" fill="#94a3b8"/>
+  <text x="322" y="130" font-size="13" fill="#475569">53.4%</text>
+
+  <text x="34" y="158" font-size="13" fill="#334155">TAPNext++ (195M)</text>
+  <rect x="174" y="145" width="143" height="15" rx="3" fill="#94a3b8"/>
+  <text x="324" y="158" font-size="13" fill="#475569">54.0%</text>
+
+  <text x="34" y="186" font-size="13" fill="#334155">CoWTracker (975M)</text>
+  <rect x="174" y="173" width="145" height="15" rx="3" fill="#64748b"/>
+  <text x="326" y="186" font-size="13" fill="#334155">55.0%</text>
+
+  <text x="34" y="214" font-size="13" fill="#334155">Track-On-R (53M)</text>
+  <rect x="174" y="201" width="152" height="15" rx="3" fill="#64748b"/>
+  <text x="333" y="214" font-size="13" fill="#334155">57.5%</text>
+
+  <text x="34" y="242" font-size="13" font-weight="700" fill="#b45309">Vimo-Fast (195M)</text>
+  <rect x="174" y="229" width="157" height="15" rx="3" fill="#f59e0b"/>
+  <text x="338" y="242" font-size="13" font-weight="700" fill="#b45309">59.6%</text>
+
+  <text x="34" y="270" font-size="13" font-weight="700" fill="#1d4ed8">Vimo-Wan (1.66B)</text>
+  <rect x="174" y="257" width="168" height="15" rx="3" fill="#60a5fa"/>
+  <text x="349" y="270" font-size="13" font-weight="700" fill="#1d4ed8">63.7%</text>
+
+  <text x="34" y="298" font-size="13" font-weight="700" fill="#1d4ed8">Vimo-Cosmos</text>
+  <rect x="174" y="285" width="172" height="15" rx="3" fill="#1d4ed8"/>
+  <text x="353" y="298" font-size="13" font-weight="700" fill="#1d4ed8">65.1%</text>
+
+  <!-- Right Panel: Largest Sub-Benchmark Leaps -->
+  <rect x="418" y="46" width="324" height="262" rx="8" fill="#ffffff" stroke="#e5e2dc"/>
+  <text x="434" y="70" font-size="14" font-weight="700" fill="#0f766e">Biggest Jumps vs. Best Prior</text>
+
+  <!-- CroHD -->
+  <text x="434" y="106" font-size="13" font-weight="700" fill="#111827">CroHD (Crowded Humans)</text>
+  <rect x="434" y="114" width="155" height="14" rx="3" fill="#94a3b8"/>
+  <text x="596" y="126" font-size="13" fill="#475569">55.4% (Track-On-R)</text>
+  <rect x="434" y="132" width="191" height="14" rx="3" fill="#0f766e"/>
+  <text x="632" y="144" font-size="13" font-weight="700" fill="#0f766e">68.3% (+12.9)</text>
+
+  <!-- Horse10 -->
+  <text x="434" y="178" font-size="13" font-weight="700" fill="#111827">Horse10 (Articulated Legs)</text>
+  <rect x="434" y="186" width="149" height="14" rx="3" fill="#94a3b8"/>
+  <text x="590" y="198" font-size="13" fill="#475569">53.2% (Track-On-R)</text>
+  <rect x="434" y="204" width="197" height="14" rx="3" fill="#0f766e"/>
+  <text x="638" y="216" font-size="13" font-weight="700" fill="#0f766e">70.2% (+17.0)</text>
+
+  <!-- TigDog -->
+  <text x="434" y="250" font-size="13" font-weight="700" fill="#111827">TigDog (Fast Non-Rigid)</text>
+  <rect x="434" y="258" width="143" height="14" rx="3" fill="#94a3b8"/>
+  <text x="584" y="270" font-size="13" fill="#475569">51.1% (CoWTracker)</text>
+  <rect x="434" y="276" width="164" height="14" rx="3" fill="#0f766e"/>
+  <text x="605" y="288" font-size="13" font-weight="700" fill="#0f766e">58.5% (+7.4)</text>
+
+  <text x="20" y="328" font-size="13" fill="#64748b">Source: Table 1 &amp; Table 5 of VimoTracker (arXiv:2612.13468). Vimo-Fast runs at 79.3 fps on 1x RTX 4090 (~120 fps on H200).</text>
+</svg>
+</div>
+          <div class="svg-hint">
+            <span data-lang="zh">&#8596; 左右滑動或點擊圖片放大檢視</span>
+            <span data-lang="en">&#8596; Scroll horizontally or tap chart to zoom</span>
+          </div>
+          <div class="figure-caption" data-lang="zh">
+            <strong>圖 3：困難真實影片基準平均 PCK 與最大領先項目對比。</strong>在高度重複部位與擁擠場景（Horse10 +17.0、CroHD +12.9）上，影片擴散先驗帶來壓倒性優勢；即便是 10 倍小的 <code>VimoTracker-Fast</code>（59.6%），也超越所有既有追蹤器（最高 Track-On-R 57.5%）。
+          </div>
+          <div class="figure-caption" data-lang="en">
+            <strong>Figure 3: Challenging benchmark mean PCK and largest sub-benchmark leaps.</strong> Video diffusion priors dominate on repeated parts and crowds (Horse10 +17.0, CroHD +12.9). Even the 10&times; smaller <code>VimoTracker-Fast</code> (59.6%) beats every prior tracker (best: Track-On-R at 57.5%).
+          </div>
+        </div>
+
+        <p data-lang="zh">
+          <strong>五項關鍵消融驗證了每個設計環節：</strong>(1) 同骨幹（Wan-1.3B）同資料下，<strong>直接預測軌跡</strong>全面碾壓「特徵抽取」（加精修後 63.7/81.5 vs. 59.0/76.3，+4.7/+5.2 PCK）；(2) 階段二局部精修精準打中 1 像素精度（Cosmos &delta;<sup>1</sup> 在困難組從 23.2% 跳升至 <strong>26.6%</strong>，TAP-Vid 從 53.7% 跳至 <strong>56.5%</strong>）；(3) <strong>影片預訓練</strong>是靈魂所在（Cosmos-2B 影片預訓練比純圖像 T2I 預訓練高出 +10.6 PCK，Horse10 更是 +21.0）；(4) <strong>17 個外觀錨點</strong>讓 120–240 幀超長遮擋重現 PCK 從 15.5% 飆升至 47.9%；(5) <strong>破壞式歷史展開訓練</strong>讓第一人稱 EgoPoints 從 45.0% 大漲到 58.0%（+13.0）。
+        </p>
+        <p data-lang="en">
+          <strong>Five key ablations verify every piece:</strong> (1) on identical Wan-1.3B + data, <strong>direct prediction</strong> beats feature extraction by +4.7/+5.2 PCK; (2) Stage 2 lifts 1-pixel precision (&delta;<sup>1</sup>: 23.2% &rarr; <strong>26.6%</strong> Challenging, 53.7% &rarr; <strong>56.5%</strong> TAP-Vid); (3) <strong>video pretraining</strong> beats image T2I pretraining by +10.6 PCK (+21.0 on Horse10); (4) <strong>17 anchors</strong> raise 120–240 frame occlusion recovery from 15.5% to 47.9% PCK; and (5) <strong>corrupted rollout training</strong> lifts EgoPoints from 45.0% to 58.0% (+13.0).
+        </p>
+
+        <div class="callout amber">
+          <div class="callout-title">
+            <span data-lang="zh">三層查核：作者宣稱 vs. 直接實證與審計警示</span>
+            <span data-lang="en">Three-Layer Audit: Authors' Claims vs. Direct Evidence &amp; Caveats</span>
+          </div>
+          <ul data-lang="zh">
+            <li><strong>實證扎實處：</strong>全部 10 項主力基準與 5 項額外基準（含 Bees 69.2%、STIR 手術組織 85.0%）均由 VimoTracker 拿下最高分；控制變因消融乾淨拆出「直接預測」、「影片預訓練」與「外觀錨點」的獨立貢獻。</li>
+            <li><strong>審計警示 1（老師與學生的精度落差）：</strong><code>VimoTracker-Fast</code> 雖超越所有舊方法且達 79.3 fps，但在困難組仍落後老師 <strong>5.5 PCK</strong>（59.6 vs. 65.1），尤其在 CroHD（-12.7）與 Horse10（-10.8）差距明顯；好處是它的遮擋判斷（OA 86.2%）反而略贏老師。</li>
+            <li><strong>審計警示 2（純 2D 追蹤且缺閉迴路機器人實測）：</strong>本作為純 2D 點追蹤（無 3D 深度）；機器人量化數據僅見於 RGB-Stacking（95.1%）與 RoboTAP（82.8%，僅贏 Track-On-R 0.2 分），外加一段 DROID 摺衣定性示範，未測真實閉迴路控制。</li>
+            <li><strong>審計警示 3（高密度查詢的線性成本與授權）：</strong>老師模型每 32 個查詢點就要重跑一次 61 幀 DiT 前向傳遞，若要追蹤上千個稠密點成本會線性暴增；此外階段一從頭訓練需 64–128 張 GH200（約 3,000–4,000 GPU 小時），且公開權重採 <strong>CC BY-NC 4.0</strong> 限非商業使用。</li>
+          </ul>
+          <ul data-lang="en">
+            <li><strong>Verified strengths:</strong> VimoTracker leads all 10 main benchmarks and 5 extra datasets (including Bees 69.2% and STIR surgical 85.0%), with controlled ablations cleanly isolating direct prediction, video pretraining, and anchors.</li>
+            <li><strong>Caveat 1 (Teacher-to-student gap):</strong> While <code>VimoTracker-Fast</code> runs at 79.3 fps and beats all prior trackers, it trails its Cosmos teacher by <strong>5.5 PCK</strong> on Challenging (59.6 vs. 65.1; -12.7 on CroHD, -10.8 on Horse10), though it edges out Cosmos on Challenging OA (86.2% vs. 85.2%).</li>
+            <li><strong>Caveat 2 (2D-only &amp; limited robotics eval):</strong> Strictly 2D tracking (no 3D). Robotics metrics cover RGB-Stacking (95.1%) and RoboTAP (82.8%, only +0.2 over Track-On-R) plus one qualitative DROID cloth-folding clip—no closed-loop robot policy test.</li>
+            <li><strong>Caveat 3 (Query-chunk scaling &amp; license):</strong> Teacher DiT runs per 32-query chunk, so dense tracking of thousands of points scales linearly; Stage 1 training took 64–128 GH200 GPUs (~3k–4k GPU-hours), and HF weights are <strong>CC BY-NC 4.0</strong> (non-commercial).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section>
+        <h2>
+          <span data-lang="zh">5. 工程可行性、限制與編者實務解讀</span>
+          <span data-lang="en">5. Engineering Feasibility, Limitations &amp; Takeaways</span>
+          <span class="read-time">3 min</span>
+        </h2>
+
+        <ul data-lang="zh">
+          <li><strong>雙版本分工明確（直接透過 <code>torch.hub</code> 呼叫）：</strong>若你在建機器人示範資料管線或離線標註非剛體物體（布料、繩索、手術軟組織），<strong><code>VimoTracker-Cosmos</code></strong>（單張 24 GB 顯卡即可跑，峰值僅 ~13 GB VRAM，長影片常駐記憶體只微增 0.4 GB）是目前最強的離線偽標籤引擎；若需線上即時視覺追蹤，直接載入 <strong><code>VimoTracker-Fast</code></strong>（195M、RTX 4090 上 ~80 fps）。</li>
+          <li><strong>兩項作者坦承的失敗模式：</strong>(1) 階段二只精修座標，無法提升可見度（visibility）預測；(2) 若查詢點落在極細長結構上，因為 VAE 空間壓縮，模型有時會把細線誤當成背景。</li>
+          <li><strong>商業授權紅線：</strong>GitHub 程式碼為 Apache-2.0，但 Hugging Face 權重受限於底層 Cosmos 條款採 <strong>CC BY-NC 4.0</strong>，研究與內部評估完全可行，產品商業部署前須另行確認授權或以 Apache-2.0 的 Wan2.1 自行重訓。</li>
+        </ul>
+        <ul data-lang="en">
+          <li><strong>Two clear deployment roles (via <code>torch.hub</code>):</strong> Use <strong><code>VimoTracker-Cosmos</code></strong> (~13 GB VRAM, runs on a 24 GB GPU) as an offline pseudo-labeler for hard deformable tracking (cloth, ropes, surgical tissue); use <strong><code>VimoTracker-Fast</code></strong> (195M, ~80 fps on RTX 4090) for real-time online tracking.</li>
+          <li><strong>Documented failure modes:</strong> Stage 2 does not refine visibility predictions, and queries placed on very thin structures can confuse foreground with background due to spatial VAE compression.</li>
+          <li><strong>License note:</strong> Code is Apache-2.0, but released Hugging Face weights are <strong>CC BY-NC 4.0</strong> (non-commercial). Commercial products would require retraining on Apache-2.0 Wan2.1 or separate licensing.</li>
+        </ul>
+      </section>
+
+      <!-- Section 6 -->
+      <section>
+        <h2>
+          <span data-lang="zh">6. 核心術語、B1–B2 論文高頻詞彙與延伸閱讀</span>
+          <span data-lang="en">6. Core Glossary, B1–B2 Vocabulary &amp; Further Reading</span>
+          <span class="read-time">1 min</span>
+        </h2>
+
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <div class="glossary-term">Point Tracking（點追蹤）</div>
+            <div data-lang="zh">給定影片中任意像素點，持續估計它在後續每一幀的 2D 座標與是否被遮擋（visibility）。</div>
+            <div data-lang="en">Following any chosen surface pixel across every frame of a video while predicting both its 2D position and occlusion status.</div>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Appearance Anchor（外觀錨點）</div>
+            <div data-lang="zh">不經時間壓縮擷取查詢幀局部特徵作為長期視覺記憶，協助目標在長遮擋後重新被認出。</div>
+            <div data-lang="en">Uncompressed visual tokens cropped around the query point to preserve its look and re-identify it after long occlusions.</div>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">4D Cost Volume（4D 代價體積）</div>
+            <div data-lang="zh">計算查詢特徵塊與目標搜尋區域內所有像素對的餘弦相似度，精準鎖定次像素位移。</div>
+            <div data-lang="en">An all-pairs cosine similarity grid between a query patch and a local search window used to locate pixel-level shifts.</div>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Rollout Training（滾動展開訓練）</div>
+            <div data-lang="zh">訓練時讓模型吃自己上一視窗的實際預測（而非完美真值），避免推論時誤差越滾越大。</div>
+            <div data-lang="en">Training a model on its own previous window predictions rather than perfect ground truth so it learns to recover from drift.</div>
+          </div>
+        </div>
+
+        <h3>
+          <span data-lang="zh">論文高頻英文詞彙（CEFR B1–B2）</span>
+          <span data-lang="en">High-Frequency Paper Vocabulary (CEFR B1–B2)</span>
+        </h3>
+        <ul>
+          <li><strong>correspondence</strong>（對應關係）— matching the exact same physical point across two different video frames.</li>
+          <li><strong>coarse-to-fine</strong>（由粗到細）— finding the rough location first, then refining small pixel details in a second step.</li>
+          <li><strong>occlusion</strong>（遮擋）— when a tracked point is hidden behind another object for several frames.</li>
+          <li><strong>distill</strong>（蒸餾）— training a small, fast student model to copy the predictions of a large, slow teacher.</li>
+          <li><strong>Pareto front</strong>（柏拉圖前沿）— the best trade-off curve where you cannot improve accuracy without slowing down speed.</li>
+          <li><strong>disambiguate</strong>（消除歧義）— telling apart two very similar objects, such as the left and right legs of a running horse.</li>
+        </ul>
+
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          <strong data-lang="zh">延伸閱讀：</strong><strong data-lang="en">Further Reading:</strong>
+          <a href="https://arxiv.org/abs/2612.13468" target="_blank" rel="noopener">VimoTracker (arXiv:2612.13468)</a> ·
+          <a href="https://github.com/CompVis/vimo-tracker" target="_blank" rel="noopener">GitHub (CompVis/vimo-tracker)</a> ·
+          <a href="https://compvis.github.io/vimo-tracker/" target="_blank" rel="noopener">Project Page &amp; Videos</a>
+        </p>
+      </section>
+    </article>
+
+    <!-- ==================== PAPER B: QUICK READ (TECH SPOTLIGHT) ==================== -->
+    <article id="paper-b" class="quick-read-card">
+      <div class="meta-badges">
+        <span class="badge teal">
+          <span data-lang="zh">5 分鐘技術快讀 · 80/100</span>
+          <span data-lang="en">5 min Tech Spotlight · 80/100</span>
+        </span>
+        <span class="badge">arXiv:2612.13532</span>
+        <span class="badge neutral">arXiv Preprint · cs.RO · 2026-12-08</span>
+        <span class="badge amber">Code Pending · Gated Data</span>
+      </div>
+
+      <h3 class="qr-title">Touch in the Loop: Hierarchical Visuo-Tactile World Action Models for Contact-Rich Manipulation</h3>
+      <div class="authors">
+        Moyang Liu, Chen Gao, Yuhang Zheng, Yujie Zang, Qingda Hu, Yupeng Zheng, Shuicheng Yan, Si Liu, Wenchao Ding (Beihang Univ., NUS, TARS Robotics, Fudan Univ., CASIA)
+      </div>
+      <div class="resource-links" style="margin-bottom:16px;">
+        <a href="https://arxiv.org/abs/2612.13532" target="_blank" rel="noopener">arXiv Abstract</a>
+        <a href="https://arxiv.org/html/2612.13532" target="_blank" rel="noopener">arXiv HTML</a>
+        <a href="https://bl9cksheep.github.io/touch-in-the-loop/" target="_blank" rel="noopener">Project Page</a>
+        <a href="https://huggingface.co/datasets/bl9cksheep/TouchAtlas" target="_blank" rel="noopener">TouchAtlas (HF Gated)</a>
+      </div>
+
+      <p data-lang="zh">
+        <strong>痛點：</strong>在齒輪組裝、削小黃瓜、毛筆寫字等富含接觸的操作任務中，既有的視覺觸覺世界動作模型（如 Dream-Tac、<em>N</em><sub>0</sub>-TWAM）只在生成動作塊前看一眼觸覺，執行期間完全開迴路；而僅在執行端疊加高頻殘差修正（如 RDP、T-Rex）又會讓慢速預測器對中途發生的滑動與修正一無所知，導致下一個動作塊交界處劇烈抖動。
+      </p>
+      <p data-lang="en">
+        <strong>Pain Point:</strong> In contact-rich tasks like gear assembly, cucumber peeling, or brush writing, prior visuo-tactile world action models run open-loop mid-chunk, while execution-only tactile residuals leave the slow predictor blind to mid-chunk contact changes—causing stale next chunks and sharp boundary jumps.
+      </p>
+
+      <p data-lang="zh">
+        <strong>核心解法：</strong>團隊一方面建置 <strong>TouchAtlas</strong> 資料集（<strong>32,081</strong> 條 VR 遙操作軌跡、105 項任務、26 種接觸行為，使用 xArm 7 ＋ 雙指 Xense G1-WS 視觸覺感測器，刻意涵蓋成功、恢復、部分成功與失敗）；另一方面提出三時間尺度閉迴路架構 <strong>TouchCompass</strong>：(1) <strong>慢層（~1 Hz，Wan2.2 TI2V-5B 混合專家 WAM）</strong>以條件流匹配同時預測未來視覺、觸覺與 18 步動作塊；(2) <strong>快層（30 Hz CRAC）</strong>用即時觸覺差分圖與預測觸覺潛變數輸出閘控動作殘差；(3) 最關鍵的<strong>中層（7.5 Hz SIM 串流互動調變）</strong>將即時觸覺與快層修正壓縮成 4 個循環互動狀態 token，透過交叉注意力<strong>直接注入正在去噪中的下一塊動作生成過程</strong>，徹底打通執行與預測閉迴路。
+      </p>
+      <p data-lang="en">
+        <strong>Core Solution:</strong> The authors release <strong>TouchAtlas</strong> (<strong>32,081</strong> trajectories across 105 tasks and 26 contact behaviors on xArm 7 + Xense G1-WS tactile sensors, capturing success, recovery, partial success, and failure) and propose <strong>TouchCompass</strong> across three timescales: a <strong>slow (~1 Hz)</strong> Wan2.2-5B MoT WAM predicting future vision, touch, and 18-step action chunks; a <strong>fast (30 Hz)</strong> CRAC residual controller reacting to live touch; and an <strong>intermediate (7.5 Hz)</strong> Streaming Interaction Modulation (SIM) module that injects live touch and corrections directly into the ongoing denoising of the next chunk.
+      </p>
+
+      <p data-lang="zh">
+        <strong>實證與查核（Claim vs. Evidence）：</strong>在 8 項真實接觸任務（每任務 20 次試驗）中，TouchCompass 拿下 <strong>73.75 分</strong>，大幅領先最強基線 <em>N</em><sub>0</sub>-TWAM（50.75 分，<strong>+23.0 分</strong>）與 &pi;<sub>0.5</sub>（41.25 分；直接接觸覺的 &pi;<sub>0.5</sub> 反而跌至 35.75 分），加入 TouchAtlas 預訓練再推升至 <strong>79.75 分</strong>。SIM 讓動作塊交界跳動暴降 <strong>80.0%</strong>（5.39 &rarr; 1.08 mm）、RMS 急動度（jerk）驟降 <strong>86.5%</strong>，接觸干擾測試更領先基線 +35/+33 分。<strong>須注意的限制：</strong>(1) GitHub 程式碼與權重目前皆為空殼預告（尚未釋出），資料集採手動審核；(2) 僅在單一硬體（xArm 7 ＋ Xense 觸覺）測試且慢層推論需 A100（~1.0 秒／塊）；(3) 每任務 <em>n</em>=20 下僅 3/8 單項達 Holm 校正顯著（<em>p</em> &lt; 0.05）。
+      </p>
+      <p data-lang="en">
+        <strong>Verified Evidence &amp; Caveats:</strong> Across 8 real-world contact-rich tasks (20 trials each), TouchCompass scores <strong>73.75</strong> vs. best baseline <em>N</em><sub>0</sub>-TWAM at 50.75 (<strong>+23.0 pts</strong>) and &pi;<sub>0.5</sub> at 41.25 (naive &pi;<sub>0.5</sub>+tactile drops to 35.75); TouchAtlas pretraining raises it to <strong>79.75</strong>. SIM cuts chunk-boundary jumps by <strong>80.0%</strong> and RMS jerk by <strong>86.5%</strong>, winning contact-perturbation tests by +35/+33 pts. <strong>Caveats:</strong> code and checkpoints are currently placeholder repos, TouchAtlas is manually gated, evaluation uses one hardware setup (xArm 7 + Xense G1-WS) with an A100 (~1 s/chunk), and only 3/8 individual tasks reach Holm-corrected significance at <em>n</em>=20.
+      </p>
+
+      <p data-lang="zh" style="margin-bottom:0;">
+        <strong>實務啟發：</strong>「把高頻即時觸覺修正回饋進慢層去噪中段（SIM）」精準解決了非同步 chunked control 的交界斷層，是接觸式操作非常值得借鏡的系統設計；後續可追蹤其程式碼與權重正式釋出進度。
+      </p>
+      <p data-lang="en" style="margin-bottom:0;">
+        <strong>Takeaway:</strong> Feeding live tactile residuals directly into mid-denoising cross-attention cleanly solves chunk-boundary discontinuities in contact-rich control, making this architecture worth tracking closely once code and weights are released.
+      </p>
+    </article>
+
+    <!-- ==================== PAPER C: QUICK READ (FRONTIER TREND) ==================== -->
+    <article id="paper-c" class="quick-read-card trend">
+      <div class="meta-badges">
+        <span class="badge amber">
+          <span data-lang="zh">5 分鐘趨勢快讀 · 83/100</span>
+          <span data-lang="en">5 min Trend Radar · 83/100</span>
+        </span>
+        <span class="badge">arXiv:2612.13404</span>
+        <span class="badge neutral">arXiv Preprint · cs.RO · 2026-12-08</span>
+        <span class="badge teal">Open CAD + Sim + 3 HF Datasets</span>
+      </div>
+
+      <h3 class="qr-title">PrototypeBench: Real-World Robot Evaluation with Reproducible Scenes, Automated Scene Switching, and Process Understanding</h3>
+      <div class="authors">
+        Guoyang Xia, Kun Peng, Zeyu Liao, Chenbo L&uuml;, Haofu Yu, Shuwen Zhang et al., Fangxiang Feng (BUPT, CUHK-Shenzhen, Li Auto, CASIA, UCAS)
+      </div>
+      <div class="resource-links" style="margin-bottom:16px;">
+        <a href="https://arxiv.org/abs/2612.13404" target="_blank" rel="noopener">arXiv Abstract</a>
+        <a href="https://arxiv.org/html/2612.13404" target="_blank" rel="noopener">arXiv HTML</a>
+        <a href="https://pbench-team.github.io/PrototypeBench/" target="_blank" rel="noopener">Project Page</a>
+        <a href="https://github.com/PBench-Team/PBench-Hardware" target="_blank" rel="noopener">Hardware CAD</a>
+        <a href="https://github.com/PBench-Team/PBench-VLA-Sim" target="_blank" rel="noopener">MuJoCo Sim</a>
+        <a href="https://github.com/PBench-Team/PBench-VLM" target="_blank" rel="noopener">PBench-VLM</a>
+      </div>
+
+      <p data-lang="zh">
+        <strong>痛點：</strong>當今 VLA 論文的真實世界評估面臨三大信任危機：(1) 採購現成道具在各實驗室版本不同，難以跨團隊重現；(2) 人工換場景費時又引入人為誤差；(3) 只看「最終成功／失敗」的二元指標，完全掩蓋了機械臂過程中碰觸禁區、跳過前置步驟或危險碰撞，且模擬與真機排名常出現倒掛，連拿 VLM 當自動裁判也缺乏嚴格檢驗。
+      </p>
+      <p data-lang="en">
+        <strong>Pain Point:</strong> Real-world VLA benchmarking faces three reliability gaps: commercial props vary across labs, manual scene changes slow testing, and binary success hides rule violations and safety collisions—while simulation exhibits rank inversions and VLM video judges remain largely unverified.
+      </p>
+
+      <p data-lang="zh">
+        <strong>核心解法：</strong>PrototypeBench 一次釋出完整開源軟硬體生態（3 個 GitHub 倉庫 ＋ 3 個 Hugging Face 資料集）：以 450&times;450 mm 孔位托盤與 <strong>3D 列印標準化治具</strong>（烤麵包機、微波爐、磁吸積木等）解決道具變異；搭配三軸步進螺桿<strong>自動換盤機</strong>（單次換盤約 130 秒，連續 180 次切換達 <strong>100% 零故障</strong>）；並以 <strong>PBench-VLA</strong>（9 任務、4 場景家族、MuJoCo 數位孿生，採規則扣分與前置條件計分）與 <strong>PBench-VLM</strong>（離線三視角影片裁判基準）同時檢驗策略與 VLM 裁判。
+      </p>
+      <p data-lang="en">
+        <strong>Core Solution:</strong> PrototypeBench ships a complete open-source stack (3 GitHub repos + 3 Hugging Face datasets): <strong>3D-printed modular fixtures</strong> on 450&times;450 mm pegboard trays, a 3-axis automated <strong>tray-switching gantry</strong> (~130 s/cycle, <strong>100% reliability over 180 exchanges</strong>), <strong>PBench-VLA</strong> (9 tasks, 4 scene families, MuJoCo twin, rule-grounded partial credit), and <strong>PBench-VLM</strong> to audit VLM execution judges.
+      </p>
+
+      <p data-lang="zh">
+        <strong>實證與查核（Claim vs. Evidence）：</strong>在 SO-101 機械臂上評估 5 款主流 VLA（135 次真機試驗），真機總分由高到低為 <strong>Xiaomi-Robotics-0（64.44%）&gt; &pi;<sub>0.5</sub>（54.26%）&gt; &pi;<sub>0</sub>（42.96%）&gt; LingBot-VLA-v2（35.19%）&gt; LingBot-VLA（19.91%）</strong>，但幾乎所有策略都頻繁觸犯禁區或順序規則。對照 675 次 MuJoCo 模擬試驗，雖整體相關性達 <strong><em>r</em> = 0.81</strong>，卻發生兩組明顯<strong>排名倒掛</strong>（模擬中 &pi;<sub>0.5</sub> 反超 Xiaomi-Robotics-0，LingBot-VLA-v2 反超 &pi;<sub>0</sub>）。更震撼的是 <strong>PBench-VLM 審計</strong>：<code>Qwen3.8-27B</code> 在人工裁好的片段上動作準確率達 72.68%、前置條件 77.34%，但一丟進 215 段未切分的完整長影片，時間定位召回暴跌至 <strong>25.09%</strong>、聯合召回僅 <strong>17.31%</strong>，且對 22 起危險事件的檢出率竟是 <strong>0%（0/22）</strong>！<strong>須注意的限制：</strong>限剛性 3D 列印治具（不含軟物與雜亂環境）、僅自動化「換盤」而盤內物體仍須人工復位、論文未揭露換盤機 BOM 成本，且真機與模擬微調批次大小不同（128 vs. 32）。
+      </p>
+      <p data-lang="en">
+        <strong>Verified Evidence &amp; Caveats:</strong> Across 135 real SO-101 trials, five VLAs rank <strong>Xiaomi-Robotics-0 (64.44%) &gt; &pi;<sub>0.5</sub> (54.26%) &gt; &pi;<sub>0</sub> (42.96%) &gt; LingBot-VLA-v2 (35.19%) &gt; LingBot-VLA (19.91%)</strong>, with recurring constraint violations. Across 675 MuJoCo trials, overall correlation is <strong><em>r</em> = 0.81</strong>, yet exact ranks flip in both top and middle tiers (&pi;<sub>0.5</sub> overtakes Xiaomi-Robotics-0; LingBot-VLA-v2 overtakes &pi;<sub>0</sub>). On <strong>PBench-VLM</strong>, <code>Qwen3.8-27B</code> scores 72.68% / 77.34% on pre-clipped segments, but collapses on 215 unsegmented videos to <strong>25.09%</strong> localization recall, <strong>17.31%</strong> joint recall, and <strong>0% (0/22)</strong> dangerous-event recovery. <strong>Caveats:</strong> rigid 3D-printed props only (no deformables/clutter), within-tray object resets remain manual, hardware BOM cost is unstated, and real vs. sim fine-tuning used different batch sizes (128 vs. 32).
+      </p>
+
+      <p data-lang="zh" style="margin-bottom:0;">
+        <strong>趨勢雷達：</strong>這篇給具身 AI 社群敲響一記扎實的警鐘——連 27B 級強 VLM 在未切分影片上都抓不到任何一起危險事件（0/22），意味著「全自動 VLM 裁判評估真機機器人」距離上線還很遠，實體基準與嚴格規則檢核仍無可取代。
+      </p>
+      <p data-lang="en" style="margin-bottom:0;">
+        <strong>Trend Takeaway:</strong> A sobering industry reality check: even a strong 27B VLM misses 100% of dangerous events (0/22) in unsegmented robot videos, proving that hands-off VLM auto-evaluation is far from production-ready and physical rule-grounded testbeds remain indispensable.
+      </p>
+    </article>
+
+    <footer>
+      <div>Daily Paper Digest · 2026-12-10 · Robotics &amp; Computer Vision</div>
+      <div>VimoTracker (2612.13468) · TouchCompass (2612.13532) · PrototypeBench (2612.13404)</div>
+    </footer>
+  </main>
+
+  <div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+    <div class="svg-modal-inner">
+      <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+      <div class="svg-modal-content" id="svg-modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.setAttribute('data-active-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      try { localStorage.setItem('daily_paper_lang', lang); } catch (e) {}
+    }
+    function openSvgModal(el) {
+      var svg = el.querySelector('svg');
+      if (!svg) return;
+      document.getElementById('svg-modal-content').innerHTML = svg.outerHTML;
+      document.getElementById('svg-modal').classList.add('open');
+    }
+    function closeSvgModal() {
+      document.getElementById('svg-modal').classList.remove('open');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeSvgModal();
+    });
+    (function init() {
+      try {
+        var saved = localStorage.getItem('daily_paper_lang');
+        if (saved === 'en' || saved === 'zh') setLang(saved);
+      } catch (e) {}
+      document.querySelectorAll('.svg-scroll').forEach(function(el) {
+        el.addEventListener('click', function() { openSvgModal(el); });
+      });
+    })();
+  </script>
+</body>
+</html>

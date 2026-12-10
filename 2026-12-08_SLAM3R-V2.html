@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-active-lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SLAM3R-V2 - Daily Paper Digest</title>
+  <style>
+    :root {
+      --bg-page: #faf9f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --text-main: #1f2328;
+      --text-muted: #57606a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-teal: #0f766e;
+      --accent-teal-soft: #f0fdfa;
+      --border: #e5e2dc;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.8;
+      font-size: 16.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      cursor: pointer;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    header.paper-header {
+      margin-bottom: 36px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.teal {
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+    }
+
+    .badge.neutral {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    h1.paper-title {
+      font-family: "Noto Serif TC", Georgia, "Times New Roman", serif;
+      font-size: 2rem;
+      line-height: 1.3;
+      margin: 0 0 12px;
+      color: #111827;
+    }
+
+    .paper-subtitle {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+
+    .authors {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .resource-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .resource-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .resource-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section {
+      margin-bottom: 42px;
+    }
+
+    h2 {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.45rem;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .read-time {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin: 24px 0 10px;
+      color: #1e293b;
+    }
+
+    p {
+      margin: 0 0 14px;
+    }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    .callout {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 20px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .callout.teal {
+      border-left-color: var(--accent-teal);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .callout.teal .callout-title {
+      color: var(--accent-teal);
+    }
+
+    .figure-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 24px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .figure-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .figure-caption {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: #111827;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .highlight-row {
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .formula-box {
+      background: var(--bg-subtle);
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 0.95rem;
+      overflow-x: auto;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .glossary-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .glossary-term {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media print {
+      .topbar { display: none; }
+      body { background: #ffffff; font-size: 11pt; }
+      main { max-width: 100%; padding: 0; }
+      .figure-card, .callout { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="brand">Daily Paper Digest · 2026-12-08</div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+      <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+    </div>
+  </nav>
+
+  <main>
+    
+<header class="paper-header">
+  <div class="meta-badges">
+    <span class="badge">arXiv:2612.05911</span>
+    <span class="badge teal">Dense Visual SLAM · 3D Vision</span>
+    <span class="badge neutral">2026-12-03</span>
+    <span class="badge neutral" data-lang="zh">預計閱讀：約 20 分鐘</span>
+    <span class="badge neutral" data-lang="en">Est. Read: ~20 min (B1–B2 English)</span>
+  </div>
+
+  <h1 class="paper-title">SLAM3R-V2: Globally Consistent Dense SLAM from Monocular RGB Videos</h1>
+
+  <p class="paper-subtitle" data-lang="zh">
+    純前饋神經網路也能做「全局迴環校正」！不靠傳統後端優化器，單靠一支單目 RGB 相機與單張消費級顯卡，就能跑出長距離不漂移的稠密 3D 地圖。
+  </p>
+  <p class="paper-subtitle" data-lang="en">
+    Pure feed-forward neural networks can now do global loop closure. Without traditional backend optimizers, a single RGB camera and one consumer GPU can build accurate, drift-free dense 3D maps over long paths.
+  </p>
+
+  <div class="authors">
+    Yuzheng Liu (Peking Univ.), Siyan Dong (HKU), Jincheng Han (Peking Univ.), Yi Ma (HKU), Yanchao Yang (HKU), Baoquan Chen (Peking Univ.)
+  </div>
+
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2612.05911" target="_blank" rel="noopener">arXiv Abstract</a>
+    <a href="https://arxiv.org/html/2612.05911" target="_blank" rel="noopener">arXiv Full HTML</a>
+    <a href="https://arxiv.org/pdf/2612.05911" target="_blank" rel="noopener">PDF Paper</a>
+    <a href="https://github.com/PKU-VCL-3DV/SLAM3R-V2" target="_blank" rel="noopener">GitHub Code</a>
+  </div>
+</header>
+
+<!-- SECTION 1 -->
+<section id="sec-1">
+  <h2>
+    <span data-lang="zh">1. 一分鐘快覽與論文定位</span>
+    <span data-lang="en">1. One-Minute Overview &amp; Positioning</span>
+    <span class="read-time">2 min</span>
+  </h2>
+
+  <div class="callout">
+    <div class="callout-title" data-lang="zh">一句話核心貢獻</div>
+    <div class="callout-title" data-lang="en">One-Sentence Core Contribution</div>
+    <p data-lang="zh">
+      <strong>SLAM3R-V2</strong> 在同一個 3D 幾何基礎模型（預設為 Depth Anything 3 / DA3-Giant）上，用輕量 LoRA 統一串起「初始化（I2P）→ 線上追蹤建圖（L2W）→ <strong>分層式全局迴環校正（G2C）</strong>」，成為首個<strong>完全不依賴傳統光束法平差（Bundle Adjustment）或外部位姿求解器</strong>、卻能在數百公尺長軌跡上消除累積漂移的純前饋單目稠密 SLAM 系統。
+    </p>
+    <p data-lang="en">
+      <strong>SLAM3R-V2</strong> uses one shared 3D foundation model (DA3-Giant by default) with lightweight LoRA adapters to run initialization (I2P), online tracking and mapping (L2W), and <strong>hierarchical global loop closure (G2C)</strong>. It removes accumulated drift over hundreds of meters in a purely feed-forward way, with zero traditional bundle adjustment or external pose solvers.
+    </p>
+  </div>
+
+  <div data-lang="zh">
+    <p>
+      如果你做過機器人視覺 SLAM 或 3D 重建，一定對過去兩年的「幾何基礎模型（如 DUSt3R、VGGT、SLAM3R）」既興奮又頭痛：它們只要輸入普通單目 RGB 影片，就能直接預測密密麻麻的 3D 點雲，完全不用像傳統 ORB-SLAM 那樣小心翼翼地找特徵點與做三角化。但只要機器人或相機走遠一點（超過幾百幀），這些純神經網路系統幾乎都會發生嚴重的<strong>累積漂移（Accumulated Drift）</strong>——明明走回原點，地圖裡的牆壁卻錯開好幾公尺。
+    </p>
+    <p>
+      SLAM3R-V2 正是針對這個最大痛點所做的系統級升級。在經典的 EuRoC 無人機資料集上，它把前代 SLAM3R 的軌跡誤差從 <strong>190.02 cm</strong> 一口氣壓到 <strong>7.95 cm</strong>（誤差降低超過 95%）；在 300–400 公尺長的大型室內外 Oxford Spires 場景裡，它依然能跑在單張 <strong>RTX 4090 D</strong> 上維持線上推論，並把誤差壓在 <strong>1.26 公尺</strong>，大幅領先 VGGT-SLAM 2.0（3.90 m）與 LingBot-Map（2.95 m）。
+    </p>
+  </div>
+
+  <div data-lang="en">
+    <p>
+      In robotics and 3D vision, new geometric foundation models like DUSt3R, VGGT, and the original SLAM3R changed how we build 3D maps. They take normal RGB videos and predict dense 3D points directly, without fragile feature matching. However, these feed-forward models share one big weakness: <strong>accumulated drift</strong>. When a robot walks through a long hallway and returns to the start, the walls in the 3D map often fail to line up.
+    </p>
+    <p>
+      SLAM3R-V2 directly fixes this problem. On the challenging EuRoC drone benchmark, it drops camera tracking error from <strong>190.02 cm</strong> (original SLAM3R) down to <strong>7.95 cm</strong>—a reduction of over 95%. On the large 265–397 m Oxford Spires indoor-outdoor routes, it runs online on a single consumer <strong>RTX 4090 D</strong> GPU with an average error of just <strong>1.26 m</strong>, beating both VGGT-SLAM 2.0 (3.90 m) and LingBot-Map (2.95 m).
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section id="sec-2">
+  <h2>
+    <span data-lang="zh">2. 問題背景與前代方法瓶頸</span>
+    <span data-lang="en">2. Problem Background &amp; Prior Bottlenecks</span>
+    <span class="read-time">3 min</span>
+  </h2>
+
+  <div data-lang="zh">
+    <p>
+      在 SLAM3R-V2 出現之前，基於深度學習與基礎模型的單目稠密 SLAM 大致分成三條路線，但每一條都有明顯的結構性瓶頸：
+    </p>
+    <ul>
+      <li><strong>純串流式前饋方法（如 Spann3R、CUT3R、Stream3R、初代 SLAM3R）</strong>：像滾雪球一樣，每一幀新畫面都對齊前面已經建好的局部地圖。優點是快、低延遲；致命傷是<strong>「只往前看、從不回頭改歷史」</strong>。就算後面繞回起點，系統也沒辦法修正過去已經歪掉的關鍵幀。此外，初代 SLAM3R 只輸出點雲，還得靠外部求解器另外反算相機位姿，既麻煩又容易傳遞誤差。</li>
+      <li><strong>批次全局注意力方法（如 VGGT、Fast3R）</strong>：把幾十甚至上百張圖一口氣塞進 Transformer 做全局注意力，空間一致性很好，但<strong>無法即時線上執行</strong>（必須等整段影片錄完），而且顯卡記憶體會隨幀數平方暴增，動輒需要 H200 級別的伺服器顯卡。</li>
+      <li><strong>混合傳統後端優化的方法（如 MASt3R-SLAM、VGGT-SLAM 2.0）</strong>：前端用神經網路預測深度與點雲，後端再加上傳統的位姿圖優化或 SL(4) 流形優化。聽起來很合理，但論文點出一個關鍵缺陷：傳統後端通常只是<strong>「硬把舊點雲拉扯變形或微調相機位姿」</strong>，無法重新估計有瑕疵的深度圖，因此在大型場景（例如 Oxford Spires）容易出現幾何扭曲。</li>
+    </ul>
+    <p>
+      因此，作者提出一個核心問題：<strong>能不能既保留串流前饋的即時性，又在偵測到迴環時，直接讓神經網路本身「重新精修」歷史相機位姿與深度圖，同時不把消費級 GPU 記憶體撐爆？</strong>
+    </p>
+  </div>
+
+  <div data-lang="en">
+    <p>
+      Before SLAM3R-V2, modern dense monocular SLAM systems followed three main paths, and each path hit a clear wall:
+    </p>
+    <ul>
+      <li><strong>Pure streaming feed-forward methods (Spann3R, CUT3R, Stream3R, SLAM3R v1)</strong>: They align each new frame to the recent local map. They are fast, but they <strong>never fix past frames</strong>. Small errors add up over time and cause severe drift on long trajectories. Also, SLAM3R v1 only predicted 3D point clouds and still needed an external solver to recover camera poses.</li>
+      <li><strong>Batched global-attention models (VGGT, Fast3R)</strong>: They process many images together in one forward pass. The geometry looks great, but they <strong>cannot run online</strong> (you must wait for the whole video) and their GPU memory grows fast, often requiring expensive server GPUs like an H200.</li>
+      <li><strong>Hybrid neural + classical optimization methods (MASt3R-SLAM, VGGT-SLAM 2.0)</strong>: They run a neural network first, then use traditional math optimizers to align poses. The problem is that classical optimizers only bend or shift the old predictions—they cannot re-predict bad depth pixels. On large scenes like Oxford Spires, this causes visible shape distortion.</li>
+    </ul>
+    <p>
+      This leads to the core design question of SLAM3R-V2: <strong>Can we keep fast online streaming, let the neural network itself fix past poses and depths during loop closure, and still stay inside a 24 GB consumer GPU?</strong>
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section id="sec-3">
+  <h2>
+    <span data-lang="zh">3. 核心方法與直覺拆解</span>
+    <span data-lang="en">3. Core Method &amp; Intuitive Breakdown</span>
+    <span class="read-time">7 min</span>
+  </h2>
+
+  <div data-lang="zh">
+    <p>
+      SLAM3R-V2 的最大設計哲學是<strong>「一個共用骨幹，三種角色分工」</strong>。它不再像初代 SLAM3R 那樣分開訓練好幾個龐大網路，而是直接拿一個現成的幾何基礎模型當底座（預設為 <strong>DA3-Giant-1.15B</strong>，也驗證過 <strong>VGGT-Ω-1B</strong>），只透過輕量的 <strong>LoRA（rank=64）</strong> 與相機／深度編碼器，讓同一個 Transformer 學會三種模式：<strong>I2P、L2W、G2C</strong>。
+    </p>
+    <p>
+      另一個非常乾淨的改進是<strong>解耦輸出（Decoupled Camera &amp; Depth）</strong>：模型直接為每張影像預測針孔相機內參（焦距 <em>f<sub>x</sub>, f<sub>y</sub></em>）、6-DoF 位姿 <em>P = [<strong>R</strong> | <strong>t</strong>]</em>、深度圖 <em>D</em> 與像素信心度 <em>S</em>（過濾掉 <em>S &lt; 1.5</em> 的不可靠深度），再反投影出 3D 點雲。這樣就徹底告別了外部位姿求解器。
+    </p>
+  </div>
+
+  <div data-lang="en">
+    <p>
+      The main idea of SLAM3R-V2 is <strong>"one shared backbone, three focused roles."</strong> Instead of training separate heavy networks, it starts from a single pre-trained 3D foundation model (<strong>DA3-Giant-1.15B</strong> by default, or <strong>VGGT-Ω-1B</strong>). Using lightweight <strong>LoRA adapters (rank = 64)</strong> and small camera/depth encoders, the same Transformer learns three jobs: <strong>I2P, L2W, and G2C</strong>.
+    </p>
+    <p>
+      It also uses a clean <strong>decoupled output design</strong>. For every frame, the network directly outputs camera focal lengths (<em>f<sub>x</sub>, f<sub>y</sub></em>), 6-DoF camera pose <em>P = [<strong>R</strong> | <strong>t</strong>]</em>, a depth map <em>D</em>, and a confidence map <em>S</em> (pixels with <em>S &lt; 1.5</em> are masked out). It then unprojects the depth map into 3D points. This completely removes the need for external pose solvers.
+    </p>
+  </div>
+
+  <div class="figure-card">
+    
+<svg viewBox="0 0 780 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SLAM3R-V2 End-to-End Pipeline">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <!-- Background lane boxes -->
+  <rect x="10" y="14" width="165" height="175" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+  <text x="92" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">1. INITIALIZATION</text>
+
+  <rect x="195" y="14" width="320" height="175" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="355" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">2. ONLINE INCREMENTAL TRACKING</text>
+
+  <rect x="535" y="14" width="235" height="175" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="652" y="36" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">3. GLOBAL LOOP REFINEMENT</text>
+
+  <!-- Stage 1 nodes -->
+  <rect x="26" y="54" width="133" height="40" rx="7" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="92" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">First 2 RGB Frames</text>
+  <text x="92" y="86" text-anchor="middle" font-size="9.5" fill="#64748b">Monocular Video Input</text>
+
+  <rect x="26" y="118" width="133" height="52" rx="7" fill="#1d4ed8"/>
+  <text x="92" y="139" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">I2P Module</text>
+  <text x="92" y="155" text-anchor="middle" font-size="9.5" fill="#dbeafe">Frozen DA3 / VGGT-Ω</text>
+
+  <line x1="92" y1="94" x2="92" y2="115" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+
+  <!-- Stage 2 nodes -->
+  <rect x="212" y="54" width="130" height="44" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="277" y="73" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">SALAD Retrieval</text>
+  <text x="277" y="88" text-anchor="middle" font-size="9.5" fill="#64748b">Pick K&le;5 Anchors</text>
+
+  <rect x="366" y="54" width="134" height="44" rx="7" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+  <text x="433" y="73" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Query Batch (B&le;5)</text>
+  <text x="433" y="88" text-anchor="middle" font-size="9.5" fill="#64748b">Incoming RGB Stream</text>
+
+  <rect x="242" y="120" width="230" height="52" rx="7" fill="#2563eb"/>
+  <text x="357" y="141" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">L2W Module (LoRA)</text>
+  <text x="357" y="157" text-anchor="middle" font-size="9.5" fill="#dbeafe">Unidirectional Anchor &rarr; Query Attn</text>
+
+  <line x1="277" y1="98" x2="310" y2="118" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="433" y1="98" x2="405" y2="118" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- Stage 3 nodes -->
+  <rect x="552" y="54" width="200" height="42" rx="7" fill="#ffffff" stroke="#5eead4" stroke-width="1.2"/>
+  <text x="652" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#1e293b">Loop Verification</text>
+  <text x="652" y="87" text-anchor="middle" font-size="9.5" fill="#475569">Gap &gt; 10 KFs &amp; Overlap &gt; 30%</text>
+
+  <rect x="552" y="118" width="200" height="54" rx="7" fill="#0f766e"/>
+  <text x="652" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="#ffffff">G2C Module (LoRA)</text>
+  <text x="652" y="154" text-anchor="middle" font-size="9.5" fill="#ccfbf1">Level 1: Refine Loop Keyframes</text>
+  <text x="652" y="166" text-anchor="middle" font-size="9" fill="#99f6e4">Level 2: Async Re-L2W Non-KFs</text>
+
+  <line x1="652" y1="96" x2="652" y2="115" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+
+  <!-- Working memory bar at bottom -->
+  <rect x="90" y="222" width="600" height="68" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.6" stroke-dasharray="5 3"/>
+  <text x="390" y="246" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">Keyframe Working Memory Buffer (Max L = 200, Reservoir Sampling)</text>
+  <text x="390" y="264" text-anchor="middle" font-size="10.2" fill="#475569">Stores (Image I, Camera C, Depth D, Confidence S) + SALAD Features + Cached Encoder KV</text>
+  <text x="390" y="280" text-anchor="middle" font-size="9.8" fill="#0f766e">Purely Feed-Forward: Zero Bundle Adjustment &amp; Zero External Pose Solvers</text>
+
+  <!-- Connectors to Working Memory -->
+  <path d="M 92 170 L 92 204 L 180 204 L 180 220" fill="none" stroke="#1d4ed8" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <path d="M 277 222 L 277 204 L 220 204 L 220 98" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="3 2" marker-end="url(#arr)"/>
+  <path d="M 357 172 L 357 220" fill="none" stroke="#2563eb" stroke-width="1.6" marker-end="url(#arr-blue)"/>
+  <text x="415" y="203" font-size="9.5" fill="#1d4ed8">Insert if &Delta;R&gt;20&deg; or &Delta;t&gt;0.2d</text>
+  <path d="M 480 222 L 480 202 L 580 202 L 580 172" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <path d="M 652 172 L 652 220" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-teal)"/>
+  <text x="702" y="203" font-size="9.5" fill="#0f766e">Update Map</text>
+</svg>
+
+    <div class="figure-caption" data-lang="zh">
+      <strong>圖 1：SLAM3R-V2 端到端純前饋流程圖。</strong>系統先用 I2P 建立初始世界座標系與工作記憶（Buffer），接著用 SALAD 檢索錨點並以 L2W 批次追蹤新畫面；一旦偵測並驗證迴環，便觸發 G2C 進行兩層分層精修並更新地圖。
+    </div>
+    <div class="figure-caption" data-lang="en">
+      <strong>Figure 1: SLAM3R-V2 end-to-end feed-forward pipeline.</strong> I2P initializes the map and keyframe buffer. SALAD retrieves anchor keyframes for L2W to track incoming frame batches. When a loop is detected and verified, G2C runs two-level hierarchical refinement to fix drift and update the map.
+    </div>
+  </div>
+
+  <h3>
+    <span data-lang="zh">3.1 三大核心模組怎麼協作？</span>
+    <span data-lang="en">3.1 How the Three Core Modules Work Together</span>
+  </h3>
+
+  <div data-lang="zh">
+    <ul>
+      <li><strong>I2P（Image-to-Points，快速初始化）</strong>：直接使用凍結的基礎模型，吃進影片最前面 <strong>2 張 RGB 畫面</strong>，把第一張設為單位位姿（Identity Pose），藉此鎖定整個 3D 地圖的世界原點與尺度。當系統累積滿前 5 個關鍵幀時，還會偷偷先跑一次小規模 G2C，避免一開始相機移動太小導致初期尺度歪掉。</li>
+      <li><strong>L2W（Local-to-World，線上追蹤與建圖）</strong>：當新畫面進來時，先用 <strong>SALAD + DINOv2</strong> 視覺檢索網路，從最多存 200 個關鍵幀的工作記憶體（Buffer，滿了用蓄水池抽樣 Reservoir Sampling 替換）裡挑出最多 <em>K = 5</em> 張最相似的歷史關鍵幀當<strong>「錨點（Anchors）」</strong>。L2W 把錨點的已知位姿與深度編碼注入 Decoder，再搭配<strong>「單向跨幀注意力（Unidirectional Inter-Frame Attention）」</strong>——錨點只看彼此、新進來的查詢幀只看錨點與自己。這讓系統可以一次打包最多 <em>B = 5</em> 張連續新畫面共用快取好的錨點 KV，既省算力又不影響錨點原本的座標。只要新畫面旋轉超過 20&deg; 或平移超過前一個關鍵幀平均深度的 0.2&times;，就升級為新關鍵幀。</li>
+      <li><strong>G2C（Global-to-Closure，核心亮點：分層式全局迴環校正）</strong>：每當加入新關鍵幀 <em>i</em>，若它檢索到的最早錨點 <em>j</em> 距離超過 &tau;<sub>g</sub> = 10 個關鍵幀，就啟動幾何重疊驗證——用 L2W 把 <em>i</em> 投影到 <em>j</em> 的視角，若重疊像素比例大於 &tau;<sub>o</sub> = 30%（且不在冷卻期 &tau;<sub>c</sub> = 5 關鍵幀內），就正式確認發生迴環！</li>
+    </ul>
+  </div>
+
+  <div data-lang="en">
+    <ul>
+      <li><strong>I2P (Image-to-Points, Fast Initialization)</strong>: Uses the frozen backbone on the first <strong>2 RGB frames</strong>. Frame 1 becomes the identity pose, locking the world origin and scene scale. Once the first 5 keyframes arrive, the system runs a quick G2C pass to stabilize early motion and prevent early scale drift.</li>
+      <li><strong>L2W (Local-to-World, Online Tracking &amp; Mapping)</strong>: For each new frame, a lightweight <strong>SALAD + DINOv2</strong> retrieval model selects up to <em>K = 5</em> similar anchor keyframes from a working memory buffer (max capacity <em>L = 200</em>, managed by reservoir sampling). L2W injects the anchors' camera and depth embeddings into the decoder. Crucially, its cross-frame attention is <strong>unidirectional</strong>: anchors attend only to each other, while query frames attend to the anchors and themselves. This lets L2W reuse cached anchor KV features and process a small batch of up to <em>B = 5</em> new frames together. A frame becomes a new keyframe if its rotation exceeds 20&deg; or its translation exceeds 0.2&times; the last keyframe's mean depth.</li>
+      <li><strong>G2C (Global-to-Closure, Core Contribution: Hierarchical Loop Refinement)</strong>: Whenever a new keyframe <em>i</em> is added, the system checks if its earliest retrieved anchor <em>j</em> is more than &tau;<sub>g</sub> = 10 keyframes away. If so, it runs L2W on just (<em>i, j</em>) to check pixel overlap. When overlap exceeds &tau;<sub>o</sub> = 30% (outside a &tau;<sub>c</sub> = 5 cooldown window), a loop is confirmed.</li>
+    </ul>
+  </div>
+
+  <h3>
+    <span data-lang="zh">3.2 為什麼「兩層分層精修」能省下 80% 顯存？</span>
+    <span data-lang="en">3.2 Why Two-Level Hierarchical Refinement Saves 80% VRAM</span>
+  </h3>
+
+  <div data-lang="zh">
+    <p>
+      一個長迴環動輒包含 500 到 1,200 張畫面。如果直接把迴環裡所有幀一起丟進 G2C 做全局注意力（論文稱之為 G2C-All），在實測迴環中平均顯卡記憶體會暴衝到 <strong>58.78 GiB</strong>（最長甚至破 129 GiB），消費級顯卡直接當機。
+    </p>
+    <p>
+      SLAM3R-V2 的解法非常聰明：<strong>第一層只讓 G2C 精修迴環裡的「關鍵幀」（平均約 49.5 張）</strong>，這一步就能把整條長軌跡的累積漂移拉回正確位置；<strong>第二層再把剩下的非關鍵幀，以剛修好的相鄰關鍵幀為錨點，非同步重跑一次輕量的 L2W</strong>。因為後續線上追蹤只需要關鍵幀，所以第二層甚至可以放到背景或影片結束後再補算！結果平均峰值顯存直接從 <strong>58.78 GiB 降到 11.61 GiB（大減 80%）</strong>，精準度卻幾乎沒有損失（3.09 cm vs. 2.80 cm）。
+    </p>
+  </div>
+
+  <div data-lang="en">
+    <p>
+      A long loop often contains 500 to 1,200 frames. If you feed every single frame into G2C at once (called G2C-All), average peak GPU memory jumps to <strong>58.78 GiB</strong> (and up to 129 GiB on long loops), which crashes any consumer GPU.
+    </p>
+    <p>
+      SLAM3R-V2 solves this with a clean two-level trick. <strong>Level 1</strong> runs G2C only on the <strong>keyframes</strong> inside the loop (about 49.5 frames on average). This fixes the global drift right away. <strong>Level 2</strong> then re-runs fast L2W on the non-keyframes using their newly refined neighbor keyframes as anchors. Because online tracking only needs keyframes as anchors, Level 2 can run asynchronously without slowing down live tracking. This cuts peak GPU memory from <strong>58.78 GiB down to 11.61 GiB (-80%)</strong> while keeping nearly identical accuracy (3.09 cm vs. 2.80 cm).
+    </p>
+  </div>
+
+  <div class="figure-card">
+    
+<svg viewBox="0 0 780 265" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hierarchical Loop Closure vs G2C-All">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Left panel: Naive G2C-All -->
+  <rect x="12" y="14" width="355" height="236" rx="10" fill="#fff7ed" stroke="#fed7aa" stroke-width="1.5"/>
+  <text x="189" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#c2410c">Naive Strategy: G2C-All (All Loop Frames)</text>
+
+  <rect x="34" y="56" width="310" height="44" rx="7" fill="#ffffff" stroke="#fdba74"/>
+  <text x="189" y="75" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1e293b">Feed All ~564 Frames Together into G2C</text>
+  <text x="189" y="91" text-anchor="middle" font-size="9.5" fill="#64748b">(~49.5 Keyframes + ~514.5 Non-Keyframes)</text>
+
+  <line x1="189" y1="100" x2="189" y2="124" stroke="#c2410c" stroke-width="1.6" marker-end="url(#arr2)"/>
+
+  <rect x="34" y="128" width="310" height="42" rx="7" fill="#ea580c"/>
+  <text x="189" y="147" text-anchor="middle" font-size="11.2" font-weight="700" fill="#ffffff">Quadratic Inter-Frame Attention Explosion</text>
+  <text x="189" y="162" text-anchor="middle" font-size="9.5" fill="#ffedd5">Requires H200 / Server GPU (Out of Memory on 24GB)</text>
+
+  <rect x="34" y="186" width="148" height="46" rx="7" fill="#ffffff" stroke="#fdba74"/>
+  <text x="108" y="206" text-anchor="middle" font-size="10" fill="#64748b">Avg Peak VRAM</text>
+  <text x="108" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="#c2410c">58.78 GiB</text>
+
+  <rect x="196" y="186" width="148" height="46" rx="7" fill="#ffffff" stroke="#fdba74"/>
+  <text x="270" y="206" text-anchor="middle" font-size="10" fill="#64748b">Avg Loop ATE</text>
+  <text x="270" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="#334155">2.80 cm</text>
+
+  <!-- Right panel: SLAM3R-V2 Hierarchical -->
+  <rect x="412" y="14" width="356" height="236" rx="10" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.5"/>
+  <text x="590" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="#0f766e">SLAM3R-V2: Two-Level Hierarchical Refinement</text>
+
+  <rect x="434" y="56" width="312" height="44" rx="7" fill="#0f766e"/>
+  <text x="590" y="75" text-anchor="middle" font-size="10.8" font-weight="700" fill="#ffffff">Level 1: G2C on Loop Keyframes Only (~49.5)</text>
+  <text x="590" y="91" text-anchor="middle" font-size="9.5" fill="#ccfbf1">Closes Global Loop &amp; Eliminates Drift Instantly</text>
+
+  <line x1="590" y1="100" x2="590" y2="124" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr2)"/>
+
+  <rect x="434" y="128" width="312" height="44" rx="7" fill="#1d4ed8"/>
+  <text x="590" y="147" text-anchor="middle" font-size="10.8" font-weight="700" fill="#ffffff">Level 2: Async Re-L2W on Non-Keyframes</text>
+  <text x="590" y="163" text-anchor="middle" font-size="9.5" fill="#dbeafe">Re-aligns Local Frames to Refined Neighbor Keyframes</text>
+
+  <rect x="434" y="186" width="148" height="46" rx="7" fill="#ffffff" stroke="#5eead4"/>
+  <text x="508" y="206" text-anchor="middle" font-size="10" fill="#64748b">Avg Peak VRAM</text>
+  <text x="508" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">11.61 GiB (-80%)</text>
+
+  <rect x="598" y="186" width="148" height="46" rx="7" fill="#ffffff" stroke="#5eead4"/>
+  <text x="672" y="206" text-anchor="middle" font-size="10" fill="#64748b">Avg Loop ATE</text>
+  <text x="672" y="224" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">3.09 cm</text>
+</svg>
+
+    <div class="figure-caption" data-lang="zh">
+      <strong>圖 2：暴力全幀精修（G2C-All）與分層精修（Hierarchical）對比（數據取自論文 Table 8 平均）。</strong>分層策略將峰值 VRAM 壓在 24 GB 消費級顯卡門檻以下，同時維持接近全局精修的幾何精度。
+    </div>
+    <div class="figure-caption" data-lang="en">
+      <strong>Figure 2: Naive G2C-All vs. Two-Level Hierarchical Refinement (averages from Table 8).</strong> Hierarchical refinement cuts VRAM by 80%, fitting easily on a 24 GB consumer GPU with almost no accuracy drop.
+    </div>
+  </div>
+
+  <h3>
+    <span data-lang="zh">3.3 關鍵公式直覺與「串級訓練（Cascaded Training）」</span>
+    <span data-lang="en">3.3 Key Formula Intuition &amp; Cascaded Training</span>
+  </h3>
+
+  <div data-lang="zh">
+    <p>
+      由於單目影片本身沒有絕對公尺尺度，為了讓 L2W 與 G2C 不管遇到小書桌還是大教堂都能穩定輸出，系統在送入網路前會做<strong>尺度正規化（Canonicalization）</strong>：把最早的錨點設為原點，並計算所有有效 3D 點到原點的平均距離 &rho;，將所有輸入深度與相機平移向量除以 &rho; 縮放到單位尺度，預測完再乘回 &rho; 還原：
+    </p>
+  </div>
+  <div data-lang="en">
+    <p>
+      Monocular videos have no fixed metric scale. To make L2W and G2C work on both a small desk and a huge building, the system normalizes the input before each forward pass. It sets one anchor as the origin, computes the average distance &rho; of all valid 3D points, divides all depths and camera translations by &rho;, and scales the outputs back afterward:
+    </p>
+  </div>
+
+  <div class="formula-box">
+    &rho; = (1 / |V|) &Sigma;<sub>i&isin;V</sub> ||X<sub>i</sub>||<sub>2</sub> &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+    L<sub>total</sub> = &lambda;<sub>cam</sub>L<sub>cam</sub> + &lambda;<sub>dep</sub>L<sub>dep</sub> + &lambda;<sub>pts</sub>L<sub>pts</sub> &nbsp;(&lambda; = 1)
+  </div>
+
+  <div data-lang="zh">
+    <p>
+      訓練方法也很有巧思：作者採用<strong>串級訓練（Cascaded Training）</strong>，在 7 個公開資料集（ScanNet++、Aria、MapFree、TartanAir、Co3D、ScanNet、Replica）上，先讓 I2P 跑完前一半畫面，把它的「真實預測結果」當作錨點餵給 L2W，再把 L2W 實際帶有微小漂移的輸出餵給 G2C 練習修正。比起傳統自己加假雜訊做資料增強，這種做法讓模型直接學會修補真實推論時會出現的誤差模式。
+    </p>
+  </div>
+  <div data-lang="en">
+    <p>
+      The training strategy is equally smart. Using <strong>cascaded training</strong> across 7 public datasets (ScanNet++, Aria, MapFree, TartanAir, Co3D, ScanNet, Replica), half of each 10–12 frame clip goes through I2P first. Those real predictions feed into L2W, and L2W's actual slightly drifted outputs feed into G2C. Instead of learning from fake random noise, G2C directly learns to fix real upstream errors.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section id="sec-4">
+  <h2>
+    <span data-lang="zh">4. 實驗結果、數據對比與消融亮點</span>
+    <span data-lang="en">4. Experimental Results &amp; Ablation Highlights</span>
+    <span class="read-time">4 min</span>
+  </h2>
+
+  <div data-lang="zh">
+    <p>
+      論文在 5 大經典資料集上進行全面驗證，從小型室內房間（7-Scenes、TUM RGB-D）、無人機高速運動（EuRoC，長達 130 m）、室內外大型建築（Tanks &amp; Temples），一路測到跨度 265–397 公尺、高達 5,500–6,800 幀的超長序列（Oxford Spires）。以下整理最關鍵的軌跡誤差（ATE-RMSE，越低越好）對比：
+    </p>
+  </div>
+  <div data-lang="en">
+    <p>
+      The authors test SLAM3R-V2 on 5 major benchmarks: indoor rooms (7-Scenes, TUM RGB-D), fast drone flights (EuRoC, up to 130 m), mixed indoor-outdoor scenes (Tanks &amp; Temples), and huge 265–397 m walking routes with 5.5k–6.8k frames (Oxford Spires). Below is the camera tracking error comparison (ATE-RMSE; lower is better):
+    </p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Mode</th>
+          <th>7-Scenes (cm)</th>
+          <th>TUM (cm)</th>
+          <th>EuRoC (cm)</th>
+          <th>T&amp;T (cm)</th>
+          <th>Oxford Spires (m)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SAIL-Recon</td>
+          <td>Offline</td>
+          <td>3.42</td>
+          <td>5.13</td>
+          <td>55.93</td>
+          <td>22.04</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>MASt3R-SLAM</td>
+          <td>Online + Opt.</td>
+          <td>6.72</td>
+          <td>6.47</td>
+          <td>21.29</td>
+          <td>33.99</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>VGGT-SLAM 2.0</td>
+          <td>Online + Opt.</td>
+          <td>3.53</td>
+          <td>4.20</td>
+          <td>12.47</td>
+          <td>12.42</td>
+          <td>3.90</td>
+        </tr>
+        <tr>
+          <td>LingBot-Map</td>
+          <td>Online</td>
+          <td>3.43</td>
+          <td>4.42</td>
+          <td>47.33</td>
+          <td>16.65</td>
+          <td>2.95</td>
+        </tr>
+        <tr>
+          <td>AMB3R-VO (DA3)</td>
+          <td>Online</td>
+          <td>2.38</td>
+          <td>2.98</td>
+          <td>49.16</td>
+          <td>87.64</td>
+          <td>20.45</td>
+        </tr>
+        <tr>
+          <td>SLAM3R (v1)</td>
+          <td>Online (FF)</td>
+          <td>6.30</td>
+          <td>21.24</td>
+          <td>190.02</td>
+          <td>327.51</td>
+          <td>Fails &gt;1k fr.</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>SLAM3R-V2 (VGGT-&Omega;)</td>
+          <td>Online (Pure FF)</td>
+          <td>2.00</td>
+          <td>2.61</td>
+          <td>8.68</td>
+          <td><strong>7.79</strong></td>
+          <td>1.46</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>SLAM3R-V2 (DA3)</td>
+          <td>Online (Pure FF)</td>
+          <td><strong>1.86</strong></td>
+          <td><strong>2.26</strong></td>
+          <td><strong>7.95</strong></td>
+          <td>9.08</td>
+          <td><strong>1.26</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure-card">
+    
+<svg viewBox="0 0 780 285" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="EuRoC and Ablation ATE-RMSE Comparison">
+  <!-- Left Chart: EuRoC Camera Tracking Error (cm, lower is better) -->
+  <rect x="10" y="10" width="380" height="265" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="200" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">EuRoC Tracking Error ATE-RMSE (cm, Lower = Better)</text>
+
+  <!-- Bars (scale: max 200cm = 210px, log-friendly visual with exact numbers) -->
+  <text x="128" y="66" text-anchor="end" font-size="10.5" fill="#475569">SLAM3R (v1)</text>
+  <rect x="136" y="54" width="198" height="17" rx="4" fill="#cbd5e1"/>
+  <text x="340" y="67" font-size="10.5" font-weight="700" fill="#64748b">190.02</text>
+
+  <text x="128" y="99" text-anchor="end" font-size="10.5" fill="#475569">AMB3R-VO</text>
+  <rect x="136" y="87" width="108" height="17" rx="4" fill="#94a3b8"/>
+  <text x="250" y="100" font-size="10.5" font-weight="700" fill="#475569">49.16</text>
+
+  <text x="128" y="132" text-anchor="end" font-size="10.5" fill="#475569">LingBot-Map</text>
+  <rect x="136" y="120" width="104" height="17" rx="4" fill="#94a3b8"/>
+  <text x="246" y="133" font-size="10.5" font-weight="700" fill="#475569">47.33</text>
+
+  <text x="128" y="165" text-anchor="end" font-size="10.5" fill="#475569">MASt3R-SLAM</text>
+  <rect x="136" y="153" width="54" height="17" rx="4" fill="#64748b"/>
+  <text x="196" y="166" font-size="10.5" font-weight="700" fill="#334155">21.29</text>
+
+  <text x="128" y="198" text-anchor="end" font-size="10.5" fill="#475569">VGGT-SLAM 2.0</text>
+  <rect x="136" y="186" width="36" height="17" rx="4" fill="#60a5fa"/>
+  <text x="178" y="199" font-size="10.5" font-weight="700" fill="#1d4ed8">12.47</text>
+
+  <text x="128" y="231" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f766e">SLAM3R-V2 (&Omega;)</text>
+  <rect x="136" y="219" width="26" height="17" rx="4" fill="#0f766e"/>
+  <text x="168" y="232" font-size="10.5" font-weight="700" fill="#0f766e">8.68</text>
+
+  <text x="128" y="260" text-anchor="end" font-size="10.5" font-weight="700" fill="#1d4ed8">SLAM3R-V2 (DA3)</text>
+  <rect x="136" y="248" width="23" height="17" rx="4" fill="#1d4ed8"/>
+  <text x="165" y="261" font-size="10.5" font-weight="700" fill="#1d4ed8">7.95 (-95.8%)</text>
+
+  <!-- Right Chart: Module Ablation (Table 4 Avg ATE-RMSE cm) -->
+  <rect x="404" y="10" width="366" height="265" rx="10" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.2"/>
+  <text x="587" y="34" text-anchor="middle" font-size="12" font-weight="700" fill="#0f172a">Ablation Study: Avg ATE-RMSE (cm, Table 4)</text>
+
+  <!-- Scale: 6.5 cm = 190 px (~29.2 px per cm) -->
+  <text x="518" y="72" text-anchor="end" font-size="10.5" fill="#b91c1c">w/o G2C</text>
+  <rect x="526" y="60" width="178" height="19" rx="4" fill="#ef4444"/>
+  <text x="710" y="74" font-size="10.5" font-weight="700" fill="#b91c1c">6.11</text>
+
+  <text x="518" y="108" text-anchor="end" font-size="10.5" fill="#475569">I2P as both</text>
+  <rect x="526" y="96" width="135" height="19" rx="4" fill="#f59e0b"/>
+  <text x="667" y="110" font-size="10.5" font-weight="700" fill="#b45309">4.63</text>
+
+  <text x="518" y="144" text-anchor="end" font-size="10.5" fill="#475569">I2P as G2C</text>
+  <rect x="526" y="132" width="124" height="19" rx="4" fill="#fbbf24"/>
+  <text x="656" y="146" font-size="10.5" font-weight="700" fill="#92400e">4.24</text>
+
+  <text x="518" y="180" text-anchor="end" font-size="10.5" fill="#475569">BoW (ORB)</text>
+  <rect x="526" y="168" width="115" height="19" rx="4" fill="#94a3b8"/>
+  <text x="647" y="182" font-size="10.5" font-weight="700" fill="#475569">3.96</text>
+
+  <text x="518" y="216" text-anchor="end" font-size="10.5" fill="#475569">I2P as L2W</text>
+  <rect x="526" y="204" width="104" height="19" rx="4" fill="#60a5fa"/>
+  <text x="636" y="218" font-size="10.5" font-weight="700" fill="#1d4ed8">3.56</text>
+
+  <text x="518" y="252" text-anchor="end" font-size="10.5" font-weight="700" fill="#0f766e">Ours (Full)</text>
+  <rect x="526" y="240" width="90" height="19" rx="4" fill="#0f766e"/>
+  <text x="622" y="254" font-size="10.5" font-weight="700" fill="#0f766e">3.09 Best</text>
+</svg>
+
+    <div class="figure-caption" data-lang="zh">
+      <strong>圖 3：左圖為 EuRoC 資料集軌跡誤差對比（SLAM3R-V2 較初代誤差降低 95.8%）；右圖為 Table 4 消融實驗，拿掉 G2C 會讓平均誤差從 3.09 cm 幾乎倍增至 6.11 cm。</strong>
+    </div>
+    <div class="figure-caption" data-lang="en">
+      <strong>Figure 3: Left shows EuRoC camera tracking error (SLAM3R-V2 cuts error by 95.8% vs. SLAM3R v1). Right shows the module ablation (Table 4): removing G2C nearly doubles average error from 3.09 cm to 6.11 cm.</strong>
+    </div>
+  </div>
+
+  <div data-lang="zh">
+    <ul>
+      <li><strong>不只是底座模型強，架構本身才是關鍵</strong>：看看 Table 1 裡同樣使用 DA3 底座的 <strong>AMB3R-VO (DA3)</strong>，它在短序列 7-Scenes 上表現不錯（2.38 cm），但一遇到長軌跡 EuRoC（49.16 cm）或 Oxford Spires（20.45 m）就嚴重漂移；而 SLAM3R-V2 靠著 G2C 迴環精修，硬是把同樣底座的誤差壓低了 6 到 16 倍。</li>
+      <li><strong>3D 重建品質同步稱霸</strong>：在場景重建準確度／完整度（Accuracy / Completeness，cm）上，SLAM3R-V2 (DA3) 在 7-Scenes 達到 <strong>2.30 / 1.88</strong>、EuRoC 達到 <strong>4.85 / 4.84</strong>、Tanks &amp; Temples 達到 <strong>12.43 / 7.55</strong>，全面領先所有線上對手。</li>
+      <li><strong>消融實驗一眼看穿每個元件的價值</strong>：拿掉 G2C，平均誤差直接從 <strong>3.09 cm 暴增至 6.11 cm</strong>（在 EuRoC-MH01 更從 4.40 cm 惡化到 11.75 cm）；把檢索網路從 SALAD 換回傳統 ORB 詞袋（BoW），誤差也會退步到 3.96 cm。</li>
+    </ul>
+  </div>
+
+  <div data-lang="en">
+    <ul>
+      <li><strong>The pipeline design matters more than just the backbone</strong>: Compare with <strong>AMB3R-VO (DA3)</strong>, which uses the exact same DA3 base model. AMB3R-VO works well on short rooms (2.38 cm on 7-Scenes), but drifts badly on EuRoC (49.16 cm) and Oxford Spires (20.45 m). With G2C loop closure, SLAM3R-V2 cuts that error by 6x to 16x.</li>
+      <li><strong>Top 3D map quality too</strong>: For 3D reconstruction (Accuracy / Completeness in cm), SLAM3R-V2 (DA3) reaches <strong>2.30 / 1.88</strong> on 7-Scenes, <strong>4.85 / 4.84</strong> on EuRoC, and <strong>12.43 / 7.55</strong> on Tanks &amp; Temples, beating every online baseline.</li>
+      <li><strong>Clear ablation proof</strong>: Removing G2C nearly doubles average tracking error from <strong>3.09 cm to 6.11 cm</strong> (and jumps from 4.40 cm to 11.75 cm on EuRoC-MH01). Replacing SALAD retrieval with classical ORB Bag-of-Words raises error to 3.96 cm.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SECTION 5 -->
+<section id="sec-5">
+  <h2>
+    <span data-lang="zh">5. 工程落地評估、硬體需求與研究限制</span>
+    <span data-lang="en">5. Engineering Feasibility, Hardware &amp; Limitations</span>
+    <span class="read-time">3 min</span>
+  </h2>
+
+  <div class="callout teal">
+    <div class="callout-title" data-lang="zh">實測硬體與推論速度（NVIDIA RTX 4090 D + Intel i9-14900K）</div>
+    <div class="callout-title" data-lang="en">Measured Hardware &amp; Speed (NVIDIA RTX 4090 D + Intel i9-14900K)</div>
+    <p data-lang="zh">
+      在輸入寬度縮放至 504px 的設定下，<strong>DA3 版本</strong>的線上追蹤速度約 <strong>8.59 – 14.51 FPS</strong>（含非同步非關鍵幀精修之總 FPS 為 6.03 – 10.56 FPS），峰值顯存 <strong>12.52 – 18.32 GB</strong>；若改用 <strong>VGGT-Ω 版本</strong>，線上速度可達 <strong>11.91 – 18.68 FPS</strong>，峰值顯存更低（<strong>8.59 – 16.44 GB</strong>）。若單次迴環超過 128 個關鍵幀，系統還會自動把中間特徵暫存到 CPU 記憶體防爆顯存。
+    </p>
+    <p data-lang="en">
+      With images resized to 504px wide, the <strong>DA3 version</strong> runs online at <strong>8.59 – 14.51 FPS</strong> (6.03 – 10.56 total FPS including async non-keyframe refinement) using <strong>12.52 – 18.32 GB</strong> peak VRAM. The <strong>VGGT-Ω version</strong> runs faster at <strong>11.91 – 18.68 FPS</strong> online using only <strong>8.59 – 16.44 GB</strong> VRAM. For giant loops with over 128 keyframes, the code can offload intermediate features to CPU RAM.
+    </p>
+  </div>
+
+  <div data-lang="zh">
+    <h3>務實部署前必須知道的 3 個限制</h3>
+    <ol>
+      <li><strong>還無法直接塞進低功耗邊緣晶片（如 Jetson Nano / 樹莓派）</strong>：雖然已經能在單張桌機顯卡（RTX 4090 D，24 GB）跑出 10–18 FPS，但骨幹畢竟是 1B+ 參數的 Transformer，若要部署到實體移動機器人，目前仍需搭配工作站級筆電 GPU、雲端／局域網串流推論，或等後續蒸餾輕量化模型。</li>
+      <li><strong>靜態場景假設與「沒有迴環還是會漂」</strong>：LoRA 只在最多 12 幀的靜態影片片段上訓練，遇到高動態場景（滿街行人車輛）或數公里等級的自動駕駛超大漂移迴環時仍會吃力；而且只要軌跡一路往前走、從未繞回舊地點（沒有觸發 G2C），單目尺度和位姿誤差仍會隨距離慢慢累積。</li>
+      <li><strong>純視覺在長時間遮擋（Kidnapping）下會迷路</strong>：若鏡頭被完全遮住一段時間再打開，純視覺檢索可能跟丟；作者也在限制章節明確指出，未來引入多模態感測器條件（<strong>RGB-D 深度相機、LiDAR、IMU 慣性單元</strong>）會是消除尺度漂移與強化抗遮擋的最佳下一步。</li>
+    </ol>
+  </div>
+
+  <div data-lang="en">
+    <h3>Three Practical Limitations to Know Before Deploying</h3>
+    <ol>
+      <li><strong>Too heavy for tiny edge boards today</strong>: Running 10–18 FPS on an RTX 4090 D (24 GB) is impressive for a 1B+ parameter Transformer, but it still cannot run natively on small robot boards like a Raspberry Pi or Jetson Nano. Real robots currently need a strong laptop GPU or Wi-Fi offloading to a desktop workstation.</li>
+      <li><strong>Static scenes only, and open-loop drift remains</strong>: Because LoRA training uses short 10–12 frame clips of static scenes, crowded moving scenes or kilometer-scale driving loops with massive drift are still hard. Also, if a robot drives straight without ever revisiting an old place, G2C never triggers and monocular scale drift will slowly grow.</li>
+      <li><strong>Vision-only tracking fails under long occlusion</strong>: If the camera is blocked for a long time (robot kidnapping), visual retrieval can lose track. The authors note that adding multimodal inputs—such as <strong>depth cameras, LiDAR, or an IMU</strong>—is a promising next step to lock real-world metric scale and survive occlusions.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- SECTION 6 -->
+<section id="sec-6">
+  <h2>
+    <span data-lang="zh">6. 核心術語、論文實戰英文字彙與延伸閱讀</span>
+    <span data-lang="en">6. Core Glossary, Paper Vocabulary &amp; Further Reading</span>
+    <span class="read-time">1 min</span>
+  </h2>
+
+  <h3>
+    <span data-lang="zh">核心技術術語白話表</span>
+    <span data-lang="en">Core Technical Terms</span>
+  </h3>
+  <div class="glossary-grid">
+    <div class="glossary-item">
+      <div class="glossary-term">Feed-Forward SLAM（純前饋 SLAM）</div>
+      <div data-lang="zh">影像丟進神經網路「算一次前向傳播」就直接吐出相機位置與 3D 點雲，不需要像傳統 SLAM 那樣反覆迭代解大型最佳化方程。</div>
+      <div data-lang="en">A SLAM system where images pass forward through a neural network once to output poses and 3D maps directly, without slow iterative math optimization.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Loop Closure（迴環閉合／校正）</div>
+      <div data-lang="zh">機器人發現「我回到以前來過的地方了」，於是把繞了一大圈累積下來的軌跡誤差一口氣拉回對齊的機制。</div>
+      <div data-lang="en">Detecting that a robot has returned to a previously visited place, and fixing the drift accumulated along the entire loop.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">ATE-RMSE（絕對軌跡誤差）</div>
+      <div data-lang="zh">把估計出來的整條相機路徑和真實路徑對齊後，計算每個時間點位置差距的均方根誤差；數字越小代表定位越準。</div>
+      <div data-lang="en">Absolute Trajectory Error (Root Mean Square Error): measures the average distance error between the predicted camera path and the ground-truth path. Lower is better.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Canonicalization（規範化／座標正規化）</div>
+      <div data-lang="zh">在送入模型前，先把其中一張錨點設成原點、並把場景平均距離縮放成 1，讓神經網路不用去猜房間到底是大是小。</div>
+      <div data-lang="en">Transforming poses into one anchor's frame and scaling average point distance to 1 before running the network, so the model handles any room size cleanly.</div>
+    </div>
+  </div>
+
+  <h3>
+    <span data-lang="zh">本篇高頻實用學術英文字彙（B1–B2 必收）</span>
+    <span data-lang="en">High-Frequency Paper Vocabulary (With Traditional Chinese Notes)</span>
+  </h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Word / Phrase</th>
+          <th>繁體中文意思</th>
+          <th>論文常見用法例句</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>accumulate</strong> (v.)</td>
+          <td>累積、逐漸堆積</td>
+          <td>Errors <em>accumulate</em> over long trajectories.</td>
+        </tr>
+        <tr>
+          <td><strong>drift</strong> (n./v.)</td>
+          <td>漂移、偏離原位</td>
+          <td>Loop closure corrects accumulated <em>drift</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>hierarchical</strong> (adj.)</td>
+          <td>分層的、階層式的</td>
+          <td>We use a two-level <em>hierarchical</em> refinement strategy.</td>
+        </tr>
+        <tr>
+          <td><strong>mitigate</strong> (v.)</td>
+          <td>緩解、減輕（問題／誤差）</td>
+          <td>An initial G2C pass helps <em>mitigate</em> early errors.</td>
+        </tr>
+        <tr>
+          <td><strong>outperform</strong> (v.)</td>
+          <td>表現優於、勝過（對手）</td>
+          <td>SLAM3R-V2 <em>outperforms</em> all online baselines.</td>
+        </tr>
+        <tr>
+          <td><strong>bottleneck</strong> (n.)</td>
+          <td>瓶頸、卡關之處</td>
+          <td>GPU memory is the main <em>bottleneck</em> in long loops.</td>
+        </tr>
+        <tr>
+          <td><strong>decouple</strong> (v.)</td>
+          <td>解耦、拆開獨立處理</td>
+          <td>The model <em>decouples</em> camera pose and depth prediction.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>
+    <span data-lang="zh">延伸閱讀（前置經典論文）</span>
+    <span data-lang="en">Further Reading (Foundational Papers)</span>
+  </h3>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2412.09401" target="_blank" rel="noopener">SLAM3R (CVPR 2025)</a> — <span data-lang="zh">本篇前作，首次提出 I2P + L2W 純前饋即時單目稠密重建框架。</span><span data-lang="en">The predecessor that first introduced the I2P + L2W feed-forward monocular dense reconstruction pipeline.</span></li>
+    <li><a href="https://arxiv.org/abs/2312.14132" target="_blank" rel="noopener">DUSt3R (CVPR 2024)</a> — <span data-lang="zh">開啟 3D 幾何基礎模型浪潮的里程碑之作，提出雙視角直接預測點圖（Pointmap）。</span><span data-lang="en">The milestone paper that launched 3D geometric foundation models with direct two-view pointmap prediction.</span></li>
+    <li><a href="https://arxiv.org/abs/2511.10647" target="_blank" rel="noopener">Depth Anything 3 (DA3, 2025)</a> — <span data-lang="zh">SLAM3R-V2 預設採用的強大幾何基礎骨幹模型。</span><span data-lang="en">The default geometric foundation backbone used by SLAM3R-V2.</span></li>
+    <li><a href="https://arxiv.org/abs/2601.19887" target="_blank" rel="noopener">VGGT-SLAM 2.0 (2026)</a> — <span data-lang="zh">本篇最重要的對比對手之一，採用傳統後端優化結合基礎模型的代表。</span><span data-lang="en">One of the strongest competing baselines, combining foundation models with backend optimization.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <div>Daily Paper Digest · Generated on 2026-12-08</div>
+  <div>Primary Source: arXiv:2612.05911 (SLAM3R-V2) · All metrics verified from paper Tables 1–8</div>
+</footer>
+
+  </main>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.setAttribute('data-active-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      try { localStorage.setItem('daily_paper_lang', lang); } catch (e) {}
+    }
+    (function initLang() {
+      try {
+        var saved = localStorage.getItem('daily_paper_lang');
+        if (saved === 'en' || saved === 'zh') setLang(saved);
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-active-lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FWL-ToPM &amp; FWLAug - Daily Paper Digest</title>
+  <style>
+    :root {
+      --bg-page: #faf9f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --text-main: #1f2328;
+      --text-muted: #57606a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-teal: #0f766e;
+      --accent-teal-soft: #f0fdfa;
+      --border: #e5e2dc;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.82;
+      font-size: 16.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 36px 22px 80px;
+    }
+
+    header.paper-header {
+      margin-bottom: 36px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge.teal {
+      background: var(--accent-teal-soft);
+      color: var(--accent-teal);
+    }
+
+    .badge.neutral {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    h1.paper-title {
+      font-family: "Noto Serif TC", Georgia, "Times New Roman", serif;
+      font-size: 1.9rem;
+      line-height: 1.32;
+      margin: 0 0 12px;
+      color: #111827;
+    }
+
+    .paper-subtitle {
+      font-size: 1.06rem;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+
+    .authors {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .resource-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .resource-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .resource-links a:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    section { margin-bottom: 42px; }
+
+    h2 {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.42rem;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .read-time {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.12rem;
+      margin: 24px 0 10px;
+      color: #1e293b;
+    }
+
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    .callout {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 20px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .callout.teal { border-left-color: var(--accent-teal); }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .callout.teal .callout-title { color: var(--accent-teal); }
+
+    .figure-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 24px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      cursor: zoom-in;
+      border-radius: 6px;
+    }
+
+    .svg-scroll svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .svg-hint {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .figure-caption {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .svg-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-modal.open { display: flex; }
+
+    .svg-modal-inner {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 1100px;
+      max-height: 90vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .svg-modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .svg-modal-content svg {
+      min-width: 720px;
+      width: 100%;
+      height: auto;
+      display: block;
+      margin-top: 8px;
+    }
+
+    .formula-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .formula-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .formula-row:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .formula-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .math-eq {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 1.16rem;
+      line-height: 1.5;
+      color: #111827;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px 0;
+    }
+
+    .math-var { font-style: italic; }
+    .math-vec { font-style: normal; font-weight: 700; }
+
+    .math-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 4px;
+      font-size: 0.92em;
+      line-height: 1.15;
+    }
+
+    .math-frac .num { border-bottom: 1.3px solid #111827; padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 20px 0;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: #111827;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .highlight-row {
+      background: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .glossary-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+
+    .glossary-term {
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 14px 10px 64px; }
+      main { padding: 24px 16px 64px; }
+      h1.paper-title { font-size: 1.52rem; }
+      h2 { font-size: 1.24rem; }
+      .figure-card { padding: 14px 12px; }
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.05rem; }
+    }
+
+    @media print {
+      .topbar, .svg-hint, .svg-modal { display: none !important; }
+      body { background: #ffffff; font-size: 11pt; }
+      main { max-width: 100%; padding: 0; }
+      .figure-card, .callout, .formula-box { box-shadow: none; break-inside: avoid; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="brand">Daily Paper Digest · 2026-12-08</div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+      <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+    </div>
+  </nav>
+
+  <main>
+    
+<header class="paper-header">
+  <div class="meta-badges">
+    <span class="badge">arXiv:2611.07613 · NeurIPS 2026</span>
+    <span class="badge teal">Full-Waveform LiDAR · 3D Perception</span>
+    <span class="badge neutral">2026-11-05</span>
+    <span class="badge neutral" data-lang="zh">預計閱讀：約 20 分鐘</span>
+    <span class="badge neutral" data-lang="en">Est. Read: ~20 min (B1–B2 English)</span>
+  </div>
+
+  <h1 class="paper-title">Towards Real-Time Full-Waveform LiDAR Transformers via Intensity-Guided Token Reduction and Physics-Aware Augmentation</h1>
+
+  <p class="paper-subtitle" data-lang="zh">
+    砍掉 70% Token 不只加速 8 倍跑到 53.2 FPS，準確率居然還反升 9 個百分點！日本慶應大學團隊如何用物理先驗，讓「全波形 LiDAR」首次跨過即時部署門檻。
+  </p>
+  <p class="paper-subtitle" data-lang="en">
+    Removing 70% of Transformer tokens makes Full-Waveform LiDAR 8x faster (53.2 FPS) and raises accuracy by nearly 9 F1 points. Here is how physics-guided design finally brings Full-Waveform LiDAR to real-time robotics.
+  </p>
+
+  <div class="authors">
+    Kotaro Oishi*, Kazuma Ikeda*, Ryosei Hara, Ryo Yoshida, Mariko Isogawa, Kentaro Yoshioka (Keio University)
+  </div>
+
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2611.07613" target="_blank" rel="noopener">arXiv Abstract</a>
+    <a href="https://arxiv.org/html/2611.07613v1" target="_blank" rel="noopener">arXiv Full HTML</a>
+    <a href="https://github.com/Keio-CSG/FWL-ToPM" target="_blank" rel="noopener">GitHub Code</a>
+    <a href="https://keio-csg.github.io/FWL-ToPM" target="_blank" rel="noopener">Project Page</a>
+    <a href="https://huggingface.co/datasets/keio-csg/FWL-ToPM-OOD" target="_blank" rel="noopener">OOD Dataset (HF)</a>
+  </div>
+</header>
+
+<!-- SECTION 1 -->
+<section id="sec-1">
+  <h2>
+    <span data-lang="zh">1. 一分鐘快覽與論文定位</span>
+    <span data-lang="en">1. One-Minute Overview &amp; Positioning</span>
+    <span class="read-time">2 min</span>
+  </h2>
+
+  <div class="callout">
+    <div class="callout-title" data-lang="zh">一句話核心貢獻</div>
+    <div class="callout-title" data-lang="en">One-Sentence Core Contribution</div>
+    <p data-lang="zh">
+      <strong>FWL-ToPM</strong> 針對全波形 LiDAR（Full-Waveform LiDAR, FWL）高度稀疏的物理特性，先依回波強度直接剪除 70% 背景雜訊區塊，再沿著 3D Morton 空間填充曲線合併剩餘相似 Token，在 Ghost-FWL 基準上創下 <strong>53.2 FPS（較前代 SOTA 加速超過 8 倍）</strong> 與 <strong>+8.9 個百分點 F1 提升</strong>；搭配保留飛行時間（ToF）波形與視錐幾何的 <strong>FWLAug</strong> 資料增強，大幅拉高陌生玻璃大樓場景的泛化表現。
+    </p>
+    <p data-lang="en">
+      <strong>FWL-ToPM</strong> uses the sparse physics of Full-Waveform LiDAR (FWL) to prune 70% of low-intensity background patches and merge the remaining similar tokens along a 3D Morton curve. It reaches <strong>53.2 FPS (over 8x faster than prior SOTA)</strong> and boosts F1 by nearly <strong>9 points</strong>. Together with <strong>FWLAug</strong>, a physics-aware augmentation that keeps each ray's Time-of-Flight waveform intact, it strongly improves generalization to unseen glass-heavy buildings.
+    </p>
+  </div>
+
+  <div data-lang="zh">
+    <p>
+      如果你在室內玻璃走廊或大霧雨天裡跑過傳統 LiDAR 機器人，一定看過那種讓人崩潰的畫面：明明前方是一整面透明落地窗，點雲裡卻憑空多出一堆「幽靈點（Ghost Points）」，或者雷射直接穿透玻璃把機器人導去撞牆。傳統 LiDAR 之所以容易被騙，是因為它每發射一道雷射，內部硬體只會留下最強的那 1 到 3 個回波峰值當作 3D 座標，把中間微弱的玻璃反射、多次彈跳與散射資訊全部丟掉。
+    </p>
+    <p>
+      <strong>全波形 LiDAR（Full-Waveform LiDAR, FWL）</strong>把整段雷射回波的時間強度直方圖完整錄下來，理論上能看穿玻璃與鬼影；但代價是資料量暴增成巨大的 3D 體積，過去最先進的 Transformer 模型跑在頂級工作站顯卡上竟然只有 <strong>2 到 6.5 FPS</strong>，連機器人最基本的 10 Hz 即時門檻都達不到。這篇被 <strong>NeurIPS 2026</strong> 錄取的論文，漂亮地打破了「準確率與速度只能二選一」的魔咒。
+    </p>
+  </div>
+
+  <div data-lang="en">
+    <p>
+      Anyone who has tested a LiDAR robot near glass walls or in heavy fog knows this headache well. Conventional LiDAR creates fake "ghost points" from mirror-like reflections, or shoots straight through clear glass and misses the wall. That happens because standard LiDAR only saves the top 1 to 3 strongest signal peaks per laser ray and throws away the rest of the light return.
+    </p>
+    <p>
+      <strong>Full-Waveform LiDAR (FWL)</strong> solves that sensing blind spot by recording the entire return signal over time as a histogram. The catch is size: one FWL frame is a massive 3D volume. Previous FWL Transformers ran at only <strong>2 to 6.5 FPS</strong> even on high-end GPUs, missing the basic 10 Hz real-time target for robotics. This <strong>NeurIPS 2026</strong> paper breaks that speed-accuracy wall.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 2 -->
+<section id="sec-2">
+  <h2>
+    <span data-lang="zh">2. 問題背景與前代方法瓶頸</span>
+    <span data-lang="en">2. Problem Background &amp; Prior Bottlenecks</span>
+    <span class="read-time">3 min</span>
+  </h2>
+
+  <div data-lang="zh">
+    <p>
+      為什麼直接把電腦視覺裡常見的 Vision Transformer（ViT）和加速技巧搬來處理全波形 LiDAR，會徹底失靈？論文點出了兩個卡死整個領域的根本瓶頸：
+    </p>
+    <ul>
+      <li><strong>瓶頸一：滿畫面都是「幾乎為零」的背景雜訊，卻佔用絕大多數算力</strong>。一張全波形 LiDAR 資料的維度是 <em>u &times; v &times; t</em>（方位角 &times; 仰角 &times; 飛行時間格），絕大部分空間其實只是空蕩蕩的空氣與背景底噪，真正有物體或玻璃回波的高強度峰值極度稀疏。直接套用 2D 影像的 ViT 切塊會生出大量無意義 Token，不只拖慢速度（Neural DSP 僅 1.97 FPS、FWL-MAE 僅 6.54 FPS），還會<strong>稀釋掉真正有價值的反射訊號</strong>。而直接搬來 2D 影像的剪枝／合併法（如 DynamicViT、ToMe），因為假設資訊均勻分散在整張圖裡，一剪就容易誤殺稀疏的物體訊號（DynamicViT 反而讓 F1 暴跌至 0.480）。</li>
+      <li><strong>瓶頸二：標註資料極度稀缺，傳統資料增強會破壞物理結構</strong>。公開的峰級標註全波形資料集目前只有 Ghost-FWL，且裡面的「玻璃（Glass）」屬於極度少數類別，模型一換到沒看過的建築就嚴重過擬合。偏偏你不能隨便對 FWL 做一般影像的旋轉縮放或點雲混合——因為每個像素的 <em>T</em> 軸記錄的是該道雷射的連續物理回波，整張圖構成以 LiDAR 原點為頂點的<strong>視錐幾何（Frustum Geometry）</strong>，硬改像素會把波形拉扯成物理上不存在的怪物。</li>
+    </ul>
+    <p>
+      順帶一提，有人可能會問：「那乾脆用傳統的多回波 LiDAR 只取每道射線的 Top-3 峰值不就好了？」作者在附錄裡舉了真實案例打臉這個想法：當同一道雷射同時打到玻璃、物體又產生兩個強烈鬼影時，強鬼影會把 Top-3 名額佔滿，直接把真正重要的<strong>物體或玻璃回波擠出榜外</strong>。因此，真正需要的解法必須「以整幀 3D 區塊為單位保留完整波形，同時精準甩掉背景空洞」。
+    </p>
+  </div>
+
+  <div data-lang="en">
+    <p>
+      Why can't we simply take standard Vision Transformers (ViTs) and image speedup tricks and apply them to Full-Waveform LiDAR? The paper identifies two deep structural bottlenecks:
+    </p>
+    <ul>
+      <li><strong>Bottleneck 1: Empty background noise wastes most of the compute</strong>. An FWL frame is a 3D volume of <em>u &times; v &times; t</em> (azimuth &times; elevation &times; Time-of-Flight bins). Most voxels are just empty air and sensor noise, while real object peaks are very sparse. Uniform ViT patching creates thousands of empty tokens that slow prior models to 1.97–6.54 FPS and dilute real object features. Meanwhile, 2D image token-reduction tools like DynamicViT and ToMe assume useful pixels are spread across the whole image, so they accidentally delete sparse LiDAR peaks (DynamicViT drops F1 down to 0.480).</li>
+      <li><strong>Bottleneck 2: Scarce training data and fragile physics</strong>. Ghost-FWL is the only public dataset with peak-level FWL labels, and minority classes like Glass are rare. Standard 2D or point-cloud augmentations fail here because every ray's <em>T</em>-axis stores a continuous physical laser echo, and the whole frame forms a 3D <strong>frustum geometry</strong> centered at the LiDAR sensor. Naive cropping or warping breaks the physics of light travel.</li>
+    </ul>
+    <p>
+      You might wonder: why not just keep the Top-3 highest peaks per ray like standard multi-return LiDAR? The authors show real failure cases where strong ghost reflections take up the Top-3 slots and push out the true Object or Glass return. A better solution must prune empty background blocks across the whole frame while keeping full waveforms wherever real signals exist.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 3 -->
+<section id="sec-3">
+  <h2>
+    <span data-lang="zh">3. 核心方法與直覺拆解</span>
+    <span data-lang="en">3. Core Method &amp; Intuitive Breakdown</span>
+    <span class="read-time">7 min</span>
+  </h2>
+
+  <div data-lang="zh">
+    <p>
+      整套系統由兩個互補的模組組成：負責推論加速與提準的 <strong>FWL-ToPM</strong>，以及負責讓模型看懂陌生玻璃建築的 <strong>FWLAug</strong>。最令人驚豔的是，FWL-ToPM <strong>完全不增加任何可學習權重</strong>，單純改動 Token 的篩選與流動路徑。
+    </p>
+  </div>
+  <div data-lang="en">
+    <p>
+      The framework combines two clean modules: <strong>FWL-ToPM</strong> for fast, accurate inference, and <strong>FWLAug</strong> for strong generalization to new buildings. Remarkably, FWL-ToPM adds <strong>zero extra learnable weights</strong>—it only changes how tokens are selected and routed through the Transformer.
+    </p>
+  </div>
+
+  <div class="figure-card">
+    
+<div class="svg-scroll">
+<svg viewBox="0 0 760 325" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FWL-ToPM Token Pruning and Sparse-Aware Merging Pipeline">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+
+  <!-- Step 1: 3D FWL Input -->
+  <rect x="10" y="16" width="150" height="190" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text x="85" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">1. FWL VOLUME</text>
+  <rect x="24" y="56" width="122" height="58" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="85" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">3D Patches</text>
+  <text x="85" y="100" text-anchor="middle" font-size="11.5" fill="#475569">(u &times; v &times; ToF t)</text>
+  <rect x="24" y="132" width="122" height="58" rx="8" fill="#fef2f2" stroke="#fca5a5" stroke-width="1.4"/>
+  <text x="85" y="156" text-anchor="middle" font-size="12.5" font-weight="700" fill="#b91c1c">~70%+ Noise</text>
+  <text x="85" y="176" text-anchor="middle" font-size="11.2" fill="#7f1d1d">Near-Zero Intensity</text>
+
+  <!-- Step 2: Intensity Pruning -->
+  <rect x="184" y="16" width="166" height="190" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.6"/>
+  <text x="267" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#1d4ed8">2. PRUNING (&rho;=0.7)</text>
+  <rect x="198" y="56" width="138" height="56" rx="8" fill="#1d4ed8"/>
+  <text x="267" y="80" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Rank by Max m_i</text>
+  <text x="267" y="99" text-anchor="middle" font-size="11.5" fill="#dbeafe">Keep Top 30% P_high</text>
+  <rect x="198" y="132" width="138" height="58" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="267" y="156" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">Drop 70% P_low</text>
+  <text x="267" y="175" text-anchor="middle" font-size="11.2" fill="#64748b">Label as Noise Directly</text>
+
+  <line x1="160" y1="84" x2="181" y2="84" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-blue)"/>
+
+  <!-- Step 3: Morton Serialization & Sparse Merging -->
+  <rect x="374" y="16" width="212" height="190" rx="12" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.6"/>
+  <text x="480" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#0f766e">3. SPARSE MERGING</text>
+  <rect x="388" y="56" width="184" height="56" rx="8" fill="#ffffff" stroke="#2dd4bf" stroke-width="1.4"/>
+  <text x="480" y="79" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Morton 3D Curve</text>
+  <text x="480" y="98" text-anchor="middle" font-size="11.5" fill="#475569">Pick 10% dst Evenly</text>
+  <rect x="388" y="130" width="184" height="60" rx="8" fill="#0f766e"/>
+  <text x="480" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#ffffff">Cosine Merge &rarr; Attn</text>
+  <text x="480" y="175" text-anchor="middle" font-size="11.5" fill="#ccfbf1">Merge 90% src &rarr; Unmerge</text>
+
+  <line x1="350" y1="84" x2="371" y2="84" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+  <line x1="480" y1="112" x2="480" y2="127" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-teal)"/>
+
+  <!-- Step 4: Voxel Output -->
+  <rect x="610" y="16" width="140" height="190" rx="12" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.6"/>
+  <text x="680" y="40" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">4. OUTPUT</text>
+  <rect x="622" y="64" width="116" height="54" rx="8" fill="#ffffff" stroke="#94a3b8" stroke-width="1.4"/>
+  <text x="680" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Linear Head</text>
+  <text x="680" y="106" text-anchor="middle" font-size="11.2" fill="#475569">4-Class Voxels</text>
+  <rect x="622" y="134" width="116" height="56" rx="8" fill="#dbeafe" stroke="#60a5fa"/>
+  <text x="680" y="158" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">53.2 FPS</text>
+  <text x="680" y="178" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">0.592 F1 (+8.9)</text>
+
+  <line x1="586" y1="158" x2="607" y2="100" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Bottom comparison bar: Why Top-K fails vs Patch Pruning -->
+  <rect x="10" y="226" width="740" height="86" rx="12" fill="#ffffff" stroke="#334155" stroke-width="1.6" stroke-dasharray="6 4"/>
+  <text x="380" y="252" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Why Frame-Level Patch Pruning Beats Conventional Top-K Peak LiDAR</text>
+  <text x="380" y="275" text-anchor="middle" font-size="12.2" fill="#334155">Conventional Top-3 Per-Ray Peaks: Strong Ghost Echoes Push Out Real Object or Glass Peaks!</text>
+  <text x="380" y="297" text-anchor="middle" font-size="12.2" font-weight="700" fill="#0f766e">FWL-ToPM Patch Pruning: Keeps Full Temporal Waveform Above Threshold &rarr; Preserves All Echoes</text>
+</svg>
+</div>
+<div class="svg-hint"><span data-lang="zh">← 左右滑動或點擊圖片放大檢視</span><span data-lang="en">← Scroll horizontally or tap to zoom</span></div>
+
+    <div class="figure-caption" data-lang="zh">
+      <strong>圖 1：FWL-ToPM 完整流程。</strong>先以區塊最大回波強度直接剪掉 70% 背景雜訊，再把剩下的稀疏 3D 區塊沿著 Morton 曲線排成 1D 序列，等距挑出目標 Token（dst）並依餘弦相似度合併 90% 來源 Token（src），做完 Self-Attention 後再還原回原本的 Token 數輸出 4 類體素標籤。
+    </div>
+    <div class="figure-caption" data-lang="en">
+      <strong>Figure 1: FWL-ToPM pipeline.</strong> It ranks 3D patches by peak intensity to drop 70% noise, orders the remaining sparse patches along a 3D Morton curve, picks 10% evenly spaced destination tokens, merges 90% similar source tokens before attention, and unmerges afterward to output 4-class voxel predictions.
+    </div>
+  </div>
+
+  <h3>
+    <span data-lang="zh">3.1 FWL-ToPM：為什麼「先剪後併」能越剪越準？</span>
+    <span data-lang="en">3.1 FWL-ToPM: Why Pruning 70% Actually Raises Accuracy</span>
+  </h3>
+
+  <div data-lang="zh">
+    <ol>
+      <li><strong>強度導向剪枝（Intensity-Based Pruning）</strong>：系統先把 3D 全波形體積切成 <em>8 &times; 4 &times; 20</em> 的 3D 區塊，計算每個區塊內的最大訊號強度 <em>m<sub>i</sub></em>。接著依強度由小到大排序，把最低的 <strong>&rho;<sub>low</sub> = 70%</strong> 區塊直接歸類為背景雜訊（<em>P</em><sub>low</sub>），<strong>根本不送進 Transformer 編碼器</strong>；訓練時忽略這些區域的損失，推論時直接輸出 Noise 標籤。反直覺的結果發生了：相較於不剪枝（F1 0.555），光是把這 70% 雜訊砍掉，模型不用再被大量空白波形分散注意力，F1 竟然直接跳升到 <strong>0.591</strong>，速度同步從 2.01 FPS 衝到 <strong>20.3 FPS</strong>！</li>
+      <li><strong>稀疏感知 Token 合併（Sparse-Aware Token Merging）</strong>：留下來的 30% 高強度區塊（<em>P</em><sub>high</sub>）裡，屬於同一面牆或同一輛車的相鄰區塊波形其實還是高度重複。但問題來了——剪完 70% 後，剩下的 3D 區塊分佈變得坑坑疤疤、極度不規則，傳統 2D 網格固定切塊挑「代表點（dst tokens）」的方法會遇到大量空格而失效。</li>
+      <li><strong>用 Morton 空間填充曲線（Z-Order Curve）優雅破局</strong>：作者借鏡 Point Transformer V3 的想法，把剪枝後留下的不規則 3D 區塊座標做位元交錯，沿著 <strong>Morton 曲線</strong>排成一條 1D 序列。這條曲線有個神奇的幾何性質：<strong>在 3D 空間裡靠得近的區塊，排成 1D 後依然靠在一起</strong>，完全無視中間被剪掉的空洞。接著只要在 1D 序列上等距抽出 <strong>&rho;<sub>d</sub> = 10%</strong> 當作代表點（dst），把剩餘來源點（src）依特徵餘弦相似度配對，將最相似的 <strong>&rho;<sub>m</sub> = 90%</strong> 平均合併進 dst 再送進 Attention 計算，算完後把 dst 特徵複製回原本的 src 位置（Unmerge）以維持殘差連接。這一步把速度從 20.3 FPS 一舉推上 <strong>53.2 FPS</strong>，且 F1 維持最高峰 <strong>0.592</strong>！</li>
+    </ol>
+  </div>
+
+  <div data-lang="en">
+    <ol>
+      <li><strong>Intensity-Based Pruning</strong>: The model splits the 3D FWL volume into <em>8 &times; 4 &times; 20</em> patches and finds the peak intensity <em>m<sub>i</sub></em> inside each patch. It drops the lowest <strong>&rho;<sub>low</sub> = 70%</strong> of patches (<em>P</em><sub>low</sub>) before the Transformer encoder. During training, those regions are excluded from the loss; at test time, they are directly labeled as Noise. Surprisingly, removing 70% of tokens stops empty background from diluting object features, lifting F1 from 0.555 to <strong>0.591</strong> while jumping from 2.01 to <strong>20.3 FPS</strong>.</li>
+      <li><strong>The Sparse Merging Challenge</strong>: Inside the remaining 30% high-intensity patches (<em>P</em><sub>high</sub>), neighboring patches on the same wall or car still look very similar. However, after pruning, the remaining 3D grid is full of irregular holes. Standard 2D merging methods divide a dense grid into fixed blocks to pick destination (dst) tokens, which breaks when many blocks are empty.</li>
+      <li><strong>Morton Space-Filling Curve to the Rescue</strong>: The authors sort the surviving sparse 3D patches along a <strong>Morton curve (Z-order)</strong>. This maps 3D coordinates into a 1D list while keeping nearby 3D patches close together despite the missing gaps. The model then picks <strong>&rho;<sub>d</sub> = 10%</strong> evenly spaced dst tokens along that 1D line, matches remaining source (src) tokens by cosine similarity, averages the top <strong>&rho;<sub>m</sub> = 90%</strong> into their dst tokens for fast self-attention, and copies dst features back (unmerge) afterward to keep residual links intact. Speed rockets to <strong>53.2 FPS</strong> at <strong>0.592 F1</strong>.</li>
+    </ol>
+  </div>
+
+  <h3>
+    <span data-lang="zh">3.2 FWLAug：不破壞物理波形的 3D 資料增強</span>
+    <span data-lang="en">3.2 FWLAug: Physics-Aware Augmentation That Respects Waveforms</span>
+  </h3>
+
+  <div class="figure-card">
+    
+<div class="svg-scroll">
+<svg viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FWLAug Physics-Aware Augmentation: FWLShiftMix and FWLCutMix">
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Left: FWLShiftMix -->
+  <rect x="8" y="10" width="364" height="260" rx="12" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.7"/>
+  <text x="190" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">FWLShiftMix (3D Distance Diversity)</text>
+
+  <rect x="26" y="52" width="328" height="46" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="190" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1. Shift Object Along LiDAR Ray</text>
+  <text x="190" y="90" text-anchor="middle" font-size="11.5" fill="#475569">&Delta;d &sim; U(-3m, +15m) &amp; Shift ToF Axis t</text>
+
+  <line x1="190" y1="98" x2="190" y2="118" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+  <rect x="26" y="122" width="328" height="46" rx="8" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="190" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">2. Fill Blank Region (&Omega;_blank)</text>
+  <text x="190" y="160" text-anchor="middle" font-size="11.5" fill="#475569">Avoid Zero-Fill Artifacts; Copy Glass Rays</text>
+
+  <line x1="190" y1="168" x2="190" y2="188" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+  <rect x="26" y="192" width="328" height="60" rx="8" fill="#1d4ed8"/>
+  <text x="190" y="217" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">Preserves Frustum + ToF Waveform</text>
+  <text x="190" y="238" text-anchor="middle" font-size="12" fill="#dbeafe">In-Domain F1 Jumps 0.592 &rarr; 0.622</text>
+
+  <!-- Right: FWLCutMix -->
+  <rect x="388" y="10" width="364" height="260" rx="12" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.7"/>
+  <text x="570" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">FWLCutMix (Minority-Class Boost)</text>
+
+  <rect x="406" y="52" width="328" height="46" rx="8" fill="#ffffff" stroke="#5eead4"/>
+  <text x="570" y="72" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">1. Sample 1–3 Glass Regions (&Omega;_src)</text>
+  <text x="570" y="90" text-anchor="middle" font-size="11.5" fill="#475569">Prioritize Scarce Glass Reflections</text>
+
+  <line x1="570" y1="98" x2="570" y2="118" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+  <rect x="406" y="122" width="328" height="46" rx="8" fill="#ffffff" stroke="#5eead4"/>
+  <text x="570" y="142" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">2. Paste Entire T-Axis Waveform</text>
+  <text x="570" y="160" text-anchor="middle" font-size="11.5" fill="#475569">Never Cut or Distort Temporal Echoes</text>
+
+  <line x1="570" y1="168" x2="570" y2="188" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr3)"/>
+
+  <rect x="406" y="192" width="328" height="60" rx="8" fill="#0f766e"/>
+  <text x="570" y="217" text-anchor="middle" font-size="13.5" font-weight="700" fill="#ffffff">Combined FWLAug OOD Breakthrough</text>
+  <text x="570" y="238" text-anchor="middle" font-size="12" fill="#ccfbf1">OOD Glass F1: 0.491 &rarr; 0.575 (+8.4 pts)</text>
+</svg>
+</div>
+<div class="svg-hint"><span data-lang="zh">← 左右滑動或點擊圖片放大檢視</span><span data-lang="en">← Scroll horizontally or tap to zoom</span></div>
+
+    <div class="figure-caption" data-lang="zh">
+      <strong>圖 2：FWLAug 兩大增強策略。</strong>左側 FWLShiftMix 沿雷射射線在 3D 空間推移物體並同步平移時間軸，且用另一場景的玻璃區域填補空白避免補零假象；右側 FWLCutMix 整條 <em>T</em> 軸完整貼上稀有玻璃區塊，緩解類別不平衡。
+    </div>
+    <div class="figure-caption" data-lang="en">
+      <strong>Figure 2: FWLAug strategies.</strong> FWLShiftMix shifts objects along each LiDAR ray in 3D space, shifts the ToF axis accordingly, and fills blank gaps with glass rays from another scene. FWLCutMix pastes complete <em>T</em>-axis waveforms of scarce glass regions without distorting echoes.
+    </div>
+  </div>
+
+  <div data-lang="zh">
+    <p>
+      為了在不扭曲雷射物理特性的前提下擴充訓練樣本，訓練時每次迭代會以各 50% 機率隨機套用兩種增強：
+    </p>
+  </div>
+  <div data-lang="en">
+    <p>
+      To expand training diversity without breaking LiDAR physics, each training step randomly applies one of two augmentations (50% chance each):
+    </p>
+  </div>
+
+  <div class="formula-box">
+    <div class="formula-row">
+      <div class="formula-label">
+        <span data-lang="zh">FWLShiftMix 射線 3D 平移（沿單位射線方向 u 移動 &Delta;d &sim; U(-3, 15) 公尺）</span>
+        <span data-lang="en">FWLShiftMix 3D Ray Translation (&Delta;d &sim; U(-3, 15) meters along unit ray u)</span>
+      </div>
+      <div class="math-eq">
+        <span class="math-vec">r</span>&prime;<sub><span class="math-var">h,w</span></sub>
+        <span>=</span>
+        <span class="math-vec">r</span><sub><span class="math-var">h,w</span></sub>
+        <span>+</span>
+        <span>&Delta;<span class="math-var">d</span></span>
+        <span class="math-vec">u</span><sub><span class="math-var">h,w</span></sub>
+        <span>,&nbsp;&nbsp;</span>
+        <span class="math-vec">u</span><sub><span class="math-var">h,w</span></sub>
+        <span>=</span>
+        <span class="math-frac">
+          <span class="num"><span class="math-vec">r</span><sub><span class="math-var">h,w</span></sub></span>
+          <span class="den">&#8214;<span class="math-vec">r</span><sub><span class="math-var">h,w</span></sub>&#8214;<sub>2</sub></span>
+        </span>
+      </div>
+    </div>
+    <div class="formula-row">
+      <div class="formula-label">
+        <span data-lang="zh">FWLCutMix 剪貼區域尺寸（依混合比例 &lambda; 決定，整條 ToF 時間軸完整複製）</span>
+        <span data-lang="en">FWLCutMix Crop Size (Full ToF T-axis waveform pasted intact)</span>
+      </div>
+      <div class="math-eq">
+        <span>&ell;<sub><span class="math-var">H</span></sub> = &lfloor;<span class="math-var">H</span>&radic;(1 &minus; <span class="math-var">&lambda;</span>)&rfloor;</span>
+        <span>,&nbsp;&nbsp;</span>
+        <span>&ell;<sub><span class="math-var">W</span></sub> = &lfloor;<span class="math-var">W</span>&radic;(1 &minus; <span class="math-var">&lambda;</span>)&rfloor;</span>
+      </div>
+    </div>
+  </div>
+
+  <div data-lang="zh">
+    <p>
+      這兩條公式背後的工程直覺非常清楚：<strong>FWLShiftMix</strong> 先把每個像素最強峰值轉成 3D 點，沿著原本的雷射射線往前拉或往後推（-3 到 +15 公尺）再重投影回深度圖並同步平移 <em>T</em> 軸波形，這樣物體的遠近透視比例完全合理；而推移後露出的空白區域絕不補零（補零會製造真實世界沒有的假特徵），而是刻意從另一張圖找<strong>含玻璃的完整射線波形</strong>填進去。<strong>FWLCutMix</strong> 則專門挑選 1 到 3 塊含玻璃的區域，把整條時間波形原封不動貼到目標場景，專門治療玻璃樣本太少的毛病。
+    </p>
+  </div>
+  <div data-lang="en">
+    <p>
+      The intuition behind both formulas is simple. <strong>FWLShiftMix</strong> turns peak positions into 3D points, slides them closer or farther (-3 m to +15 m) along their exact laser rays, reprojects them, and shifts their <em>T</em>-axis waveforms so perspective stays realistic. Instead of filling empty gaps with fake zeros, it pastes real glass-containing rays from another scene. <strong>FWLCutMix</strong> copies 1 to 3 glass regions with their entire <em>T</em>-axis waveforms intact to fix minority-class imbalance.
+    </p>
+  </div>
+</section>
+
+<!-- SECTION 4 -->
+<section id="sec-4">
+  <h2>
+    <span data-lang="zh">4. 實驗結果、數據對比與消融亮點</span>
+    <span data-lang="en">4. Experimental Results &amp; Ablation Highlights</span>
+    <span class="read-time">4 min</span>
+  </h2>
+
+  <div data-lang="zh">
+    <p>
+      作者在 <strong>Ghost-FWL</strong> 基準（4,617 幀訓練、1,427 幀測試，3 次隨機種子取平均）上，將 FWL-ToPM 與既有的全波形模型以及 2D 影像剪枝／合併法做了全面對決（皆先不開 FWLAug 以公平比較架構本身）：
+    </p>
+  </div>
+  <div data-lang="en">
+    <p>
+      On the <strong>Ghost-FWL</strong> benchmark (4,617 training frames, 1,427 test frames, averaged over 3 random seeds), the authors compare FWL-ToPM against prior FWL models and 2D token-reduction baselines (all without FWLAug for a fair architecture check):
+    </p>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Pruning</th>
+          <th>Merging</th>
+          <th>F1-mean</th>
+          <th>FPS (Full Frame)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Scheuble et al. (ICCV '25)</td>
+          <td>—</td>
+          <td>—</td>
+          <td>0.497 &plusmn; 0.043</td>
+          <td>1.97</td>
+        </tr>
+        <tr>
+          <td>Ikeda et al. (CVPR '26)</td>
+          <td>—</td>
+          <td>—</td>
+          <td>0.503 &plusmn; 0.005</td>
+          <td>6.54</td>
+        </tr>
+        <tr>
+          <td>Ours w/o FWL-ToPM</td>
+          <td>—</td>
+          <td>—</td>
+          <td>0.555</td>
+          <td>2.01</td>
+        </tr>
+        <tr>
+          <td>DynamicViT (2D Pruning)</td>
+          <td>&#10003;</td>
+          <td>—</td>
+          <td>0.480</td>
+          <td>20.0</td>
+        </tr>
+        <tr>
+          <td>Ours w/ Pruning Only</td>
+          <td>&#10003;</td>
+          <td>—</td>
+          <td>0.591</td>
+          <td>20.3</td>
+        </tr>
+        <tr>
+          <td>ToMe (2D Merging)</td>
+          <td>—</td>
+          <td>&#10003;</td>
+          <td>0.543</td>
+          <td>5.24</td>
+        </tr>
+        <tr>
+          <td>Ours w/ Merging Only</td>
+          <td>—</td>
+          <td>&#10003;</td>
+          <td>0.565</td>
+          <td>18.0</td>
+        </tr>
+        <tr class="highlight-row">
+          <td>Ours w/ FWL-ToPM (Full)</td>
+          <td>&#10003;</td>
+          <td>&#10003;</td>
+          <td><strong>0.592 &plusmn; 0.005</strong></td>
+          <td><strong>53.2 (&gt;8&times;)</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure-card">
+    
+<div class="svg-scroll">
+<svg viewBox="0 0 760 305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="FWL-ToPM Speedup and OOD Generalization Charts">
+  <!-- Left: FPS Throughput Comparison -->
+  <rect x="8" y="8" width="374" height="288" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="195" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">Throughput (FPS, Real-Time &ge; 10 Hz)</text>
+
+  <!-- 10 FPS threshold line (x=140 + 10*3.3 = 173) -->
+  <line x1="173" y1="48" x2="173" y2="276" stroke="#ef4444" stroke-width="1.4" stroke-dasharray="4 3"/>
+  <text x="177" y="56" font-size="10.5" font-weight="700" fill="#dc2626">10 FPS Real-Time</text>
+
+  <text x="132" y="88" text-anchor="end" font-size="12" fill="#334155">Scheuble et al.</text>
+  <rect x="140" y="73" width="8" height="20" rx="4" fill="#94a3b8"/>
+  <text x="155" y="88" font-size="12" font-weight="700" fill="#475569">1.97 (F1 0.497)</text>
+
+  <text x="132" y="126" text-anchor="end" font-size="12" fill="#334155">Ikeda et al.</text>
+  <rect x="140" y="111" width="22" height="20" rx="4" fill="#64748b"/>
+  <text x="169" y="126" font-size="12" font-weight="700" fill="#334155">6.54 (F1 0.503)</text>
+
+  <text x="132" y="164" text-anchor="end" font-size="12" fill="#334155">DynamicViT</text>
+  <rect x="140" y="149" width="66" height="20" rx="4" fill="#fca5a5"/>
+  <text x="213" y="164" font-size="12" font-weight="700" fill="#b91c1c">20.0 (F1 0.480)</text>
+
+  <text x="132" y="202" text-anchor="end" font-size="12" fill="#334155">Ours Pruning</text>
+  <rect x="140" y="187" width="67" height="20" rx="4" fill="#60a5fa"/>
+  <text x="214" y="202" font-size="12" font-weight="700" fill="#1d4ed8">20.3 (F1 0.591)</text>
+
+  <text x="132" y="240" text-anchor="end" font-size="12" fill="#334155">Ours Merging</text>
+  <rect x="140" y="225" width="59" height="20" rx="4" fill="#2dd4bf"/>
+  <text x="206" y="240" font-size="12" font-weight="700" fill="#0f766e">18.0 (F1 0.565)</text>
+
+  <text x="132" y="276" text-anchor="end" font-size="12.5" font-weight="700" fill="#1d4ed8">FWL-ToPM</text>
+  <rect x="140" y="261" width="176" height="22" rx="5" fill="#1d4ed8"/>
+  <text x="322" y="277" font-size="12.5" font-weight="700" fill="#1d4ed8">53.2</text>
+
+  <!-- Right: FWLAug OOD Generalization (Table 2) -->
+  <rect x="396" y="8" width="356" height="288" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="574" y="34" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0f172a">OOD Test Set F1 Gains (Unseen Scenes)</text>
+
+  <!-- Grouped vertical bars: Baseline vs ShiftMix vs Full FWLAug -->
+  <!-- Y baseline = 240, max 0.65 = 170px (~261.5 px per 1.0) -->
+  <line x1="430" y1="240" x2="730" y2="240" stroke="#94a3b8" stroke-width="1.2"/>
+
+  <!-- Group 1: OOD F1-mean -->
+  <rect x="454" y="134" width="34" height="106" rx="4" fill="#94a3b8"/>
+  <text x="471" y="128" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">0.406</text>
+
+  <rect x="494" y="129" width="34" height="111" rx="4" fill="#60a5fa"/>
+  <text x="511" y="123" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">0.425</text>
+
+  <rect x="534" y="122" width="34" height="118" rx="4" fill="#0f766e"/>
+  <text x="551" y="116" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">0.452</text>
+
+  <text x="511" y="260" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">OOD F1-mean</text>
+
+  <!-- Group 2: OOD Glass F1 -->
+  <rect x="602" y="112" width="34" height="128" rx="4" fill="#94a3b8"/>
+  <text x="619" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">0.491</text>
+
+  <rect x="642" y="111" width="34" height="129" rx="4" fill="#60a5fa"/>
+  <text x="659" y="105" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">0.494</text>
+
+  <rect x="682" y="90" width="34" height="150" rx="4" fill="#0f766e"/>
+  <text x="699" y="84" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">0.575</text>
+
+  <text x="659" y="260" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">OOD Glass F1</text>
+
+  <!-- Legend -->
+  <rect x="434" y="274" width="12" height="10" rx="2" fill="#94a3b8"/>
+  <text x="450" y="283" font-size="11" fill="#475569">No Aug</text>
+  <rect x="506" y="274" width="12" height="10" rx="2" fill="#60a5fa"/>
+  <text x="522" y="283" font-size="11" fill="#1d4ed8">ShiftMix Only</text>
+  <rect x="614" y="274" width="12" height="10" rx="2" fill="#0f766e"/>
+  <text x="630" y="283" font-size="11" font-weight="700" fill="#0f766e">Full FWLAug</text>
+</svg>
+</div>
+<div class="svg-hint"><span data-lang="zh">← 左右滑動或點擊圖片放大檢視</span><span data-lang="en">← Scroll horizontally or tap to zoom</span></div>
+
+    <div class="figure-caption" data-lang="zh">
+      <strong>圖 3：左圖呈現推論速度突破——FWL-ToPM 達到 53.2 FPS，遠超 10 Hz 即時紅線並維持最高 F1（0.592）；右圖呈現陌生玻璃大樓 OOD 測試集上，完整 FWLAug 將整體 F1 推升 4.6 分、玻璃類別大漲 8.4 分。</strong>
+    </div>
+    <div class="figure-caption" data-lang="en">
+      <strong>Figure 3: Left shows throughput—FWL-ToPM hits 53.2 FPS, far above the 10 Hz real-time bar with the highest F1 (0.592). Right shows unseen OOD building tests: full FWLAug lifts overall F1 by 4.6 points and Glass F1 by 8.4 points.</strong>
+    </div>
+  </div>
+
+  <div data-lang="zh">
+    <ul>
+      <li><strong>剪枝與合併的黃金互補</strong>：單靠剪枝最多在 20 FPS 左右維持高準確率，若硬剪到 80 FPS 就會誤刪物體訊號導致準度雪崩；單靠合併雖然穩，但最快也只有 18 FPS。兩者聯手（先剪 70% 雜訊、再併 90% 相似有效區塊），才能同時突破 <strong>53.2 FPS</strong> 與 <strong>0.592 F1</strong>（其中 Object 0.741、Glass 0.358、Ghost 0.678）。</li>
+      <li><strong>陌生場景（OOD）泛化實測</strong>：作者特地跑到完全沒出現在訓練集裡的戶外「四面全玻璃 7 層大樓」新錄了 500 幀、包含超過 300 面窗戶的 OOD 測試集。沒開增強時 OOD 平均 F1 只有 <strong>0.406</strong>（玻璃 0.491）；開了完整 <strong>FWLAug</strong> 後，OOD 平均 F1 躍升至 <strong>0.452（+4.6 分）</strong>，玻璃偵測 F1 更狂飆到 <strong>0.575（+8.4 分）</strong>，且在原始 Ghost-FWL 測試集也從 0.592 同步提升到 <strong>0.617</strong>。</li>
+      <li><strong>免重新訓練的即插即用測試</strong>：直接把 Token Merging 插進已訓練好的預訓練模型裡、完全不微調，仍可在約 20 FPS 下守住 0.5 以上 F1；但直接插 Pruning 不重訓則會掉點，因為舊模型原本還依賴背景 Token 的分佈。</li>
+      <li><strong>曲線選擇穩健性</strong>：把 Morton 曲線換成 Hilbert 曲線，結果幾乎一模一樣（0.592 vs. 0.589），證明真正發揮威力的是「保留 3D 空間鄰近性的 1D 序列化原則」。</li>
+    </ul>
+  </div>
+
+  <div data-lang="en">
+    <ul>
+      <li><strong>Why pruning and merging need each other</strong>: Pruning alone stays accurate up to ~20 FPS, but pushing it to 80 FPS deletes real object peaks and crashes F1. Merging alone stays stable but caps out around 18 FPS. Combining them hits <strong>53.2 FPS</strong> and <strong>0.592 F1</strong> (Object 0.741, Glass 0.358, Ghost 0.678).</li>
+      <li><strong>Unseen OOD building test</strong>: The team recorded a brand-new 500-frame outdoor test set at a 7-story glass building with over 300 windows. Without augmentation, OOD F1-mean is <strong>0.406</strong> (Glass 0.491). Full <strong>FWLAug</strong> lifts OOD F1-mean to <strong>0.452 (+4.6 pts)</strong> and Glass F1 to <strong>0.575 (+8.4 pts)</strong>, while also raising in-domain Ghost-FWL F1 from 0.592 to <strong>0.617</strong>.</li>
+      <li><strong>Training-free plug-in check</strong>: Plugging Sparse-Aware Merging into a pretrained model with zero retraining keeps F1 above 0.5 at ~20 FPS. Pruning without retraining drops accuracy because the pretrained model still expects low-intensity background tokens.</li>
+      <li><strong>Curve choice is robust</strong>: Swapping Morton order for a Hilbert curve gives nearly identical accuracy (0.592 vs. 0.589), proving the gain comes from preserving 3D spatial locality itself.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SECTION 5 -->
+<section id="sec-5">
+  <h2>
+    <span data-lang="zh">5. 工程落地評估、硬體需求與研究限制</span>
+    <span data-lang="en">5. Engineering Feasibility, Hardware &amp; Limitations</span>
+    <span class="read-time">3 min</span>
+  </h2>
+
+  <div class="callout teal">
+    <div class="callout-title" data-lang="zh">實測硬體與模型輕量程度（單張 RTX 6000 Ada + i9-14900K）</div>
+    <div class="callout-title" data-lang="en">Measured Hardware &amp; Lightweight Architecture (1x RTX 6000 Ada + i9-14900K)</div>
+    <p data-lang="zh">
+      FWL-ToPM 的骨幹其實相當精巧：僅 <strong>6 層 Transformer、6 個注意力頭、特徵維度 E = 240</strong>，單張工作站 GPU 訓練 50 個 Epoch 每個 Epoch 只要約 <strong>5.5 分鐘</strong>（總訓練不到 5 小時）。推論時因記憶體考量將整幀（336 &times; 400 &times; 300）切成 4 塊非重疊 1/4 視窗（168 &times; 200 &times; 300）依序跑完再拼回整幀，這樣換算下來整幀仍高達 <strong>53.2 FPS</strong>，且官方已在 GitHub 與 Hugging Face 公開程式碼與 12.1 GB 的 OOD 測試集。
+    </p>
+    <p data-lang="en">
+      The ViT backbone is surprisingly compact: just <strong>6 Transformer blocks, 6 heads, and feature size E = 240</strong>. Training takes only ~<strong>5.5 minutes per epoch</strong> (50 epochs total) on a single workstation GPU. At inference, the system runs 4 non-overlapping quarter-frame crops (168 &times; 200 &times; 300) to reconstruct the full frame at <strong>53.2 FPS</strong>. Both the code and the 12.1 GB OOD dataset are publicly available.
+    </p>
+  </div>
+
+  <div data-lang="zh">
+    <h3>導入機器人或自駕系統前必須注意的 4 個限制</h3>
+    <ol>
+      <li><strong>固定剪枝比例可能誤殺極微弱訊號</strong>：目前 &rho;<sub>low</sub> = 0.7 是寫死的門檻。遇到極遠處目標、黑色吸光物體，或暴雨濃霧裡的極微弱反射時，這些區塊可能落入底部 70% 而被直接當成雜訊砍掉，造成漏檢（False Negatives）。未來需要改成依場景動態調整門檻。</li>
+      <li><strong>跨感測器驗證尚未完成</strong>：所有訓練與 OOD 測試都使用同一款 Sony 全波形 LiDAR 平台與相同採集設定，尚未驗證換成不同廠牌解析度、或實際大霧大雨天氣下的表現。</li>
+      <li><strong>FWLAug 是正則化工具，不是完整光學模擬器</strong>：FWLShiftMix 推移物體時並未重新計算「距離變遠造成的訊號衰減」或玻璃間的複雜多重光線反射；面對「玻璃後面還有一層玻璃」的極端雙重玻璃情境，辨識仍會出錯。</li>
+      <li><strong>53.2 FPS 僅計算模型純推論速度</strong>：尚未計入實體機器人從 LiDAR 感測器讀取龐大原始波形、前處理切塊到整合進 SLAM／避障管線的端到端延遲，也尚未實測在車載嵌入式晶片（如 Jetson Orin）上的表現。</li>
+    </ol>
+  </div>
+
+  <div data-lang="en">
+    <h3>Four Practical Limitations to Watch Before Deployment</h3>
+    <ol>
+      <li><strong>Fixed pruning can drop weak real signals</strong>: Because &rho;<sub>low</sub> = 0.7 is fixed, distant objects, dark low-reflectance surfaces, or faint echoes in heavy rain could fall into the bottom 70% and get labeled as Noise (false negatives). Scene-adaptive thresholds are needed next.</li>
+      <li><strong>Single sensor platform</strong>: All training and OOD tests use the same Sony FWL sensor setup. Cross-sensor generalization and real adverse weather tests (rain, fog) remain open work.</li>
+      <li><strong>Regularization, not a full physics simulator</strong>: FWLShiftMix does not recompute distance-based light decay or multi-bounce optics between pasted glass and shifted objects. Detecting "glass behind another glass wall" still remains difficult.</li>
+      <li><strong>Model-only FPS measurement</strong>: The 53.2 FPS figure covers neural network inference only. Real-world deployment still needs end-to-end latency profiling—including raw waveform I/O, preprocessing, and embedded hardware (e.g., Jetson Orin) benchmarks.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- SECTION 6 -->
+<section id="sec-6">
+  <h2>
+    <span data-lang="zh">6. 核心術語、論文實戰英文字彙與延伸閱讀</span>
+    <span data-lang="en">6. Core Glossary, Paper Vocabulary &amp; Further Reading</span>
+    <span class="read-time">1 min</span>
+  </h2>
+
+  <h3>
+    <span data-lang="zh">核心技術術語白話表</span>
+    <span data-lang="en">Core Technical Terms</span>
+  </h3>
+  <div class="glossary-grid">
+    <div class="glossary-item">
+      <div class="glossary-term">Full-Waveform LiDAR (FWL，全波形光達)</div>
+      <div data-lang="zh">不只記錄雷射打回來的 1 個距離點，而是把整段時間內反射光強度的完整曲線（直方圖）全部錄下來，能分辨穿透玻璃、鬼影與真實物體。</div>
+      <div data-lang="en">A LiDAR sensor that records the complete return light intensity curve over time for each ray, rather than just 1–3 peak distances.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Ghost Points（鬼影點／虛假點雲）</div>
+      <div data-lang="zh">雷射打到玻璃或鏡面發生多次反射後，光達誤以為光線走直線而算錯距離，在牆壁後方憑空造出來的假點雲。</div>
+      <div data-lang="en">Fake 3D points caused by multi-path laser reflections off glass or shiny surfaces that trick the sensor into estimating the wrong distance.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Space-Filling Curve / Morton Order（空間填充曲線）</div>
+      <div data-lang="zh">一種把 3D 立體網格壓平成 1D 直線序列的數學排法，好處是原本在 3D 裡相鄰的點，排成一條線後依然緊鄰彼此。</div>
+      <div data-lang="en">A way to sort 3D grid coordinates into a 1D list (like Z-order / Morton curve) while keeping nearby 3D points close to each other.</div>
+    </div>
+    <div class="glossary-item">
+      <div class="glossary-term">Out-of-Distribution (OOD，分佈外測試)</div>
+      <div data-lang="zh">拿模型訓練時從沒看過的全新地點或極端環境來考試，用來檢驗模型到底是真學會了規律，還是只會死背訓練場景。</div>
+      <div data-lang="en">Testing a model on completely new scenes or environments absent from training data to verify real-world generalization.</div>
+    </div>
+  </div>
+
+  <h3>
+    <span data-lang="zh">本篇高頻實用學術英文字彙（B1–B2 必收）</span>
+    <span data-lang="en">High-Frequency Paper Vocabulary (With Traditional Chinese Notes)</span>
+  </h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Word / Phrase</th>
+          <th>繁體中文意思</th>
+          <th>論文常見用法例句</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>redundant</strong> (adj.)</td>
+          <td>多餘的、重複冗餘的</td>
+          <td>Pruning removes <em>redundant</em> background tokens.</td>
+        </tr>
+        <tr>
+          <td><strong>sparse / sparsity</strong> (adj./n.)</td>
+          <td>稀疏的／稀疏性</td>
+          <td>FWL peaks are <em>sparse</em> in 3D space.</td>
+        </tr>
+        <tr>
+          <td><strong>dilute</strong> (v.)</td>
+          <td>稀釋、沖淡（訊號或特徵）</td>
+          <td>Empty noise tokens <em>dilute</em> object-relevant signals.</td>
+        </tr>
+        <tr>
+          <td><strong>throughput</strong> (n.)</td>
+          <td>吞吐量、處理速度（如 FPS）</td>
+          <td>FWL-ToPM improves <em>throughput</em> by over 8&times;.</td>
+        </tr>
+        <tr>
+          <td><strong>generalization</strong> (n.)</td>
+          <td>泛化能力（舉一反三的能力）</td>
+          <td>FWLAug boosts <em>generalization</em> to unseen buildings.</td>
+        </tr>
+        <tr>
+          <td><strong>adverse conditions</strong> (n.)</td>
+          <td>惡劣環境條件（如濃霧、大雨）</td>
+          <td>Standard LiDAR struggles under <em>adverse conditions</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>false negative</strong> (n.)</td>
+          <td>漏檢、偽陰性（有物體卻沒偵測到）</td>
+          <td>Removing weak signals can cause <em>false negatives</em>.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>
+    <span data-lang="zh">延伸閱讀（前置經典論文）</span>
+    <span data-lang="en">Further Reading (Foundational Papers)</span>
+  </h3>
+  <ul>
+    <li><a href="https://arxiv.org/abs/2603.28224" target="_blank" rel="noopener">Ghost-FWL (CVPR 2026)</a> — <span data-lang="zh">同團隊前作，建立首個大型峰級標註全波形光達鬼影偵測資料集與 FWL-MAE 基準。</span><span data-lang="en">The same team's prior work introducing the Ghost-FWL dataset and FWL-MAE baseline.</span></li>
+    <li><a href="https://arxiv.org/abs/2312.10035" target="_blank" rel="noopener">Point Transformer V3 (CVPR 2024)</a> — <span data-lang="zh">推廣以 Z-order／Hilbert 空間填充曲線序列化 3D 點雲的代表作，啟發了本篇的稀疏合併設計。</span><span data-lang="en">Popularized Z-order and Hilbert space-filling curves for 3D point cloud serialization, inspiring FWL-ToPM's sparse merging.</span></li>
+    <li><a href="https://arxiv.org/abs/2210.09461" target="_blank" rel="noopener">ToMe: Token Merging (ICLR 2023)</a> — <span data-lang="zh">經典的 2D ViT 免訓練合併加速法，也是本篇最重要的比較對象之一。</span><span data-lang="en">The classic training-free 2D ViT token merging method used as a key baseline here.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <div>Daily Paper Digest · Generated on 2026-12-08</div>
+  <div>Primary Source: arXiv:2611.07613 (NeurIPS 2026, FWL-ToPM) · All metrics verified from paper Tables 1–2 &amp; Supp. Tables 1–2</div>
+</footer>
+
+  </main>
+
+  <div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+    <div class="svg-modal-inner">
+      <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+      <div class="svg-modal-content" id="svg-modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.setAttribute('data-active-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      try { localStorage.setItem('daily_paper_lang', lang); } catch (e) {}
+    }
+    function openSvgModal(el) {
+      var svg = el.querySelector('svg');
+      if (!svg) return;
+      document.getElementById('svg-modal-content').innerHTML = svg.outerHTML;
+      document.getElementById('svg-modal').classList.add('open');
+    }
+    function closeSvgModal() {
+      document.getElementById('svg-modal').classList.remove('open');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeSvgModal();
+    });
+    (function init() {
+      try {
+        var saved = localStorage.getItem('daily_paper_lang');
+        if (saved === 'en' || saved === 'zh') setLang(saved);
+      } catch (e) {}
+      document.querySelectorAll('.svg-scroll').forEach(function(el) {
+        el.addEventListener('click', function() { openSvgModal(el); });
+      });
+    })();
+  </script>
+</body>
+</html>

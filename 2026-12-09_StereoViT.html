@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-active-lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StereoViT - Daily Paper Digest</title>
+  <style>
+    :root {
+      --bg-page: #faf9f6;
+      --bg-card: #ffffff;
+      --bg-subtle: #f3f1ec;
+      --text-main: #1f2328;
+      --text-muted: #57606a;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-teal: #0f766e;
+      --accent-teal-soft: #f0fdfa;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fffbeb;
+      --border: #e5e2dc;
+      --radius: 10px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.82;
+      font-size: 16.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250, 249, 246, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .lang-btn.active {
+      background: var(--bg-card);
+      color: var(--accent);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 32px 22px 80px;
+    }
+
+    .toc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 12px 14px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .toc-bar a {
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .toc-bar a.primary { background: var(--accent-soft); color: var(--accent); }
+    .toc-bar a:hover { background: var(--accent); color: #ffffff; }
+
+    .selection-note {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 28px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    .selection-note strong { color: var(--text-main); }
+
+    header.paper-header {
+      margin-bottom: 34px;
+      padding-bottom: 26px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .meta-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .badge { font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+    .badge.teal { background: var(--accent-teal-soft); color: var(--accent-teal); }
+    .badge.amber { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .badge.neutral { background: var(--bg-subtle); color: var(--text-muted); }
+
+    h1.paper-title {
+      font-family: "Noto Serif TC", Georgia, "Times New Roman", serif;
+      font-size: 1.9rem;
+      line-height: 1.32;
+      margin: 0 0 12px;
+      color: #111827;
+    }
+
+    .paper-subtitle { font-size: 1.06rem; color: var(--text-muted); margin: 0 0 18px; }
+    .authors { font-size: 0.92rem; color: var(--text-muted); margin-bottom: 18px; }
+    .resource-links { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .resource-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    section { margin-bottom: 42px; }
+
+    h2 {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.42rem;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .read-time {
+      font-family: "Noto Sans TC", sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    h3 { font-size: 1.12rem; margin: 24px 0 10px; color: #1e293b; }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 16px; padding-left: 22px; }
+    li { margin-bottom: 8px; }
+
+    .callout {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 20px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .callout.teal { border-left-color: var(--accent-teal); }
+    .callout.amber { border-left-color: var(--accent-amber); }
+    .callout-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 8px; color: var(--accent); }
+    .callout.teal .callout-title { color: var(--accent-teal); }
+    .callout.amber .callout-title { color: var(--accent-amber); }
+
+    .quick-read-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--accent-teal);
+      border-radius: var(--radius);
+      padding: 24px 22px;
+      margin: 28px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .quick-read-card.trend { border-top-color: var(--accent-amber); }
+
+    .quick-read-card h3.qr-title {
+      font-family: "Noto Serif TC", Georgia, serif;
+      font-size: 1.32rem;
+      margin: 10px 0 8px;
+      color: #111827;
+    }
+
+    .figure-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin: 24px 0;
+      box-shadow: var(--shadow);
+    }
+
+    .svg-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      cursor: zoom-in;
+      border-radius: 6px;
+    }
+
+    .svg-scroll svg { width: 100%; height: auto; display: block; }
+
+    .svg-hint {
+      display: none;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--accent);
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .figure-caption { margin-top: 12px; font-size: 0.88rem; color: var(--text-muted); line-height: 1.65; }
+
+    .svg-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-modal.open { display: flex; }
+
+    .svg-modal-inner {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 1100px;
+      max-height: 90vh;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 16px;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .svg-modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+
+    .formula-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .formula-row { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+
+    .math-eq {
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif;
+      font-size: 1.16rem;
+      line-height: 1.5;
+      color: #111827;
+      overflow-x: auto;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 4px 0;
+    }
+
+    .math-var { font-style: italic; }
+    .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid #111827; padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; line-height: 1; }
+    .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    .table-wrap { overflow-x: auto; margin: 20px 0; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--bg-subtle); font-weight: 700; color: #111827; }
+    tr:last-child td { border-bottom: none; }
+    .highlight-row { background: var(--accent-soft); font-weight: 600; }
+
+    .glossary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 14px; }
+    .glossary-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+    .glossary-term { font-weight: 700; color: var(--accent); margin-bottom: 6px; font-size: 0.95rem; }
+
+    footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); font-size: 0.84rem; color: var(--text-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 10px 14px 10px 64px; }
+      main { padding: 22px 16px 64px; }
+      h1.paper-title { font-size: 1.52rem; }
+      h2 { font-size: 1.24rem; }
+      .figure-card, .quick-read-card { padding: 15px 13px; }
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.05rem; }
+    }
+
+    @media print {
+      .topbar, .toc-bar, .svg-hint, .svg-modal { display: none !important; }
+      body { background: #ffffff; font-size: 11pt; }
+      main { max-width: 100%; padding: 0; }
+      .figure-card, .callout, .formula-box, .quick-read-card, .selection-note { box-shadow: none; break-inside: avoid; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <div class="brand">Daily Paper Digest · 2026-12-09</div>
+    <div class="lang-toggle" role="group" aria-label="Language switch">
+      <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+      <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Top Jump-Nav Bar -->
+    <nav class="toc-bar" aria-label="Issue navigation">
+      <a href="#paper-a" class="primary">
+        <span data-lang="zh">主讀 A · StereoViT（20 分鐘）</span>
+        <span data-lang="en">Deep Read A · StereoViT (20m)</span>
+      </a>
+      <a href="#paper-b">
+        <span data-lang="zh">技術快讀 B · LoopViM（5 分鐘）</span>
+        <span data-lang="en">Tech Spotlight B · LoopViM (5m)</span>
+      </a>
+      <a href="#paper-c">
+        <span data-lang="zh">趨勢快讀 C · Neso（5 分鐘）</span>
+        <span data-lang="en">Trend Radar C · Neso (5m)</span>
+      </a>
+    </nav>
+
+    <!-- Selection Note -->
+    <div class="selection-note">
+      <div data-lang="zh">
+        <strong>今日篩選說明（Selection Note）：</strong>本期透過雙時間窗共檢索 <strong>170 篇 arXiv 論文</strong>（前沿 7–14 天 120 篇 ＋ 成熟開源 14–90 天 50 篇）並結合 Hugging Face Daily Papers，排除已讀紀錄（SLAM3R-V2、FWL-ToPM）後由百分制量表決選：主讀 <strong>StereoViT（89/100，開源可跑 14/15）</strong>、技術快讀 <strong>LoopViM（85/100）</strong>、趨勢快讀 <strong>Neso（84/100）</strong>。另有 5 篇高分遺珠（WorldGround3D、GAM、JPT、Complete3D、PRISM）已存入 <code>paper_pool</code>；<strong>未入選範例</strong>：SpaVLA（69/100，GitHub 連結 404 未釋出程式碼）、FlowPlanar-SLAM（71/100，與昨日視覺 SLAM 主題重疊）、SANA-map（58/100，僅單一農業場景評估）。
+      </div>
+      <div data-lang="en">
+        <strong>Selection Note:</strong> Today's dual-window screen scanned <strong>170 arXiv papers</strong> (120 frontier 7–14d + 50 mature open-source 14–90d) plus Hugging Face Daily Papers, excluding 2 already-read papers (SLAM3R-V2, FWL-ToPM). Rubric picks: Deep Read <strong>StereoViT (89/100, verified code 14/15)</strong>, Tech Spotlight <strong>LoopViM (85/100)</strong>, Trend Radar <strong>Neso (84/100)</strong>. Five runners-up (&ge;75: WorldGround3D, GAM, JPT, Complete3D, PRISM) were archived to <code>paper_pool</code>. <strong>Notable rejects:</strong> SpaVLA (69/100, GitHub repo returns 404), FlowPlanar-SLAM (71/100, overlaps yesterday's visual SLAM deep read), and SANA-map (58/100, narrow single-table agricultural scope).
+      </div>
+    </div>
+
+    <!-- ==================== PAPER A: DEEP READ ==================== -->
+    <article id="paper-a">
+      <header class="paper-header">
+        <div class="meta-badges">
+          <span class="badge">arXiv:2612.07985</span>
+          <span class="badge teal">arXiv Preprint · cs.CV</span>
+          <span class="badge teal">Open Source · CC BY-NC 4.0</span>
+          <span class="badge neutral">2026-12-04</span>
+          <span class="badge neutral">
+            <span data-lang="zh">深度主讀 · 約 20 分鐘 · 89/100</span>
+            <span data-lang="en">Deep Read · ~20 min (B1–B2) · 89/100</span>
+          </span>
+        </div>
+
+        <h1 class="paper-title">StereoViT: Stereo Vision Transformer for Robust Robot Manipulation</h1>
+
+        <p class="paper-subtitle" data-lang="zh">
+          拿掉傳統立體匹配的「代價體積」與「迭代 GRU 精修」後，單次前饋的雙目 ViT 不僅橫掃五大立體深度榜單、提速 1.5–4.8 倍，更首次讓「凍結的雙目特徵」直接成為抗環境變動的機械手臂操作基石。
+        </p>
+        <p class="paper-subtitle" data-lang="en">
+          By removing cost volumes and iterative GRU updates, a single-pass stereo Vision Transformer tops five stereo depth benchmarks at 1.5–4.8&times; higher speed and produces frozen stereo features that transfer directly to robust robot manipulation.
+        </p>
+
+        <div class="authors">
+          Dingxi Zhang (ETH Zurich, MPI-INF), Alexey Gavryushin (ETH Zurich), Bernt Schiele (MPI-INF), Marc Pollefeys (ETH Zurich, Microsoft), Haofei Xu (ETH Zurich, KE:SAI)
+        </div>
+
+        <div class="resource-links">
+          <a href="https://arxiv.org/abs/2612.07985" target="_blank" rel="noopener">arXiv Abstract</a>
+          <a href="https://arxiv.org/html/2612.07985" target="_blank" rel="noopener">arXiv HTML</a>
+          <a href="https://arxiv.org/pdf/2612.07985" target="_blank" rel="noopener">PDF Paper</a>
+          <a href="https://kristen-z.github.io/projects/stereovit/" target="_blank" rel="noopener">Project Page</a>
+          <a href="https://github.com/cvg/stereovit" target="_blank" rel="noopener">GitHub Code (77&#9733;)</a>
+          <a href="https://huggingface.co/Kristen-Z/StereoViT" target="_blank" rel="noopener">HF Weights</a>
+        </div>
+      </header>
+
+      <!-- Section 1 -->
+      <section>
+        <h2>
+          <span data-lang="zh">1. 一分鐘快覽、發表狀態與前置知識</span>
+          <span data-lang="en">1. Overview, Status &amp; Beginner Prerequisites</span>
+          <span class="read-time">2 min</span>
+        </h2>
+
+        <div class="callout">
+          <div class="callout-title">
+            <span data-lang="zh">一句話核心貢獻（arXiv Preprint · 已驗證可執行開源）</span>
+            <span data-lang="en">One-Sentence Core Contribution (arXiv Preprint · Verified Runnable Code)</span>
+          </div>
+          <p data-lang="zh">
+            StereoViT 用共享的 Depth Anything V2 編碼器搭配非對稱跨視角 Transformer 解碼器（含 1D 極線列交叉注意力），以<strong>單次前饋推論</strong>同時做到兩件事：一是單一權重在 KITTI 2012/2015、ETH3D、Middlebury 與 Spring 五大立體深度榜單奪冠且提速 1.5–4.8 倍；二是輸出可直接凍結、接進 Diffusion Policy 的幾何感知特徵，在 RoboTwin 2.0 強干擾測試與真實 Franka 機械臂未見場景中大幅拉開與既有方法的差距。
+          </p>
+          <p data-lang="en">
+            StereoViT pairs a shared Depth Anything V2 encoder with an asymmetric cross-view transformer decoder (including 1D epipolar row cross-attention) in a <strong>single feed-forward pass</strong>. One checkpoint ranks #1 across KITTI 2012/2015, ETH3D, Middlebury, and Spring at 1.5–4.8&times; faster speed, while its frozen stereo features plug directly into Diffusion Policy for much stronger real-world and domain-randomized robot manipulation.
+          </p>
+        </div>
+
+        <p data-lang="zh">
+          在機械手臂操作任務裡，單目 RGB 相機對桌面花紋、光線變化非常敏感，換塊桌布策略就可能直接失靈；但如果你把現有的頂級立體深度模型（例如 FoundationStereo）拿來當視覺骨幹，卻會發現它既慢、又很難直接抽出好用的特徵給機器人策略。StereoViT 的出發點很直白：與其替立體匹配硬寫一堆手工幾何模組，不如把架構徹底精簡成乾淨的單次前饋 ViT，讓「精準深度」與「可遷移操作特徵」出自同一個表徵空間。
+        </p>
+        <p data-lang="en">
+          In robot manipulation, monocular RGB policies easily break when the tablecloth, lighting, or object colors change. Yet strong stereo depth models like FoundationStereo are slow and hard to reuse as frozen visual encoders for control. StereoViT takes a clean approach: simplify stereo matching into a single-pass Vision Transformer so accurate metric depth and reusable manipulation features come from the exact same representation.
+        </p>
+
+        <div class="callout teal">
+          <div class="callout-title">
+            <span data-lang="zh">初學者前置知識（讀懂本篇必備 3 個概念）</span>
+            <span data-lang="en">Beginner Prerequisites (3 Key Concepts Before Reading)</span>
+          </div>
+          <ul data-lang="zh">
+            <li><strong>立體視差與極線校正（Disparity &amp; Rectification）：</strong>把左右兩支相機畫面校正成完全水平對齊後，同一個 3D 物體在左右圖只會落在「同一條水平列（epipolar row）」上，水平像素差 <em>d</em> 越大代表物體越近，真實深度直接由 <em>Z = fB / d</em> 算出。</li>
+            <li><strong>代價體積（Cost Volume）vs. 純注意力：</strong>傳統深度立體網路會先建一個龐大的 3D/4D 表格，把每個像素可能的視差候選全部比對一遍，再用迴圈（GRU）反覆修十幾次；StereoViT 拿掉這些手工結構，改由 Transformer 注意力在單次前向傳遞中直接對齊左右視角。</li>
+            <li><strong>擴散策略（Diffusion Policy）：</strong>一種主流機械臂模仿學習方法，將視覺特徵與關節狀態作為條件，透過多步去噪生成平滑的未來動作序列（action chunks）。</li>
+          </ul>
+          <ul data-lang="en">
+            <li><strong>Stereo Disparity &amp; Rectification:</strong> After horizontal camera rectification, the same 3D point always lies on the exact same horizontal row in the left and right images. Its horizontal pixel shift <em>d</em> gives metric depth directly via <em>Z = fB / d</em>.</li>
+            <li><strong>Cost Volume vs. Pure Attention:</strong> Classical deep stereo models build a heavy 3D/4D matching table across candidate disparities and refine it over many recurrent (GRU) steps. StereoViT drops these hand-crafted structures and aligns both views in one transformer pass.</li>
+            <li><strong>Diffusion Policy:</strong> A popular robot imitation learning method that takes visual features and robot joint states to denoise smooth future action chunks.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 2 -->
+      <section>
+        <h2>
+          <span data-lang="zh">2. 問題背景與前代方法的雙重瓶頸</span>
+          <span data-lang="en">2. Problem Background &amp; Prior Bottlenecks</span>
+          <span class="read-time">3 min</span>
+        </h2>
+
+        <p data-lang="zh">
+          過去幾年，高效能深度立體匹配（RAFT-Stereo、Selective-IGEV、MonSter、DEFOM-Stereo、FoundationStereo、S2M2-XL）幾乎都圍繞著三個「立體專屬歸納偏置（inductive biases）」打轉：<strong>建構離散代價體積</strong>、<strong>反覆做右圖特徵扭曲（feature warping）</strong>，以及<strong>靠循環神經網路（GRU）迭代更新視差圖</strong>。這套配方在純深度基準上確實精準，卻在落地到機器人操作時撞上兩道高牆：
+        </p>
+        <p data-lang="en">
+          For years, top deep stereo networks—including RAFT-Stereo, Selective-IGEV, MonSter, DEFOM-Stereo, FoundationStereo, and S2M2-XL—relied on three stereo-specific inductive biases: <strong>discrete cost volumes</strong>, <strong>explicit feature warping</strong>, and <strong>iterative GRU refinement</strong>. While accurate for standalone depth, this design hits two major walls in robotics:
+        </p>
+
+        <ul data-lang="zh">
+          <li><strong>推論延遲過高，拖累閉迴路控制：</strong>多步迭代精修讓計算量暴增。以 FoundationStereo 為例，在 544&times;960 解析度、NVIDIA GH200 上跑 FP32 需耗時 <strong>469 ms</strong>（BF16 仍需 361 ms），很難直接放進 10–30 Hz 的即時機械臂控制迴路。</li>
+          <li><strong>幾何資訊鎖在迭代過程裡，無法當通用特徵遷移：</strong>這類模型的 3D 幾何是透過十幾輪專屬視差運算慢慢「修」出來的，並不存在一個乾淨的通用視覺特徵圖。先前研究已印證這個斷裂：StereoVLA 被迫去抽 FoundationStereo 的濾波代價體積、StereoPolicy 發現凍結 FoundationStereo 特徵反而輸給從示範重學的融合模組，而 ExStereo 乾脆放棄特徵、直接轉成點雲。</li>
+          <li><strong>早期精簡 ViT 仍有缺口：</strong>近期像 NBS、DispViT 雖證明拿掉代價體積也能估視差，但在高解析度基準（如 Middlebury）仍有落差，且完全沒有驗證其雙目特徵能否真正幫助機器人操作。</li>
+        </ul>
+        <ul data-lang="en">
+          <li><strong>High latency slows down robot control:</strong> Many refinement steps make inference heavy. On an NVIDIA GH200 at 544&times;960, FoundationStereo takes <strong>469 ms</strong> in FP32 (361 ms in BF16), which is too slow for responsive closed-loop manipulation.</li>
+          <li><strong>Features do not transfer cleanly to policies:</strong> Because 3D geometry emerges step-by-step inside disparity-specific loops, there is no clean, general-purpose feature map to freeze and reuse. Prior works hit this exact limit: StereoVLA tapped filtered cost volumes, StereoPolicy found frozen FoundationStereo features underperformed, and ExStereo gave up on features to use explicit point clouds.</li>
+          <li><strong>Earlier plain-ViT stereo models left gaps:</strong> Models like NBS and DispViT showed cost volumes are not strictly needed, but they lagged on benchmarks like Middlebury and never tested feature transfer to robotic manipulation.</li>
+        </ul>
+      </section>
+
+      <!-- Section 3 -->
+      <section>
+        <h2>
+          <span data-lang="zh">3. 核心方法與直覺拆解</span>
+          <span data-lang="en">3. Core Method &amp; Intuitive Breakdown</span>
+          <span class="read-time">7 min</span>
+        </h2>
+
+        <p data-lang="zh">
+          StereoViT 的核心設計問題非常明確：<strong>能不能只保留最輕量的幾何先驗（單目深度預訓練 ＋ 水平極線列約束），用單次前饋 Transformer 一次產出高精度視差與可遷移的雙目特徵？</strong>整個系統由三個模組串成：共享單目編碼器、非對稱跨視角解碼器，以及基於錨點（anchor）的視差預測頭。
+        </p>
+        <p data-lang="en">
+          StereoViT asks a focused design question: <strong>Can we keep only lightweight geometric priors—monocular depth pretraining and horizontal epipolar row constraints—inside a single-pass transformer that produces both top disparity and reusable robot features?</strong> The architecture connects three clean modules: a shared monocular encoder, an asymmetric cross-view decoder, and an anchor-based disparity head.
+        </p>
+
+        <div class="figure-card">
+          <div class="svg-scroll">
+<svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="StereoViT single-pass architecture and dual-use pipeline">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="360" rx="10" fill="#faf9f6"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#111827">StereoViT: Single-Pass Feed-Forward Stereo Backbone &amp; Dual-Use Outputs</text>
+
+  <!-- Inputs -->
+  <rect x="20" y="66" width="112" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="76" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Left Image I_l</text>
+  <text x="76" y="112" text-anchor="middle" font-size="13" fill="#64748b">Rectified RGB</text>
+
+  <rect x="20" y="206" width="112" height="62" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="76" y="232" text-anchor="middle" font-size="14" font-weight="700" fill="#1e293b">Right Image I_r</text>
+  <text x="76" y="252" text-anchor="middle" font-size="13" fill="#64748b">Rectified RGB</text>
+
+  <!-- Shared Encoder -->
+  <rect x="164" y="58" width="144" height="218" rx="10" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="236" y="92" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Shared Encoder</text>
+  <text x="236" y="114" text-anchor="middle" font-size="13" fill="#1e293b">DAv2 ViT-B / L</text>
+  <text x="236" y="136" text-anchor="middle" font-size="13" fill="#475569">14x14 Patches</text>
+  <text x="236" y="160" text-anchor="middle" font-size="13" fill="#475569">4-Layer Concat</text>
+  <text x="236" y="182" text-anchor="middle" font-size="13" fill="#475569">+ Linear Proj</text>
+  <rect x="178" y="204" width="116" height="54" rx="6" fill="#ffffff" stroke="#93c5fd" stroke-width="1.2"/>
+  <text x="236" y="226" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">No Cost Volume</text>
+  <text x="236" y="246" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">No Feature Warp</text>
+
+  <!-- Arrows Input -> Encoder -->
+  <line x1="132" y1="97" x2="162" y2="97" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+  <line x1="132" y1="237" x2="162" y2="237" stroke="#475569" stroke-width="1.8" marker-end="url(#arr)"/>
+
+  <!-- Asymmetric Decoder -->
+  <rect x="342" y="58" width="166" height="218" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="425" y="88" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">Asymmetric Decoder</text>
+  <text x="425" y="110" text-anchor="middle" font-size="13" fill="#1e293b">6 Blocks (M) / 8 (L)</text>
+  <rect x="356" y="124" width="138" height="36" rx="6" fill="#ffffff" stroke="#5eead4" stroke-width="1.2"/>
+  <text x="425" y="147" text-anchor="middle" font-size="13" fill="#0f766e">Left Tokens Updated</text>
+  <rect x="356" y="170" width="138" height="36" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+  <text x="425" y="193" text-anchor="middle" font-size="13" fill="#475569">Right K/V Fixed</text>
+  <text x="425" y="232" text-anchor="middle" font-size="13" fill="#334155">2D RoPE + 1D Row</text>
+  <text x="425" y="252" text-anchor="middle" font-size="13" fill="#334155">Epipolar Cross-Attn</text>
+
+  <!-- Arrows Encoder -> Decoder -->
+  <line x1="308" y1="115" x2="340" y2="115" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-b)"/>
+  <line x1="308" y1="220" x2="340" y2="220" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr)"/>
+
+  <!-- Output Branch A: Disparity -->
+  <rect x="546" y="48" width="194" height="114" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.8"/>
+  <text x="643" y="74" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Branch A: Disparity Head</text>
+  <text x="643" y="96" text-anchor="middle" font-size="13" fill="#1e293b">128 Anchors (0-1016 px)</text>
+  <text x="643" y="116" text-anchor="middle" font-size="13" fill="#475569">3x3 Convex Upsampling</text>
+  <text x="643" y="140" text-anchor="middle" font-size="13" font-weight="600" fill="#1d4ed8">Depth Z = fB/d &amp; Grasping</text>
+
+  <!-- Output Branch B: Policy Features -->
+  <rect x="546" y="184" width="194" height="122" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="643" y="210" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">Branch B: Frozen Features</text>
+  <text x="643" y="232" text-anchor="middle" font-size="13" fill="#1e293b">Pool F_t -&gt; 1.1M Adapter</text>
+  <text x="643" y="252" text-anchor="middle" font-size="13" fill="#475569">z_t (512-d) + Proprio s_t</text>
+  <text x="643" y="274" text-anchor="middle" font-size="13" font-weight="600" fill="#0f766e">1D U-Net Diffusion Policy</text>
+  <text x="643" y="294" text-anchor="middle" font-size="13" fill="#64748b">(StereoViT Frozen)</text>
+
+  <!-- Arrows Decoder -> Branches -->
+  <path d="M 508 130 L 527 130 L 527 104 L 544 104" fill="none" stroke="#1d4ed8" stroke-width="2" marker-end="url(#arr-b)"/>
+  <path d="M 508 210 L 527 210 L 527 244 L 544 244" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#arr-t)"/>
+
+  <!-- Footer note -->
+  <text x="20" y="338" font-size="13" fill="#64748b">Single forward pass: 36 ms / 0.53 GB (StereoViT-M, BF16) and 45 ms / 1.11 GB (StereoViT-L, BF16) on GH200 at 544x960.</text>
+</svg>
+</div>
+          <div class="svg-hint">
+            <span data-lang="zh">&#8596; 左右滑動或點擊圖片放大檢視</span>
+            <span data-lang="en">&#8596; Scroll horizontally or tap diagram to zoom</span>
+          </div>
+          <div class="figure-caption" data-lang="zh">
+            <strong>圖 1：StereoViT 單次前饋架構與雙用途輸出。</strong>左右校正影像經共享 Depth Anything V2 ViT 編碼後進入非對稱跨視角解碼器，輸出的特徵圖 <em>F</em> 同時服務兩條路徑：分支 A 經 128 個視差錨點輸出稠密深度（供 6-DoF 抓取）；分支 B 保持整個骨幹凍結，僅透過 1.1M 輕量轉接器餵入擴散策略（Diffusion Policy）。
+          </div>
+          <div class="figure-caption" data-lang="en">
+            <strong>Figure 1: StereoViT single-pass architecture and dual-use outputs.</strong> Rectified stereo images pass through a shared Depth Anything V2 ViT encoder and an asymmetric decoder. The stereo feature map <em>F</em> serves both Branch A (128-anchor disparity head for metric depth and grasping) and Branch B (frozen features + 1.1M adapter for Diffusion Policy).
+          </div>
+        </div>
+
+        <h3>
+          <span data-lang="zh">3.1 共享單目深度編碼器（Depth Anything V2 初始化）</span>
+          <span data-lang="en">3.1 Shared Monocular Encoder (Depth Anything V2 Init)</span>
+        </h3>
+        <p data-lang="zh">
+          左右校正影像先經複製補邊（replicate-padding）對齊至 56 像素的倍數（因為 patch 大小為 14、視窗網格為 4&times;4 且全域層會做 2 倍降採樣），再一起送進同一個 DINOv2 架構的 ViT 編碼器。關鍵在於<strong>用 Depth Anything V2（DAv2）權重初始化</strong>：編碼器一開局就具備極強的單目深度與物體邊界先驗，面對透明物體或無紋理牆面時特別管用。為了支援高解析度輸入，模型將原本 37&times;37 的位置編碼雙三次插值放大到 148&times;148 並微調，同時把 4 個等距深層的特徵串接投影至解碼器維度（<strong>StereoViT-M</strong> 共 176M 參數，維度 384；<strong>StereoViT-L</strong> 共 474M 參數，維度 512）。
+        </p>
+        <p data-lang="en">
+          Rectified left and right images are replicate-padded to multiples of 56 pixels (matching 14&times;14 patches, 4&times;4 windows, and 2&times; pooling) and encoded in one batch by a shared DINOv2-style ViT initialized from <strong>Depth Anything V2 (DAv2)</strong>. Starting from DAv2 gives strong monocular shape priors on textureless and transparent objects. Learned 37&times;37 positional embeddings are bicubic-upsampled to 148&times;148 for high-resolution inputs, and four evenly spaced encoder layers are concatenated and projected to decoder width <em>C</em> (<strong>StereoViT-M</strong>: 176M params, <em>C</em>=384; <strong>StereoViT-L</strong>: 474M params, <em>C</em>=512).
+        </p>
+
+        <h3>
+          <span data-lang="zh">3.2 非對稱跨視角解碼器：三段式注意力 ＋ 1D 極線列約束</span>
+          <span data-lang="en">3.2 Asymmetric Cross-View Decoder: Three Passes + 1D Epipolar Row</span>
+        </h3>
+        <p data-lang="zh">
+          解碼器承襲 CroCo 預訓練的 FreeFlow 設計，採<strong>非對稱更新（asymmetric update）</strong>：只有左視角 token 會層層更新，右視角 token 經一次投影後全程固定，只當作交叉注意力的 Key/Value 參考庫，直接省掉將近一半計算量。每個解碼器區塊（M 版 6 層、L 版 8 層）搭配 2D 旋轉位置編碼（2D RoPE）與長度縮放注意力，依序執行三道 Pre-Norm 傳遞：
+        </p>
+        <p data-lang="en">
+          Initialized from CroCo-pretrained FreeFlow, the decoder uses an <strong>asymmetric update</strong>: only left-view tokens evolve across blocks (6 blocks in M, 8 in L), while right-view tokens stay fixed as cross-attention keys and values—cutting compute sharply. Using 2D RoPE and length-scaled attention, every block runs three sequential Pre-Norm passes:
+        </p>
+
+        <div class="figure-card">
+          <div class="svg-scroll">
+<svg viewBox="0 0 760 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Inside one StereoViT asymmetric cross-view decoder block">
+  <defs>
+    <marker id="darr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="darr-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="320" rx="10" fill="#faf9f6"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#111827">Inside One Asymmetric Decoder Block: Three Sequential Pre-Norm Passes</text>
+
+  <!-- Pass 1 -->
+  <rect x="20" y="54" width="218" height="196" rx="10" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.6"/>
+  <rect x="20" y="54" width="218" height="34" rx="10" fill="#eff6ff"/>
+  <text x="129" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#1d4ed8">Pass 1: Window Attn</text>
+  <text x="129" y="108" text-anchor="middle" font-size="13" fill="#1e293b">4x4 Non-Overlapping Grid</text>
+  <text x="129" y="128" text-anchor="middle" font-size="13" fill="#475569">Left Self-Attn (local)</text>
+  <text x="129" y="148" text-anchor="middle" font-size="13" fill="#475569">L -&gt; R Cross-Attn + MLP</text>
+  <!-- Mini 4x4 grid -->
+  <g transform="translate(81,164)">
+    <rect x="0" y="0" width="96" height="64" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="24" y1="0" x2="24" y2="64" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="48" y1="0" x2="48" y2="64" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="72" y1="0" x2="72" y2="64" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="16" x2="96" y2="16" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="32" x2="96" y2="32" stroke="#94a3b8" stroke-width="1"/>
+    <line x1="0" y1="48" x2="96" y2="48" stroke="#94a3b8" stroke-width="1"/>
+    <rect x="24" y="16" width="24" height="16" fill="#93c5fd" opacity="0.7"/>
+  </g>
+
+  <!-- Pass 2 -->
+  <rect x="271" y="54" width="218" height="196" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="1.6"/>
+  <rect x="271" y="54" width="218" height="34" rx="10" fill="#f0fdfa"/>
+  <text x="380" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#0f766e">Pass 2: Shifted Window</text>
+  <text x="380" y="108" text-anchor="middle" font-size="13" fill="#1e293b">Half-Window Cyclic Roll</text>
+  <text x="380" y="128" text-anchor="middle" font-size="13" fill="#475569">Bridges Window Borders</text>
+  <text x="380" y="148" text-anchor="middle" font-size="13" fill="#475569">L -&gt; R Cross-Attn + MLP</text>
+  <!-- Mini shifted grid -->
+  <g transform="translate(332,164)">
+    <rect x="0" y="0" width="96" height="64" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+    <line x1="12" y1="0" x2="12" y2="64" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="36" y1="0" x2="36" y2="64" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="60" y1="0" x2="60" y2="64" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="84" y1="0" x2="84" y2="64" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="0" y1="8" x2="96" y2="8" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="0" y1="24" x2="96" y2="24" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="0" y1="40" x2="96" y2="40" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <line x1="0" y1="56" x2="96" y2="56" stroke="#0f766e" stroke-width="1" stroke-dasharray="3,2"/>
+    <rect x="36" y="24" width="24" height="16" fill="#5eead4" opacity="0.7"/>
+  </g>
+
+  <!-- Pass 3 -->
+  <rect x="522" y="54" width="218" height="196" rx="10" fill="#ffffff" stroke="#b45309" stroke-width="1.8"/>
+  <rect x="522" y="54" width="218" height="34" rx="10" fill="#fffbeb"/>
+  <text x="631" y="76" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">Pass 3: 2x Pooled Row</text>
+  <text x="631" y="108" text-anchor="middle" font-size="13" fill="#1e293b">Stride-2 Conv Downsample</text>
+  <text x="631" y="128" text-anchor="middle" font-size="13" fill="#475569">Global Left Self-Attn</text>
+  <text x="631" y="148" text-anchor="middle" font-size="13" font-weight="700" fill="#b45309">1D Epipolar Row Cross-Attn</text>
+  <!-- Epipolar row illustration -->
+  <g transform="translate(544,168)">
+    <rect x="0" y="0" width="68" height="48" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+    <rect x="0" y="18" width="68" height="12" fill="#fde68a"/>
+    <circle cx="26" cy="24" r="4" fill="#b45309"/>
+    <text x="34" y="62" text-anchor="middle" font-size="13" fill="#475569">Left (Q)</text>
+
+    <line x1="72" y1="24" x2="100" y2="24" stroke="#b45309" stroke-width="2" marker-end="url(#darr-a)"/>
+
+    <rect x="104" y="0" width="68" height="48" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.2"/>
+    <rect x="104" y="18" width="68" height="12" fill="#fde68a"/>
+    <text x="138" y="62" text-anchor="middle" font-size="13" fill="#475569">Right (K,V)</text>
+  </g>
+
+  <!-- Connecting arrows between passes -->
+  <line x1="238" y1="152" x2="269" y2="152" stroke="#334155" stroke-width="2" marker-end="url(#darr)"/>
+  <line x1="489" y1="152" x2="520" y2="152" stroke="#334155" stroke-width="2" marker-end="url(#darr)"/>
+
+  <!-- Bottom note -->
+  <rect x="20" y="268" width="720" height="36" rx="8" fill="#f3f1ec" stroke="#e5e2dc"/>
+  <text x="380" y="291" text-anchor="middle" font-size="13" fill="#334155">Pass 3 upsamples via Stride-2 ConvTranspose2d + residual LayerNorm. Ablations confirm 1D Row beats 2D Global cross-attn on all 4 benchmarks.</text>
+</svg>
+</div>
+          <div class="svg-hint">
+            <span data-lang="zh">&#8596; 左右滑動或點擊圖片放大檢視</span>
+            <span data-lang="en">&#8596; Scroll horizontally or tap diagram to zoom</span>
+          </div>
+          <div class="figure-caption" data-lang="zh">
+            <strong>圖 2：單一非對稱解碼器區塊的三段式注意力設計。</strong>前兩段用 4&times;4 視窗與位移視窗捕捉局部紋理與跨界匹配；第三段先做 2 倍捲積降採樣以擴大視野，左圖做全域自注意力，跨視角交叉注意力則嚴格限制在「同一水平極線列」上，既省算力又大幅壓低誤匹配。
+          </div>
+          <div class="figure-caption" data-lang="en">
+            <strong>Figure 2: Three sequential passes inside one asymmetric decoder block.</strong> Passes 1 and 2 capture local and cross-border matches via 4&times;4 and shifted windows. Pass 3 downsamples by 2&times; for global left self-attention while restricting cross-attention to the matching 1D horizontal epipolar row.
+          </div>
+        </div>
+
+        <p data-lang="zh">
+          第三段的設計是整篇論文最巧妙的「輕量幾何先驗」：在校正後的雙目影像裡，大視差對應點雖然可能相隔數百像素（超出局部視窗），但它一定落在同一條水平線上。把全域跨視角注意力從 2D 全圖收斂成 <strong>1D 水平極線列</strong>，不只降低複雜度，更替模型排除了大量垂直方向的假相似物干擾。
+        </p>
+        <p data-lang="en">
+          Pass 3 is the paper's sharpest lightweight geometric prior: in rectified stereo, large-disparity matches may sit hundreds of pixels apart (outside local windows), yet they always share the same horizontal row. Restricting global cross-attention to that <strong>1D epipolar row</strong> cuts cost and eliminates false vertical matches.
+        </p>
+
+        <h3>
+          <span data-lang="zh">3.3 錨點式視差頭、混合拉普拉斯損失與凍結策略轉接器</span>
+          <span data-lang="en">3.3 Anchor Disparity Head, Mixture-of-Laplace Loss &amp; Policy Adapter</span>
+        </h3>
+        <p data-lang="zh">
+          輸出端不直接回歸單一實數，而是預測 <strong>128 個固定視差錨點</strong>（<em>c<sub>j</sub> = 8(j &minus; 1)</em> 像素，涵蓋 0 至 1016 px，並以指數先驗初始化）的機率加權期望值，再以 RAFT 風格的 3&times;3 凸組合上採樣還原全解析度視差圖。訓練損失採用二分量混合拉普拉斯負對數似然（Mixture-of-Laplace NLL），固定一個銳利分量（<em>&beta;</em><sub>1</sub> = 1）配一個可學寬度的平滑分量（<em>&beta;</em><sub>2</sub> = exp(<em>&gamma;</em>)），讓模型在精準區域嚴格對齊、在遮擋邊界容許不確定性。
+        </p>
+        <p data-lang="en">
+          Instead of regressing a raw scalar, the head predicts a probability-weighted expectation over <strong>128 fixed disparity anchors</strong> (<em>c<sub>j</sub> = 8(j &minus; 1)</em> px, spanning 0 to 1016 px, initialized with an exponential prior) and upsamples via 3&times;3 RAFT convex weights. Training uses a two-component Mixture-of-Laplace NLL loss with one sharp unit scale (<em>&beta;</em><sub>1</sub> = 1) and one learned scale (<em>&beta;</em><sub>2</sub> = exp(<em>&gamma;</em>)), balancing crisp accuracy with robustness at occluded edges.
+        </p>
+
+        <div class="formula-box">
+          <div class="formula-row">
+            <div class="formula-label">Single-Pass Stereo Pipeline &amp; Metric Depth</div>
+            <div class="math-eq">
+              <span class="math-var">F</span> = <span class="math-var">D</span>(<span class="math-var">E</span>(<span class="math-var">I</span><sub>l</sub>), <span class="math-var">E</span>(<span class="math-var">I</span><sub>r</sub>)), &nbsp;&nbsp;
+              <span class="math-var">d</span> = <span class="math-var">H</span>(<span class="math-var">F</span>), &nbsp;&nbsp;
+              <span class="math-var">Z</span> =
+              <span class="math-frac"><span class="num"><span class="math-var">f</span> <span class="math-var">B</span></span><span class="den"><span class="math-var">d</span></span></span>
+            </div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-label">Anchor-Based Expected Disparity (M = 128 Anchors, 0–1016 px)</div>
+            <div class="math-eq">
+              <span class="math-var">d&#771;</span> =
+              <span class="math-sum"><span class="sym">&Sigma;</span><span class="sub"><span class="math-var">j</span>=1..128</span></span>
+              <span class="math-var">p<sub>j</sub></span> <span class="math-var">c<sub>j</sub></span>, &nbsp;&nbsp;
+              <span class="math-var">c<sub>j</sub></span> = 8(<span class="math-var">j</span> &minus; 1)
+            </div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-label">Mixture-of-Laplace Training Loss (Eq. S1, e(p) = |d_gt(p) &minus; d&#770;(p)|)</div>
+            <div class="math-eq">
+              <span class="math-var">L</span><sub>MoL</sub> = &minus;
+              <span class="math-frac"><span class="num">1</span><span class="den">|&Omega;|</span></span>
+              <span class="math-sum"><span class="sym">&Sigma;</span><span class="sub"><span class="math-var">p</span>&isin;&Omega;</span></span>
+              log &#91;
+              <span class="math-sum"><span class="sym">&Sigma;</span><span class="sub"><span class="math-var">i</span>=1..2</span></span>
+              <span class="math-frac"><span class="num"><span class="math-var">&alpha;<sub>i</sub></span>(<span class="math-var">p</span>)</span><span class="den">2<span class="math-var">&beta;<sub>i</sub></span>(<span class="math-var">p</span>)</span></span>
+              exp(&minus;<span class="math-frac"><span class="num"><span class="math-var">e</span>(<span class="math-var">p</span>)</span><span class="den"><span class="math-var">&beta;<sub>i</sub></span>(<span class="math-var">p</span>)</span></span>)
+              &#93;
+            </div>
+          </div>
+          <div class="formula-row">
+            <div class="formula-label">Frozen StereoViT + Diffusion Policy Noise Prediction Objective</div>
+            <div class="math-eq">
+              <span class="math-var">L</span><sub>DP</sub> = <span class="math-vec">E</span><sub><span class="math-var">k</span>, &epsilon;</sub> &#91; &#8214;&epsilon; &minus; &epsilon;<sub>&theta;</sub>(<span class="math-var">O<sub>t</sub></span>, <span class="math-var">A<sub>t</sub><sup>k</sup></span>, <span class="math-var">k</span>)&#8214;<sub>2</sub><sup>2</sup> &#93;, &nbsp;&nbsp;
+              <span class="math-var">z<sub>t</sub></span> = <span class="math-var">g</span>(<span class="math-var">F<sub>t</sub></span>) &isin; <span class="math-vec">R</span><sup>512</sup>
+            </div>
+          </div>
+        </div>
+
+        <p data-lang="zh">
+          應用於機械臂操作時，StereoViT 全程<strong>完全凍結（frozen）</strong>，僅把解碼器最後輸出的特徵圖 <em>F<sub>t</sub></em> 平均池化為固定網格（RoboTwin 為 15&times;20、真機為 18&times;32），經由僅 <strong>1.1M 參數</strong>的輕量捲積轉接器 <em>g</em> 壓成 512 維向量 <em>z<sub>t</sub></em>，直接取代 Diffusion Policy 裡原本 11.2M 的 ResNet-18 視覺編碼器。
+        </p>
+        <p data-lang="en">
+          For robotic control, StereoViT stays <strong>completely frozen</strong>. Its decoder feature map <em>F<sub>t</sub></em> is average-pooled to a fixed grid (15&times;20 in RoboTwin; 18&times;32 on the real robot) and mapped by a tiny <strong>1.1M-parameter</strong> convolutional adapter <em>g</em> into a 512-d vector <em>z<sub>t</sub></em>, directly replacing the 11.2M ResNet-18 encoder inside Diffusion Policy.
+        </p>
+      </section>
+
+      <!-- Section 4 -->
+      <section>
+        <h2>
+          <span data-lang="zh">4. 實驗結果、消融與「宣稱 vs. 實證」查核</span>
+          <span data-lang="en">4. Results, Ablations &amp; Claim vs. Evidence Check</span>
+          <span class="read-time">4 min</span>
+        </h2>
+
+        <p data-lang="zh">
+          StereoViT 在五大立體深度基準、透明物體抓取（DREDS）、雙臂模擬操作（RoboTwin 2.0）與真實 Franka 機械臂未見場景四條戰線上都交出亮眼數據。下表整理官方榜單（單一微調權重 <code>stereovit-l-bench</code>，ETH3D 為零樣本）與 GH200（FP32，544&times;960）效率比較：
+        </p>
+        <p data-lang="en">
+          StereoViT is tested across five stereo benchmarks, transparent-object grasping (DREDS), bimanual simulation (RoboTwin 2.0), and real-world Franka OOD manipulation. Below is the official leaderboard summary (single fine-tuned checkpoint <code>stereovit-l-bench</code>; ETH3D is zero-shot) with GH200 FP32 runtime at 544&times;960:
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>ETH3D BP-0.5 / EPE</th>
+                <th>Middlebury BP-4 / EPE</th>
+                <th>KITTI-15 D1-all</th>
+                <th>Spring 1px / D1</th>
+                <th>FP32 Latency &amp; VRAM</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td>StereoViT-L (474M)</td>
+                <td><strong>0.64</strong> / <strong>0.08</strong></td>
+                <td><strong>1.52</strong> / <strong>0.98</strong></td>
+                <td><strong>1.20</strong></td>
+                <td><strong>5.81</strong> / <strong>2.21</strong></td>
+                <td>97 ms · 2.16 GB (BF16: 45 ms)</td>
+              </tr>
+              <tr class="highlight-row">
+                <td>StereoViT-M (176M)</td>
+                <td>0.68 / 0.09</td>
+                <td>&ndash;</td>
+                <td>1.33</td>
+                <td>6.07 / 2.41</td>
+                <td><strong>41 ms</strong> · <strong>0.96 GB</strong> (BF16: 36 ms)</td>
+              </tr>
+              <tr>
+                <td>WAFT-Stereo-L (380M)</td>
+                <td>0.97 / 0.10</td>
+                <td>2.15 / 1.14</td>
+                <td>1.28</td>
+                <td>&ndash;</td>
+                <td>150 ms · 2.83 GB</td>
+              </tr>
+              <tr>
+                <td>S2M2-XL (406M)</td>
+                <td>1.03 / 0.10</td>
+                <td>1.63 / 1.00</td>
+                <td>&ndash;</td>
+                <td>&ndash;</td>
+                <td>160 ms · 3.56 GB</td>
+              </tr>
+              <tr>
+                <td>FoundationStereo (375M)</td>
+                <td>1.56 / 0.13</td>
+                <td>2.72 / 1.24</td>
+                <td>&ndash;</td>
+                <td>&ndash;</td>
+                <td>469 ms · 4.68 GB</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p data-lang="zh">
+          在機器人應用端，差距更為戲劇化：在 <strong>DREDS 透明物體抓取</strong>（EconomicGrasp）中，零樣本 StereoViT-L 將透明物體深度 RMSE 壓到 34.0 mm（優於 WAFT-Stereo-L 的 44.2 mm 與 FoundationStereo 的 59.4 mm），整體抓取成功率達 <strong>72.2%</strong>（貼近真實深度上限 75.8%）。在 <strong>RoboTwin 2.0</strong> 乾淨示範訓練、域隨機化困難測試（Hard，600 次評估）中，凍結的 StereoViT-M 拿下 <strong>35.7%</strong>（StereoPolicy 的 1.7 倍、FoundationStereo 的 4.8 倍）；而在<strong>真實 Franka 機械臂</strong> 6 項任務共 120 次未見場景測試（更換桌布、換色物體、新高度）中，StereoViT-M 達到 <strong>57.5%</strong> 任務成功率（抓取率 84.2%），遠超 FoundationStereo（34.2%）、StereoPolicy（8.3%）與直接歸零的 DP／Stereo-DP（0.0%）。
+        </p>
+        <p data-lang="en">
+          On robotics benchmarks, the gap widens further. In <strong>DREDS transparent-object grasping</strong> (EconomicGrasp), zero-shot StereoViT-L cuts transparent RMSE to 34.0 mm (vs. 44.2 mm for WAFT-Stereo-L and 59.4 mm for FoundationStereo) and reaches <strong>72.2%</strong> grasp success (close to the 75.8% ground-truth depth ceiling). On <strong>RoboTwin 2.0 Hard</strong> (trained only on clean demos, 600 domain-randomized episodes), frozen StereoViT-M hits <strong>35.7%</strong> (1.7&times; StereoPolicy and 4.8&times; FoundationStereo). On a <strong>real 7-DoF Franka arm</strong> across 120 unseen-scene rollouts (new tablecloths, recolored objects, held-out heights), StereoViT-M reaches <strong>57.5%</strong> task success (84.2% pick rate), beating FoundationStereo (34.2%), StereoPolicy (8.3%), and DP / Stereo-DP (0.0%).
+        </p>
+
+        <div class="figure-card">
+          <div class="svg-scroll">
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of StereoViT vs baselines on RoboTwin 2.0 Hard and Real-World OOD Franka manipulation">
+  <rect x="0" y="0" width="760" height="330" rx="10" fill="#faf9f6"/>
+  <text x="20" y="28" font-size="15" font-weight="700" fill="#111827">Visuomotor OOD Generalization: Frozen StereoViT vs. Baselines (Success Rate %)</text>
+
+  <!-- Left Panel: RoboTwin 2.0 Hard -->
+  <rect x="18" y="46" width="366" height="258" rx="8" fill="#ffffff" stroke="#e5e2dc"/>
+  <text x="34" y="72" font-size="14" font-weight="700" fill="#1d4ed8">RoboTwin 2.0 Hard (600 Sim Episodes)</text>
+
+  <!-- Bars Left (max 45% -> width 190px, scale 4.22 px/%) -->
+  <text x="34" y="106" font-size="13" fill="#334155">DP (Mono RGB)</text>
+  <rect x="166" y="93" width="4" height="16" rx="3" fill="#94a3b8"/>
+  <text x="176" y="106" font-size="13" fill="#475569">0.8%</text>
+
+  <text x="34" y="138" font-size="13" fill="#334155">FoundationStereo</text>
+  <rect x="166" y="125" width="32" height="16" rx="3" fill="#94a3b8"/>
+  <text x="204" y="138" font-size="13" fill="#475569">7.5%</text>
+
+  <text x="34" y="170" font-size="13" fill="#334155">DP3 (GT PtCloud)</text>
+  <rect x="166" y="157" width="34" height="16" rx="3" fill="#94a3b8"/>
+  <text x="206" y="170" font-size="13" fill="#475569">8.0%</text>
+
+  <text x="34" y="202" font-size="13" fill="#334155">DAv2-B (Mono)</text>
+  <rect x="166" y="189" width="82" height="16" rx="3" fill="#64748b"/>
+  <text x="254" y="202" font-size="13" fill="#334155">19.5%</text>
+
+  <text x="34" y="234" font-size="13" fill="#334155">StereoPolicy</text>
+  <rect x="166" y="221" width="88" height="16" rx="3" fill="#64748b"/>
+  <text x="260" y="234" font-size="13" fill="#334155">20.8%</text>
+
+  <text x="34" y="266" font-size="13" font-weight="700" fill="#1d4ed8">StereoViT-L</text>
+  <rect x="166" y="253" width="139" height="16" rx="3" fill="#60a5fa"/>
+  <text x="311" y="266" font-size="13" font-weight="700" fill="#1d4ed8">33.0%</text>
+
+  <text x="34" y="294" font-size="13" font-weight="700" fill="#1d4ed8">StereoViT-M</text>
+  <rect x="166" y="281" width="151" height="16" rx="3" fill="#1d4ed8"/>
+  <text x="323" y="294" font-size="13" font-weight="700" fill="#1d4ed8">35.7%</text>
+
+  <!-- Right Panel: Real-World Franka OOD -->
+  <rect x="396" y="46" width="346" height="258" rx="8" fill="#ffffff" stroke="#e5e2dc"/>
+  <text x="412" y="72" font-size="14" font-weight="700" fill="#0f766e">Real Franka OOD (120 Rollouts)</text>
+
+  <!-- Bars Right (max 65% -> width 165px, scale 2.54 px/%) -->
+  <text x="412" y="114" font-size="13" fill="#334155">DP / Stereo-DP</text>
+  <rect x="538" y="101" width="3" height="18" rx="3" fill="#94a3b8"/>
+  <text x="548" y="115" font-size="13" fill="#475569">0.0%</text>
+
+  <text x="412" y="160" font-size="13" fill="#334155">StereoPolicy</text>
+  <rect x="538" y="147" width="21" height="18" rx="3" fill="#64748b"/>
+  <text x="566" y="161" font-size="13" fill="#334155">8.3% (Pick 28%)</text>
+
+  <text x="412" y="206" font-size="13" fill="#334155">FoundationStereo</text>
+  <rect x="538" y="193" width="87" height="18" rx="3" fill="#64748b"/>
+  <text x="631" y="207" font-size="13" fill="#334155">34.2% (Pick 52%)</text>
+
+  <text x="412" y="252" font-size="13" font-weight="700" fill="#0f766e">StereoViT-M</text>
+  <rect x="538" y="239" width="146" height="18" rx="3" fill="#0f766e"/>
+  <text x="690" y="253" font-size="13" font-weight="700" fill="#0f766e">57.5%</text>
+
+  <text x="412" y="288" font-size="13" fill="#64748b">Pick Rate: 84.2% across 6 unseen tasks</text>
+
+  <text x="20" y="322" font-size="13" fill="#64748b">Source: Tables 4 &amp; 5 of StereoViT (arXiv:2612.07985). All policies trained on clean demos only; StereoViT remains frozen.</text>
+</svg>
+</div>
+          <div class="svg-hint">
+            <span data-lang="zh">&#8596; 左右滑動或點擊圖片放大檢視</span>
+            <span data-lang="en">&#8596; Scroll horizontally or tap chart to zoom</span>
+          </div>
+          <div class="figure-caption" data-lang="zh">
+            <strong>圖 3：視覺域偏移下的機械臂操作成功率比較。</strong>所有策略僅以乾淨場景示範訓練。單目與原生雙目 DP 在真實未見桌布與換色干擾下完全崩潰（0.0%），而凍結的 StereoViT-M 特徵靠穩定的幾何表徵守住 35.7%（模擬）與 57.5%（真機）的成功率。
+          </div>
+          <div class="figure-caption" data-lang="en">
+            <strong>Figure 3: Visuomotor success under domain shift.</strong> All policies are trained on clean demos only. Standard DP and Stereo-DP collapse to 0.0% on real unseen scenes, while frozen StereoViT-M features preserve 35.7% (sim) and 57.5% (real) success.
+          </div>
+        </div>
+
+        <p data-lang="zh">
+          <strong>關鍵消融發現（Tables 6–7）：</strong>(1) 把 1D 極線列改回 2D 全域交叉注意力，四大零樣本基準全線退步；(2) 用直接回歸取代 128 個視差錨點，誤差暴增 11–29%；(3) 只用傳統小資料集 SceneFlow 訓練會徹底崩潰（錯誤率 59%–99%），證明去掉手工歸納偏置必須靠大規模多樣資料（SynLarge 4.5M 對）支撐；(4) 最反直覺的是策略輸入消融——在凍結 StereoViT-M 特徵旁<strong>額外串接 RGB、DINOv2 或腕部雙目畫面</strong>，反而讓 RoboTwin Hard 成功率從 35.7% 慘跌至 12.5%、11.2% 與 8.5%，因為策略會偷懶過擬合外觀捷徑！
+        </p>
+        <p data-lang="en">
+          <strong>Key Ablations (Tables 6–7):</strong> (1) Replacing 1D row attention with 2D global cross-attention hurts all four zero-shot benchmarks; (2) direct regression increases error by 11–29% vs. 128 anchors; (3) training on SceneFlow alone collapses (59%–99% error), confirming data scale (4.5M SynLarge pairs) replaces heavy inductive biases; (4) most surprisingly, <strong>concatenating extra RGB, DINOv2, or wrist stereo</strong> alongside StereoViT-M drops RoboTwin Hard success from 35.7% down to 12.5%, 11.2%, and 8.5% because the policy overfits to appearance shortcuts.
+        </p>
+
+        <div class="callout amber">
+          <div class="callout-title">
+            <span data-lang="zh">三層查核：作者宣稱 vs. 直接實證與審計警示</span>
+            <span data-lang="en">Three-Layer Audit: Authors' Claims vs. Direct Evidence &amp; Caveats</span>
+          </div>
+          <ul data-lang="zh">
+            <li><strong>實證扎實處：</strong>GH200 上 36–45 ms（BF16）速度優勢、透明物體抓取精度提升、RoboTwin 2.0 三隨機種子穩定性（36.5 &plusmn; 0.8%），以及真實機械臂以 AprilTag 對齊初始狀態的 120 次受控 OOD 測試皆有完整數據佐證。</li>
+            <li><strong>審計警示 1（設定檔與論文資料集出入）：</strong>論文正文稱 SynLarge 為 12 個純合成資料集、真實資料集 <code>InStereo2K</code> 僅用於榜單微調；但官方 GitHub 的 <code>configs/stereovit_m.yaml</code> 與 <code>stereovit_l.yaml</code> 卻在 SynLarge 清單中列有 <code>instereo2k</code>（共 13 項），公開零樣本權重是否混入真實資料值得使用者自行確認。</li>
+            <li><strong>審計警示 2（微調榜單 vs. 零樣本與模型縮放反轉）：</strong>表 1 的五大榜首是用 1456&times;2520 高解析度微調版（僅 ETH3D 零樣本）；而在零樣本 KITTI-15 與 RoboTwin Hard 上，較大的 StereoViT-L 反而小幅輸給 StereoViT-M（33.0% vs. 35.7%），並非參數越大越適合操作策略。</li>
+            <li><strong>審計警示 3（邊緣硬體延遲未驗證）：</strong>所有毫秒與顯存數據皆僅在資料中心級 <strong>NVIDIA GH200</strong> 量測，消費級 RTX 4090 或 Jetson Orin 上的實測 FPS 仍為 <code>UNVERIFIED</code>。</li>
+          </ul>
+          <ul data-lang="en">
+            <li><strong>Verified strengths:</strong> BF16 speed (36–45 ms on GH200), transparent-object grasping gains, 3-seed RoboTwin Hard consistency (36.5 &plusmn; 0.8%), and AprilTag-matched 120-rollout real Franka OOD tests are solidly documented.</li>
+            <li><strong>Caveat 1 (Config vs. paper dataset mismatch):</strong> The paper describes SynLarge as 12 synthetic datasets and states real-world <code>InStereo2K</code> is added only during leaderboard fine-tuning; however, both official GitHub configs (<code>stereovit_m.yaml</code>, <code>stereovit_l.yaml</code>) list <code>instereo2k</code> inside SynLarge (13 entries).</li>
+            <li><strong>Caveat 2 (Fine-tuned leaderboard &amp; M-vs-L scaling):</strong> Table 1's #1 rankings use a fine-tuned 1456&times;2520 checkpoint (only ETH3D is zero-shot). Meanwhile, scaling M &rarr; L slightly degrades zero-shot KITTI-15 D1 (2.97% &rarr; 3.23%) and RoboTwin Hard (35.7% &rarr; 33.0%).</li>
+            <li><strong>Caveat 3 (Edge latency unverified):</strong> All runtime metrics come exclusively from a datacenter <strong>NVIDIA GH200</strong>; speed on Jetson Orin or consumer RTX GPUs is <code>UNVERIFIED</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Section 5 -->
+      <section>
+        <h2>
+          <span data-lang="zh">5. 工程可行性、限制與編者實務解讀</span>
+          <span data-lang="en">5. Engineering Feasibility, Limitations &amp; Takeaways</span>
+          <span class="read-time">3 min</span>
+        </h2>
+
+        <ul data-lang="zh">
+          <li><strong>選型指南（M 版跑即時控制、L 版跑精密抓取）：</strong>若你要接進閉迴路機械臂策略，<strong>直接選 StereoViT-M</strong>（176M、BF16 僅 0.53 GB VRAM、36 ms），它不只比 L 版快且省一半顯存，在 RoboTwin 強干擾測試也表現更好；StereoViT-L（474M）則留給透明／反光物體 3D 點雲重建與開迴路 6-DoF 抓取。</li>
+          <li><strong>嚴格依賴水平校正：</strong>因為核心用了 1D 極線列交叉注意力，輸入必須是水平校正好的左右影像。官方 <code>rectify.py</code> 內建 SIFT 檢查垂直偏移與左右反接，也支援無標定雙圖校正，但在低紋理、純旋轉或前後移動場景下會失敗，且缺乏真實基線時深度僅具相對尺度。</li>
+          <li><strong>已知硬性限制與授權：</strong>視差上限鎖死在 1016 px；逐幀獨立推論沒有跨幀時間一致性；極精細毫米級任務仍吃力（例如真實插吸管抓取率達 90%，但最終插入成功率僅 30%）；此外程式碼與權重採 <strong>CC BY-NC 4.0</strong>（限非商業用途），商業落地前需另談授權。</li>
+        </ul>
+        <ul data-lang="en">
+          <li><strong>Model choice (M for control, L for grasping):</strong> For closed-loop visuomotor policies, pick <strong>StereoViT-M</strong> (176M, 0.53 GB VRAM, 36 ms in BF16)—it is faster, lighter, and beats StereoViT-L on RoboTwin Hard (35.7% vs. 33.0%). Reserve StereoViT-L (474M) for transparent-object depth reconstruction and 6-DoF grasping.</li>
+          <li><strong>Strict horizontal rectification required:</strong> Because Pass 3 relies on 1D epipolar row cross-attention, inputs must be rectified. The repo's <code>rectify.py</code> checks vertical alignment and swapped cameras via SIFT, but uncalibrated rectification fails under low texture, pure rotation, or forward motion.</li>
+          <li><strong>Hard limits &amp; license:</strong> Disparity is capped at 1016 px; inference is strictly per-frame without temporal smoothing; millimeter-precision tasks remain hard (real straw insertion gets 90% pick rate but only 30% task success); code and weights use <strong>CC BY-NC 4.0</strong> (non-commercial).</li>
+        </ul>
+      </section>
+
+      <!-- Section 6 -->
+      <section>
+        <h2>
+          <span data-lang="zh">6. 核心術語、B1–B2 論文高頻詞彙與延伸閱讀</span>
+          <span data-lang="en">6. Core Glossary, B1–B2 Vocabulary &amp; Further Reading</span>
+          <span class="read-time">1 min</span>
+        </h2>
+
+        <div class="glossary-grid">
+          <div class="glossary-item">
+            <div class="glossary-term">Inductive Bias（歸納偏置）</div>
+            <div data-lang="zh">人為寫進神經網路架構的領域假設（如立體匹配的代價體積），能省資料但常限制泛化與遷移能力。</div>
+            <div data-lang="en">Built-in architectural assumptions (such as stereo cost volumes) that help with small datasets but can restrict speed and transferability.</div>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Epipolar Row（極線列）</div>
+            <div data-lang="zh">雙目相機完成水平校正後，左右影像對應同一 3D 點必定落於其上的同一條水平掃描線。</div>
+            <div data-lang="en">The shared horizontal pixel row in a rectified stereo image pair where matching left-right correspondences must appear.</div>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Domain Randomization（域隨機化）</div>
+            <div data-lang="zh">改變背景紋理、光照或物體外觀以測試策略是否真正理解幾何，而非死背訓練集畫面。</div>
+            <div data-lang="en">Varying textures, lighting, or object colors to test whether a policy relies on true 3D geometry rather than visual memorization.</div>
+          </div>
+          <div class="glossary-item">
+            <div class="glossary-term">Frozen Representation（凍結表徵）</div>
+            <div data-lang="zh">下游訓練時鎖住預訓練骨幹權重不更新，僅訓練極小的轉接頭，大幅降低過擬合風險與算力成本。</div>
+            <div data-lang="en">Keeping a pretrained backbone fixed during policy training and tuning only a small adapter to prevent overfitting and save compute.</div>
+          </div>
+        </div>
+
+        <h3>
+          <span data-lang="zh">論文高頻英文詞彙（CEFR B1–B2）</span>
+          <span data-lang="en">High-Frequency Paper Vocabulary (CEFR B1–B2)</span>
+        </h3>
+        <ul>
+          <li><strong>streamlined</strong>（精簡流暢的）— removing extra complex steps to make a system cleaner and faster.</li>
+          <li><strong>transferable</strong>（可遷移的）— useful in a new task without retraining from scratch.</li>
+          <li><strong>rectified</strong>（經校正對齊的）— aligned horizontally so left and right camera rows match.</li>
+          <li><strong>asymmetric</strong>（非對稱的）— treating two sides differently (updating left tokens while keeping right tokens fixed).</li>
+          <li><strong>ablation study</strong>（消融實驗）— turning off one component at a time to measure its exact impact.</li>
+          <li><strong>shortcut / overfit</strong>（捷徑／過擬合）— memorizing surface cues like tablecloth colors instead of learning true 3D shape.</li>
+        </ul>
+
+        <p style="font-size:0.9rem; color:var(--text-muted);">
+          <strong data-lang="zh">延伸閱讀：</strong><strong data-lang="en">Further Reading:</strong>
+          <a href="https://arxiv.org/abs/2612.07985" target="_blank" rel="noopener">StereoViT (arXiv:2612.07985)</a> ·
+          <a href="https://github.com/cvg/stereovit" target="_blank" rel="noopener">Official Repo (cvg/stereovit)</a> ·
+          <a href="https://huggingface.co/spaces/Kristen-Z/StereoViT" target="_blank" rel="noopener">Interactive HF Demo</a>
+        </p>
+      </section>
+    </article>
+
+    <!-- ==================== PAPER B: QUICK READ (TECH SPOTLIGHT) ==================== -->
+    <article id="paper-b" class="quick-read-card">
+      <div class="meta-badges">
+        <span class="badge teal">
+          <span data-lang="zh">5 分鐘技術快讀 · 85/100</span>
+          <span data-lang="en">5 min Tech Spotlight · 85/100</span>
+        </span>
+        <span class="badge">arXiv:2612.11715</span>
+        <span class="badge neutral">arXiv Preprint · cs.CV · 2026-12-07</span>
+        <span class="badge teal">Open Source + HF Weights</span>
+      </div>
+
+      <h3 class="qr-title">LoopViM: Looped Visual Memory Transformer</h3>
+      <div class="authors">
+        Xingyu Chen, Yue Chen, Huachen Gao, Anpei Chen (Westlake Univ.), Baorui Ma (Scalabot), Andreas Geiger (Univ. of T&uuml;bingen, KE:SAI)
+      </div>
+      <div class="resource-links" style="margin-bottom:16px;">
+        <a href="https://arxiv.org/abs/2612.11715" target="_blank" rel="noopener">arXiv Abstract</a>
+        <a href="https://arxiv.org/html/2612.11715" target="_blank" rel="noopener">arXiv HTML</a>
+        <a href="https://rover-xingyu.github.io/LoopViM/" target="_blank" rel="noopener">Project Page</a>
+        <a href="https://github.com/Inception3D/LoopViM" target="_blank" rel="noopener">GitHub (40&#9733;)</a>
+        <a href="https://huggingface.co/Inception3D/LoopViM" target="_blank" rel="noopener">HF Weights</a>
+      </div>
+
+      <p data-lang="zh">
+        <strong>痛點：</strong>循環式 Transformer（Looped Transformers，如 DVLT）靠重複使用同一組權重迭代 <em>R</em> 輪來做多視角 3D 推理，省下了參數量，卻被迫每輪都在全部 <em>N</em> 個稠密視覺 token 上做全域自注意力，計算成本高達 <em>O</em>(<em>RN</em><sup>2</sup>)。核心矛盾在於讓同一份稠密表徵同時扛下「保留像素細節」與「全局跨視角通訊」兩份苦差事。
+      </p>
+      <p data-lang="en">
+        <strong>Pain Point:</strong> Looped transformers like DVLT reuse weights across <em>R</em> recurrent steps to avoid parameter growth, but running full self-attention over all <em>N</em> dense tokens every step costs <em>O</em>(<em>RN</em><sup>2</sup>). One dense state is forced to preserve fine spatial detail and handle global cross-view communication at the same time.
+      </p>
+
+      <p data-lang="zh">
+        <strong>核心解法：</strong>LoopViM 把狀態一分為二：保留完整稠密狀態 <strong>X</strong><sub><em>r</em></sub>，另開一組緊湊的「持續工作記憶（Persistent Working Memory）」<strong>M</strong><sub><em>r</em></sub>（從每張圖抽樣 <em>C</em> 個 patch 特徵加相機／暫存器 token 組成）。每輪迭代先做視角內局部注意力，再執行「雙位址收集與廣播（Gather &rarr; Broadcast）」：記憶先以查詢 <em>Q<sub>M</sub></em> 從稠密特徵蒐集新證據，再由稠密特徵透過另一組獨立鍵值 <em>K<sub>M</sub></em> 把整合後的全局線索廣播回來，形成低秩全域混合矩陣，將複雜度降為 <em>O</em>(<em>RNLd</em>)。更棒的是，單一權重訓練涵蓋多種記憶容量 <em>C</em> &isin; {16..128} 與迭代深度 <em>R</em> &isin; {8..32}，推論時可免重訓直接切換 5 種效能檔位（<code>low</code> 到 <code>max</code>）。
+      </p>
+      <p data-lang="en">
+        <strong>Core Solution:</strong> LoopViM separates the dense state <strong>X</strong><sub><em>r</em></sub> from a compact persistent working memory <strong>M</strong><sub><em>r</em></sub> initialized from sampled patch features plus camera/register tokens. Each step runs intra-view local attention followed by a dual-address <strong>Gather &rarr; Broadcast</strong> exchange: memory queries gather evidence from dense tokens and separate memory keys broadcast updated global context back, creating a low-rank global mixing matrix in <em>O</em>(<em>RNLd</em>). Trained across memory sizes <em>C</em> and depths <em>R</em>, a single checkpoint scales smoothly at inference across five presets (<code>low</code> to <code>max</code>).
+      </p>
+
+      <p data-lang="zh">
+        <strong>實證與查核（Claim vs. Evidence）：</strong>在 ETH3D、ScanNet++、TartanAirV2-WB 多視角 3D 重建（2–100 視角）上，<code>LoopViM low</code> 以 <strong>39.4 TFLOPs</strong>（比 DVLT R16 的 184.6 TFLOPs 省 <strong>4.7 倍算力</strong>）達到同等品質（59.30 vs. 59.57）；<code>LoopViM max</code>（91.6 TFLOPs）更在相近算力下比 DVLT R8 平均分數高出 <strong>+37.8%</strong>（69.73 vs. 50.63）。H100 跑 1,000 視角時實測加速 <strong>3.0&times;–12.0&times;</strong>。<strong>須注意的限制：</strong>(1) 因同時存稠密與記憶狀態，1,000 視角時峰值 VRAM 比 DVLT R16 高出 <strong>15.8%</strong>（54.6 vs. 47.1 GiB），最大不爆顯存視角上限反而略低（1,350–1,450 vs. 1,650）；(2) 目前僅驗證離線多視角重建，尚未測即時串流或機器人控制。
+      </p>
+      <p data-lang="en">
+        <strong>Verified Evidence &amp; Caveats:</strong> Across ETH3D, ScanNet++, and TartanAirV2-WB (2–100 views), <code>LoopViM low</code> matches DVLT R16 (59.30 vs. 59.57 mean score) using <strong>4.7&times; less compute</strong> (39.4 vs. 184.6 TFLOPs), while <code>LoopViM max</code> beats DVLT R8 by <strong>+37.8%</strong> at similar FLOPs (91.6 vs. 99.6 TFLOPs), delivering <strong>3.0&times;–12.0&times; speedups</strong> at 1,000 views on H100. <strong>Caveats:</strong> holding both states raises 1,000-view peak VRAM by <strong>15.8%</strong> (54.6 vs. 47.1 GiB, slightly lowering the OOM view limit vs. DVLT R16), and evaluation covers offline 3D reconstruction only with zero streaming or robotics tests yet.
+      </p>
+
+      <p data-lang="zh" style="margin-bottom:0;">
+        <strong>實務啟發：</strong>這篇給出了 3D 視覺骨幹「測試時算力縮放（test-time compute scaling）」的優雅範本；但若要搬到長時程機器人串流感知，未來還得解決記憶大小 <em>L</em> 隨視角數 <em>S</em> 線性增長的問題。
+      </p>
+      <p data-lang="en" style="margin-bottom:0;">
+        <strong>Takeaway:</strong> A clean blueprint for test-time compute scaling in 3D vision backbones, though adapting it to continuous robot streaming will require bounding memory size <em>L</em> so it no longer grows linearly with frame count <em>S</em>.
+      </p>
+    </article>
+
+    <!-- ==================== PAPER C: QUICK READ (FRONTIER TREND) ==================== -->
+    <article id="paper-c" class="quick-read-card trend">
+      <div class="meta-badges">
+        <span class="badge amber">
+          <span data-lang="zh">5 分鐘趨勢快讀 · 84/100</span>
+          <span data-lang="en">5 min Trend Radar · 84/100</span>
+        </span>
+        <span class="badge">arXiv:2612.02557</span>
+        <span class="badge neutral">arXiv Tech Report · cs.RO · 2026-12-01</span>
+        <span class="badge amber">Open Weights 4B &amp; 27B · No LICENSE</span>
+      </div>
+
+      <h3 class="qr-title">Neso: Unlocking Robot-Use Capability in LLMs Efficiently via Reinforcement Learning</h3>
+      <div class="authors">
+        MolinX Team (Kehan Li, Kun Xiang, Zesen Cheng, Pengchong Qiao, Minghao Zhu, Bohan Hou, Xin Li et al.; Advisory: Chengju Liu, Jianfei Yang, Deli Zhao, Mingxiu Chen)
+      </div>
+      <div class="resource-links" style="margin-bottom:16px;">
+        <a href="https://arxiv.org/abs/2612.02557" target="_blank" rel="noopener">arXiv Abstract</a>
+        <a href="https://arxiv.org/html/2612.02557" target="_blank" rel="noopener">arXiv HTML</a>
+        <a href="https://github.com/molinx-ai/Neso" target="_blank" rel="noopener">GitHub (140&#9733;)</a>
+        <a href="https://huggingface.co/molinx-ai/Neso-4B" target="_blank" rel="noopener">Neso-4B</a>
+        <a href="https://huggingface.co/molinx-ai/Neso-27B" target="_blank" rel="noopener">Neso-27B</a>
+        <a href="https://huggingface.co/datasets/molinx-ai/Neso-18K" target="_blank" rel="noopener">Neso-18K Data</a>
+      </div>
+
+      <p data-lang="zh">
+        <strong>痛點：</strong>傳統 VLA 策略（如 &pi;<sub>0.5</sub>、Fast-WAM）高度依賴昂貴的人類遙操作示範，一遇環境擾動或換機械臂構型就大幅掉點；而直接讓開源 LLM 當「機器人操作代理（Robot-Use Agent, RUA）」靠模擬器強化學習從零起練，又會撞上兩大死穴：基礎模型初始成功率趨近 0% 導致稀疏獎勵完全學不動，加上多輪影像對話使上下文爆炸、停滯回合狂燒算力。
+      </p>
+      <p data-lang="en">
+        <strong>Pain Point:</strong> Specialist VLAs (&pi;<sub>0.5</sub>, Fast-WAM) rely heavily on costly teleoperation demos and degrade under perturbations or new robot embodiments. Conversely, training open-weight LLMs directly as Robot-Use Agents via simulation RL stalls due to ~0% initial success (sparse rewards) and huge multi-turn vision context costs.
+      </p>
+
+      <p data-lang="zh">
+        <strong>核心解法：</strong>Neso 透過 MCP 協定只給 LLM 六個極簡工具（讀取觀測、移動末端位姿 <code>move_to/move_by</code>、開合夾爪），不接外部視覺模型或底層 VLA，純靠模擬互動以 <strong>Neso-RL</strong>（約 1,000 H100 等效 GPU 小時）訓練 <code>Qwen3.8-27B</code>：包括把任務拆成「抓取舉起 &rarr; 放置 &rarr; 完整任務」的<strong>樹狀課程</strong>、以模擬器特權狀態計算四階段<strong>可驗證進度差分獎勵（PGPO）</strong>防刷分，以及三階段<strong>上下文退火與 20 輪停滯早停</strong>（省下約 50% 訓練算力）。隨後再將 27B 跑出的 1.8 萬條成功軌跡（<code>Neso-18K</code>）蒸餾進 <code>Qwen3.5-4B</code> 並補跑 30 步 RL，得到可本地部署的 <strong>Neso-4B</strong>。
+      </p>
+      <p data-lang="en">
+        <strong>Core Solution:</strong> Using an MCP server with just six basic tools (observation, 6-DoF end-effector moves, gripper open/close) and zero expert demos or external action policies, <strong>Neso-RL</strong> trains <code>Qwen3.8-27B</code> in simulation (~1,000 H100-eq GPU-hours) via a <strong>tree-structured curriculum</strong>, four-stage verifiable progress deltas (<strong>PGPO</strong>), and staged context annealing with 20-turn early stopping (~50% compute savings). Next, ~18K curated successful 27B rollouts (<code>Neso-18K</code>) are distilled into <code>Qwen3.5-4B</code> and refined with RL to create locally deployable <strong>Neso-4B</strong>.
+      </p>
+
+      <p data-lang="zh">
+        <strong>實證與查核（Claim vs. Evidence）：</strong>在 LIBERO-Spatial 上，Neso-27B 從 0.2% 飆升至 <strong>70.6%</strong>，小模型 Neso-4B 甚至衝上 <strong>71.6%</strong>（且每條軌跡 token 用量少 48.7%）；在擾動測試 LIBERO-Plus / PRO 上 Neso-27B 僅微幅下滑 2.4–2.8 個百分點（67.8% / 68.2%）。更驚人的是，只用單臂模擬訓練的 Neso-27B 在零樣本雙臂模擬 RoboDojo 的 General Pick-up 達到 <strong>60.0%</strong>，並在真實雙臂 OpenArm 四項未見任務成功 <strong>12/40 次（30.0%）</strong>。<strong>須注意的限制：</strong>(1) 30% 真機成功率仍屬概念驗證（其中兩項任務僅 2/10）；(2) Neso-4B 在跨構型 RoboDojo 平均驟降至 <strong>2.9%</strong> 且未測真機；(3) 訓練僅限單一 LIBERO-Spatial 套件，且論文<strong>未報告實際推論秒數／控制頻率（Hz）</strong>，GitHub 倉庫亦缺開源授權檔（LICENSE）。
+      </p>
+      <p data-lang="en">
+        <strong>Verified Evidence &amp; Caveats:</strong> On LIBERO-Spatial, Neso-27B jumps from 0.2% to <strong>70.6%</strong> and Neso-4B reaches <strong>71.6%</strong> while using 48.7% fewer tokens per trajectory; Neso-27B drops only 2.4–2.8 pp under LIBERO-Plus/PRO perturbations (67.8% / 68.2%). Despite single-arm sim-only training, Neso-27B achieves <strong>60.0%</strong> zero-shot on dual-arm RoboDojo General Pick-up and <strong>12/40 (30.0%)</strong> on four unseen real OpenArm tasks. <strong>Caveats:</strong> 30% real-world success is early proof-of-concept; Neso-4B drops to <strong>2.9%</strong> average on cross-embodiment RoboDojo and has no real-robot test; training uses only LIBERO-Spatial, wall-clock latency/Hz is <code>UNVERIFIED</code> (unreported), and the GitHub repo lacks a <code>LICENSE</code> file.
+      </p>
+
+      <p data-lang="zh" style="margin-bottom:0;">
+        <strong>趨勢雷達：</strong>Neso 在 Hugging Face 拿下 138 讚與 140 GitHub 星標，代表「<strong>免示範、MCP 工具呼叫 ＋ 模擬 RL 訓練通用 LLM 代理</strong>」正快速升溫；以目前多秒級推理延遲與 30% 真機表現來看，它最適合定位為高層慢思考（System 2）規劃層，而非取代高頻視覺運動控制器。
+      </p>
+      <p data-lang="en" style="margin-bottom:0;">
+        <strong>Trend Takeaway:</strong> With 138 HF upvotes and 140 GitHub stars, Neso signals strong momentum behind <strong>demo-free, MCP tool-calling RL for open-weight Robot-Use LLMs</strong>. Given multi-turn reasoning latency and 30% real-world reliability, this paradigm currently fits best as a System 2 high-level planner above fast visuomotor controllers.
+      </p>
+    </article>
+
+    <footer>
+      <div>Daily Paper Digest · 2026-12-09 · Robotics &amp; Computer Vision</div>
+      <div>StereoViT (2612.07985) · LoopViM (2612.11715) · Neso (2612.02557)</div>
+    </footer>
+  </main>
+
+  <div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+    <div class="svg-modal-inner">
+      <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+      <div class="svg-modal-content" id="svg-modal-content"></div>
+    </div>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.documentElement.setAttribute('data-active-lang', lang);
+      document.documentElement.setAttribute('lang', lang === 'zh' ? 'zh-Hant' : 'en');
+      document.getElementById('btn-zh').classList.toggle('active', lang === 'zh');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+      try { localStorage.setItem('daily_paper_lang', lang); } catch (e) {}
+    }
+    function openSvgModal(el) {
+      var svg = el.querySelector('svg');
+      if (!svg) return;
+      document.getElementById('svg-modal-content').innerHTML = svg.outerHTML;
+      document.getElementById('svg-modal').classList.add('open');
+    }
+    function closeSvgModal() {
+      document.getElementById('svg-modal').classList.remove('open');
+    }
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeSvgModal();
+    });
+    (function init() {
+      try {
+        var saved = localStorage.getItem('daily_paper_lang');
+        if (saved === 'en' || saved === 'zh') setLang(saved);
+      } catch (e) {}
+      document.querySelectorAll('.svg-scroll').forEach(function(el) {
+        el.addEventListener('click', function() { openSvgModal(el); });
+      });
+    })();
+  </script>
+</body>
+</html>
