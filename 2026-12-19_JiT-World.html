@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-active-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>JiT-World (2026-12-19) - Daily Paper Digest</title>
+  <script>
+    (function () {
+      var t = null;
+      var q = /[?&]theme=(light|dark)/.exec(location.search);
+      if (q) t = q[1]; else try { t = localStorage.getItem("thing-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    /* ---------- @thing v3 Tokens（低飽和莫蘭迪配色；淺色＝暖紙白底＋近黑字，深色＝純黑底＋白字） ---------- */
+    :root {
+      --bg: #faf8f5; --paper: #ffffff; --ink: #24211e; --ink-2: #45413c; --ink-3: #6f6962;
+      --line: rgba(36, 33, 30, 0.13); --track: #ebe8e3; --shadow: rgba(36, 33, 30, 0.16);
+      --accent: #4d6b80; --accent-soft: #edf1f4;
+      --alarm: #a14a41; --alarm-soft: #f6eae7;
+      --caution: #87652f; --caution-soft: #f5efe3;
+      --up: #a8534a; --down: #45705a; --neutral: #a7a29b;
+      --sA: #5f7f94; --sB: #977850; --sC: #7d6d8c; --sD: #6a785f;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000; --paper: #0f0f0f; --ink: #ffffff; --ink-2: #f4f2ee; --ink-3: #aca69d;
+      --line: rgba(243, 240, 234, 0.18); --track: #1f1f1f; --shadow: rgba(243, 240, 234, 0.14);
+      --accent: #a3bccd; --accent-soft: #141c22;
+      --alarm: #e0958c; --alarm-soft: #2a1715;
+      --caution: #d7b487; --caution-soft: #261e14;
+      --up: #e2968d; --down: #97c3a3; --neutral: #8f8a84;
+      --sA: #9fb5c4; --sB: #d3b58f; --sC: #b9a8c5; --sD: #adb99f;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.75; overflow-wrap: anywhere;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    article { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    @media (min-width: 640px) { article { padding: 44px 32px 80px; } body { font-size: 17px; } }
+
+    h1, h1.paper-title { font-size: 1.375rem; line-height: 1.45; margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+    @media (min-width: 640px) { h1, h1.paper-title { font-size: 1.9rem; } h2 { font-size: 1.3rem; } }
+    h2 {
+      font-size: 1.125rem; line-height: 1.45; margin: 52px 0 12px; padding-top: 20px;
+      border-top: 2px solid var(--ink); scroll-margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    }
+    h2 .track { display: block; width: 100%; font-size: 0.74rem; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 700; }
+    .read-time { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    h3 { font-size: 1rem; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    strong { font-weight: 700; }
+    .up { color: var(--up); } .down { color: var(--down); } .alarm { color: var(--alarm); } .hl { color: var(--accent); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-3); font-size: 0.86rem; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.82em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+    /* ---------- Topbar（日期｜語言切換｜深淺色切換） ---------- */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+    .topbar .meta { font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
+    .topbar-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 11px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .theme-btn { flex: none; font: inherit; font-size: 0.78rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+    /* ---------- Header & Meta ---------- */
+    .kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .deck, .paper-subtitle { font-size: 1.02rem; color: var(--ink-2); line-height: 1.7; margin: 0 0 12px; }
+    .byline, .authors { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 14px; }
+    .byline b { color: var(--ink-2); font-weight: 600; }
+    .meta-badges, .resource-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip, .badge { display: inline-block; font-size: 0.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+    .chip.ok, .badge.teal { color: var(--accent); border-color: var(--accent); }
+    .chip.warn, .badge.amber { color: var(--caution); border-color: var(--caution); }
+    .chip.bad { color: var(--alarm); border-color: var(--alarm); }
+    .resource-links a { font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 版面原則（v3）：只有 .lead 與 .conclusion 加框；其餘細線區隔 ---------- */
+    .lead { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px 16px 4px; margin-bottom: 14px; }
+    .lead .lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .lead .headline { font-size: 1.12rem; font-weight: 400; line-height: 1.65; margin-bottom: 10px; }
+
+    .conclusion { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 4px; margin-top: 14px; }
+    .conclusion .qa { margin-bottom: 12px; }
+    .conclusion .qa .q { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+    .conclusion .qa .a { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.65; margin: 2px 0 4px; }
+
+    .takeaway { font-size: 1.05rem; font-weight: 400; line-height: 1.7; margin: 4px 0 18px; }
+    @media (min-width: 640px) { .takeaway { font-size: 1.14rem; } }
+    .takeaway::before { content: "重點"; display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+    html[data-active-lang="en"] .takeaway::before { content: "TAKEAWAY"; }
+    :is(.takeaway, .headline, .qa .a) strong { font-weight: 700; }
+    :is(.takeaway, .headline, .qa .a) .n { font-size: 1.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-bottom: 6px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { border-top: 1px solid var(--line); padding: 12px 0; }
+    .kpi .k { font-size: 0.78rem; color: var(--ink-2); line-height: 1.45; }
+    .kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 4px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi .v.acc { color: var(--accent); }
+    .kpi .s { font-size: 0.76rem; color: var(--ink-3); line-height: 1.5; }
+
+    /* ---------- 行內三段式術語卡（中上方懸浮，避開底部握持與頂部系統按鈕） ---------- */
+    .term-banner {
+      background: var(--paper); border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin: 12px 0 6px; font-size: 0.85rem; color: var(--ink-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-banner strong { color: var(--accent); }
+    .term-progress { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+    button.term {
+      display: inline; font: inherit; color: var(--ink); background: transparent;
+      border: none; border-bottom: 1.8px dotted var(--accent); padding: 0 2px; margin: 0 1px;
+      cursor: pointer; border-radius: 3px; transition: background 0.15s, color 0.15s;
+      font-weight: 600;
+    }
+    button.term:hover, button.term:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+    button.term.visited { border-bottom-style: solid; border-bottom-color: var(--down); }
+
+    .term-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px);
+      align-items: flex-start; justify-content: center;
+      padding: max(76px, 11vh) 14px 24px;
+    }
+    @media (min-width: 640px) { .term-backdrop { padding-top: 14vh; } }
+    .term-backdrop.open { display: flex; }
+    .term-sheet {
+      width: 100%; max-width: 540px; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 40px var(--shadow); max-height: 68vh; overflow-y: auto;
+    }
+    .term-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .term-sheet-cat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .term-sheet-title { font-size: 1.12rem; font-weight: 700; margin: 2px 0 0; line-height: 1.35; }
+    .term-sheet-close {
+      flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .term-row { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .term-row-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .term-row p { margin: 0 0 6px; font-size: 0.93rem; line-height: 1.65; color: var(--ink-2); }
+    .term-row.paper-role .term-row-lbl { color: var(--caution); }
+
+    /* ---------- 步驟拆解清單、進階細節折疊、看圖導覽、讀後 3 題檢核 ---------- */
+    .step-list { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .step-list li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--line); margin: 0; }
+    .step-list li:last-child { border-bottom: 1px solid var(--line); }
+    .step-num {
+      position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    details.deep-dive {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+      padding: 10px 14px; margin: 12px 0 18px;
+    }
+    details.deep-dive summary { cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    details.deep-dive[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+    .fig-guide {
+      margin: 10px 0 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+      font-size: 0.86rem; color: var(--ink-2);
+    }
+    .fig-guide strong { color: var(--accent); }
+    .fig-guide ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .fig-guide li { margin-bottom: 4px; }
+
+    .quiz-box { margin: 14px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+    details.quiz-card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+      padding: 12px 15px;
+    }
+    details.quiz-card[open] { border-color: var(--accent); }
+    details.quiz-card summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    details.quiz-card summary::-webkit-details-marker { display: none; }
+    details.quiz-card summary::after {
+      content: "看解答"; flex: none; font-size: 0.74rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+    }
+    html[data-active-lang="en"] details.quiz-card summary::after { content: "Answer"; }
+    details.quiz-card[open] summary::after { content: "收起"; }
+    html[data-active-lang="en"] details.quiz-card[open] summary::after { content: "Hide"; }
+    .quiz-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--ink-2); line-height: 1.68;
+    }
+    .quiz-ans strong { color: var(--accent); }
+
+    /* ---------- Selection Note / Audit & Jump Nav ---------- */
+    details.audit, .selection-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-2); }
+    details.audit summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .nav, .toc-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 6px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar, .toc-bar::-webkit-scrollbar { display: none; }
+    .nav a, .toc-bar a { flex: 0 0 auto; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .nav a.primary, .toc-bar a.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .card { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .card.steel { border-top: 1.5px dashed var(--ink-3); border-bottom: 1.5px dashed var(--ink-3); }
+    .callout { border-top: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 0 12px 14px; margin: 18px 0; }
+    .callout.amber { border-left-color: var(--caution); }
+    .callout.alarm { border-left-color: var(--alarm); }
+    .callout-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .callout.amber .callout-title { color: var(--caution); }
+    .callout.alarm .callout-title { color: var(--alarm); }
+
+    .two { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @media (min-width: 600px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two .card h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .two .card.rec h4 { color: var(--accent); }
+
+    .quick-read-card { border-top: 2px solid var(--ink); padding: 20px 0 8px; margin-top: 36px; }
+    .quick-read-card.trend { border-top-color: var(--caution); }
+    .quick-read-card h3.qr-title { font-size: 1.15rem; margin: 8px 0 8px; color: var(--ink); }
+    .quick-read-card p.qr-hook { font-size: 0.98rem; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6; }
+
+    /* ---------- SVG 機制圖與原文截圖（與 @thing 莫蘭迪色系及深淺色同步） ---------- */
+    .figure-card, .chart { border-top: 1px solid var(--line); padding: 16px 0 14px; margin: 18px 0; }
+    .fig-title { font-weight: 700; line-height: 1.5; margin-bottom: 2px; }
+    .fig-sub { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 12px; }
+    .src-line, .figure-caption { font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); line-height: 1.6; }
+
+    .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; cursor: zoom-in; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .svg-scroll svg { width: 100%; height: auto; display: block; color: var(--ink); }
+    /* 原文圖片安全暖白相框：深色模式下不反白刺眼、不套 invert 避免彩圖色偏 */
+    .fig-img-wrap { width: 100%; cursor: zoom-in; background: #f7f5f0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .fig-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+    /* 給 SVG 內元素使用的莫蘭迪共用 class，確保淺/深色切換自動對齊 */
+    svg .svg-bg { fill: var(--paper); }
+    svg .svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.4; }
+    svg .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+    svg .svg-box-caution { fill: var(--caution-soft); stroke: var(--caution); stroke-width: 1.4; }
+    svg .svg-box-alarm { fill: var(--alarm-soft); stroke: var(--alarm); stroke-width: 1.4; }
+    svg .svg-text { fill: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-muted { fill: var(--ink-3); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-accent { fill: var(--accent); }
+    svg .svg-arrow { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+    svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+
+    .svg-hint { display: none; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .fig-img-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .svg-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); padding: 18px; align-items: center; justify-content: center; }
+    .svg-modal.open { display: flex; }
+    .svg-modal-inner { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 1080px; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px; position: relative; }
+    .svg-modal-close { position: sticky; top: 0; float: right; background: var(--ink); color: var(--bg); border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 2; }
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+    .svg-modal-content img { max-width: 100%; height: auto; display: block; margin: 10px auto 0; background: #f7f5f0; padding: 8px; border-radius: 8px; }
+
+    /* ---------- 數據圖表模組（@thing v3：.dv / .hbar / .dl / table.cmp / .xscroll） ---------- */
+    .dv-row, .dv-axis { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; font-size: 0.86rem; margin-bottom: 8px; }
+    .dv-label { font-weight: 600; line-height: 1.3; }
+    .dv-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .dv-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .dv-bar.up { background: var(--up); } .dv-bar.down { background: var(--down); } .dv-bar.ref { background: var(--neutral); }
+    .dv-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+    .dv-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+    .hb-row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; margin-bottom: 8px; }
+    .hb-row .t { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .hb-row .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--neutral); }
+    .hb-row.em { font-weight: 700; } .hb-row.em .t i { background: var(--accent); }
+    .hb-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .hb-row.em .v { color: var(--accent); }
+
+    .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    @media (min-width: 640px) { .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dlc { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .dlc .k { font-size: 0.78rem; color: var(--ink-2); }
+    .dlc .v { font-size: 1.4rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dlc .p { font-size: 0.78rem; color: var(--ink-2); }
+
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    table.cmp th { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-align: right; padding: 0 0 6px 6px; border-bottom: 2px solid var(--ink); }
+    table.cmp th:first-child { text-align: left; padding-left: 0; }
+    table.cmp td { padding: 9px 0 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.cmp td:first-child { text-align: left; white-space: normal; color: var(--ink-2); font-size: 0.86rem; padding-left: 0; padding-right: 8px; }
+    table.cmp tr.ref td:first-child, table.cmp tr.highlight-row td:first-child { color: var(--accent); font-weight: 700; }
+
+    .xscroll { position: relative; }
+    .xscroll > .xs-in { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.xt { border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+    table.xt th, table.xt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    table.xt th { font-size: 0.74rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    table.xt th:first-child, table.xt td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; font-weight: 700; padding-left: 0; }
+
+    /* ---------- 數學公式（極簡印刷風） ---------- */
+    .formula-box { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+    .formula-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .math-eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif; font-size: 1.12rem; line-height: 1.5; color: var(--ink); overflow-x: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
+    .math-var { font-style: italic; } .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; } .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    /* ---------- Glossary & Closing ---------- */
+    dl.gloss { margin: 0; }
+    dl.gloss dt { font-weight: 700; margin-top: 10px; color: var(--ink); }
+    dl.gloss dd { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+    details.fold { border-top: 1px solid var(--line); padding: 12px 0; }
+    details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+    details.fold summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+
+    /* ---------- v2 新增 3 個極簡結構槽（零外框，延續 @thing v3 莫蘭迪細線美學） ---------- */
+    .breath {
+      margin: 22px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--ink);
+      font-size: 1.04rem; font-weight: 700; line-height: 1.55; color: var(--ink);
+    }
+    .counter-beat {
+      margin: 18px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--alarm); background: var(--alarm-soft); border-radius: 0 8px 8px 0;
+      font-size: 0.93rem; color: var(--ink-2);
+    }
+    .counter-beat .cb-lbl {
+      display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--alarm); margin-bottom: 3px;
+    }
+    .triad { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 24px 0 16px; }
+    .triad-head { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .triad dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 0 0 8px; font-size: 0.93rem; }
+    .triad dt { font-weight: 700; color: var(--ink-2); }
+    .triad dd { margin: 0; color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.02rem; }
+    }
+    @media print {
+      .topbar-controls, .nav, .toc-bar, .svg-hint, .fig-img-hint, .svg-modal, .term-backdrop, .term-banner { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<article>
+  <div class="topbar">
+    <div class="meta">2026-12-19｜Daily Paper Digest · Robotics &amp; CV</div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </div>
+  </div>
+
+  
+  <div class="kicker">2026-12-19 · SATURDAY DIGEST · ROBOTICS &amp; COMPUTER VISION</div>
+  <h1 class="paper-title" data-lang="zh">別讓 AI 寫 3D 網格！JiT-World 用 2D 盒子拼即時世界</h1>
+  <h1 class="paper-title" data-lang="en">Stop Coding 3D Meshes: JiT-World Streams Worlds via 2D Boxes</h1>
+  <p class="paper-subtitle" data-lang="zh">輸出 Token 省 95%、區塊建造快 9 倍；加映 45 分鐘實機 RL 救活 π0.5，與省 43 倍頻寬的多機 SLAM。</p>
+  <p class="paper-subtitle" data-lang="en">95% fewer tokens and 9× faster chunk building—plus 45-min real-robot RL for pi_0.5 and 43× leaner multi-agent SLAM.</p>
+
+  <div class="byline">
+    <span><b>深度主讀</b> JiT-World (Tencent ARC &amp; ZJU)</span>
+    <span><b>前沿快讀</b> SFEdit (ICLR 2027, NTU) · Coop3rSLAM (UCR)</span>
+    <span><b>閱讀量</b> 約 16–20 分鐘</span>
+  </div>
+
+  <div class="meta-badges">
+    <span class="chip ok">主讀開源 Apache-2.0（底座限區）</span>
+    <span class="chip ok">HF Daily #2 · 75 Upvotes</span>
+    <span class="chip warn">雙語切換 · 12 互動術語卡</span>
+  </div>
+
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2612.22951" target="_blank" rel="noopener">Paper A · arXiv</a>
+    <a href="https://github.com/TencentARC/JiT-World" target="_blank" rel="noopener">GitHub (JiT-World)</a>
+    <a href="https://huggingface.co/TencentARC/JiT-World" target="_blank" rel="noopener">HF Weights</a>
+    <a href="https://volcverse.github.io/JiT-World/" target="_blank" rel="noopener">Project Page</a>
+    <a href="https://arxiv.org/abs/2612.29330" target="_blank" rel="noopener">Paper B · SFEdit</a>
+    <a href="https://arxiv.org/abs/2612.25705" target="_blank" rel="noopener">Paper C · Coop3rSLAM</a>
+  </div>
+
+  <!-- 0. 三層座標導覽 -->
+  <div class="lead">
+    <span class="lbl" data-lang="zh">今日三層座標導覽（Global Map）</span>
+    <span class="lbl" data-lang="en">Today's 3-Layer Robot Stack Map</span>
+    <p class="headline" data-lang="zh">今天把機器人拆成三層看：<strong>世界模擬沙盤</strong>用 <button class="term" type="button" data-term="world-model">世界模型</button> JiT-World 邊走邊蓋景；<strong>動手與反射</strong>用 SFEdit 讓實機 45 分鐘學會微調；<strong>3D 眼睛</strong>用 Coop3rSLAM 讓多機零伺服器拼地圖。</p>
+    <p class="headline" data-lang="en">Today spans all three robot layers: <strong>World Sandbox</strong> (JiT-World builds worlds on the fly), <strong>Hands &amp; Policy</strong> (SFEdit adapts real robots in 45 min), and <strong>3D Eyes</strong> (Coop3rSLAM stitches multi-agent maps server-free).</p>
+  </div>
+
+  <div class="term-banner">
+    <span data-lang="zh">點選文中 <strong>底線術語</strong> 可開三段式小卡（通用定義 → 核心直覺 → 本篇用法）。</span>
+    <span data-lang="en">Tap any <strong>underlined term</strong> for a 3-part card (General Def → Intuition → Role Here).</span>
+    <span class="term-progress" id="term-progress">已點閱 0 / 12 個術語</span>
+  </div>
+
+  <details class="audit">
+    <summary data-lang="zh">📋 今日初篩與決選說明（週末雙窗＋遺珠池 100 分制評分）</summary>
+    <summary data-lang="en">📋 Today's Screening &amp; Selection Note (Weekend Pool + 100-Pt Rubric)</summary>
+    <div style="margin-top:8px;" data-lang="zh">
+      <p><strong>篩選路徑：</strong>排除 32 篇已讀紀錄後，合併 12/16–12/18 最新 arXiv／HF 前沿與 <code>paper_pool</code> 活躍候選，依 100 分制錨定量表決選。因週六 arXiv 無新投稿，快讀依規則涵蓋近 14–21 天高分遺珠。</p>
+      <ul>
+        <li><strong>為何選 JiT-World（85/100）當主讀？</strong>具已驗證可執行 Apache-2.0 程式碼與 HF 權重（75 讚），3D→2D 盒子介面直覺極強，能一次打通「代理引擎 × 影片擴散」全局觀。</li>
+        <li><strong>為何婉拒／順延這 3 篇高分遺珠？</strong>① <strong>Xiaomi-Robotics-U1（84 分）</strong>需 34B／96GB+ 顯存且發布較久（12/01），留池備用；② <strong>SFEdit（85 分，ICLR 2027）</strong>剛釋出十餘小時、GitHub 尚未能獨立驗證可執行權重，故排入前沿快讀 1；③ <strong>Reins（80 分）</strong>雖為 MIT 開源，但依賴閉源 LLM API 且單條路線耗 19.5 分鐘，不符即時部署導向。</li>
+      </ul>
+    </div>
+    <div style="margin-top:8px;" data-lang="en">
+      <p><strong>Screening path:</strong> After excluding 32 read papers, we merged Dec 16–18 arXiv/HF frontier papers with active <code>paper_pool</code> candidates under the 100-pt rubric (Saturday weekend rule active for quick reads).</p>
+      <ul>
+        <li><strong>Why JiT-World (85/100) as Deep Read?</strong> Verified runnable Apache-2.0 repo + HF weights (75 upvotes) with crisp architectural intuition bridging coding agents and video diffusion.</li>
+        <li><strong>Notable deferrals:</strong> Xiaomi-Robotics-U1 (84, heavy 34B/96GB+ footprint), SFEdit (85, ICLR 2027, placed in Quick Read 1 as code repos are freshly posted and unverified), and Reins (80, non-real-time at 19.5 min/route).</li>
+      </ul>
+    </div>
+  </details>
+
+  <nav class="nav" aria-label="Jump links">
+    <a class="primary" href="#sec-a">主讀｜JiT-World</a>
+    <a href="#sec-a-method">四步拆解</a>
+    <a href="#sec-a-exp">實驗與消融</a>
+    <a href="#sec-b">快讀 1｜SFEdit</a>
+    <a href="#sec-c">快讀 2｜Coop3rSLAM</a>
+    <a href="#sec-quiz">3 題主動回憶</a>
+  </nav>
+
+  <!-- ==================== PAPER A: DEEP READ ==================== -->
+  <h2 id="sec-a">
+    <span class="track">DEEP READ · 9–10 MIN · SCORE 85/100 · arXiv:2612.22951</span>
+    <span data-lang="zh">主讀｜JiT-World：用 2D 盒子讓世界「走到哪蓋到哪」</span>
+    <span data-lang="en">Deep Read | JiT-World: Growing Playable Worlds with 2D Boxes</span>
+    <span class="read-time">9–10 min</span>
+  </h2>
+
+  <p class="takeaway" data-lang="zh">過去想讓 AI 自己蓋出能無限探索的 3D 世界，不是<strong>純影片模型一轉頭就失憶</strong>，就是<strong>叫程式代理硬寫 3D 網格慢到卡死</strong>。JiT-World 改用「3D 盒子投影成 2D 框」當溝通暗號，把建景輸出量砍掉 <span class="n">95%</span>、單塊建造從 <span class="n">14.09s</span> 縮到 <span class="n">1.52s</span>，還讓畫面外的 NPC 照常活動！</p>
+  <p class="takeaway" data-lang="en">Building endless AI worlds hits a wall: <strong>pure video models forget scenes once you look away</strong>, while <strong>coding agents writing 3D meshes are slow and stiff</strong>. JiT-World uses 3D-to-2D boxes as a lightweight contract—cutting output tokens by <span class="n">95%</span>, speeding chunk builds from <span class="n">14.09s</span> to <span class="n">1.52s</span>, and keeping off-screen NPCs alive.</p>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k" data-lang="zh">96 物體建景輸出量</div>
+      <div class="k" data-lang="en">96-Obj Output Tokens</div>
+      <div class="v acc">981</div>
+      <div class="s" data-lang="zh">對比網格 11,214（省 95%）</div>
+      <div class="s" data-lang="en">vs 11,214 mesh (-95%)</div>
+    </div>
+    <div class="kpi">
+      <div class="k" data-lang="zh">單一區塊建造延遲</div>
+      <div class="k" data-lang="en">Single-Chunk Build</div>
+      <div class="v acc">1.52 s</div>
+      <div class="s" data-lang="zh">對比粗網格 14.09 s（快 9.3×）</div>
+      <div class="s" data-lang="en">vs 14.09 s mesh (9.3×)</div>
+    </div>
+    <div class="kpi">
+      <div class="k" data-lang="zh">動態目標框追蹤 IoU</div>
+      <div class="k" data-lang="en">Moving Box IoU</div>
+      <div class="v">0.691</div>
+      <div class="s" data-lang="zh">30 場景勝 3 個同條件基線</div>
+      <div class="s" data-lang="en">Beats 3 box baselines</div>
+    </div>
+    <div class="kpi">
+      <div class="k" data-lang="zh">4 卡串流渲染耗時</div>
+      <div class="k" data-lang="en">4-GPU Stream Block</div>
+      <div class="v">1.26 s</div>
+      <div class="s" data-lang="zh">17 幀 / 832×480 / 4 步蒸餾</div>
+      <div class="s" data-lang="en">17f @ 832×480 (4-step)</div>
+    </div>
+  </div>
+
+  <!-- Problem + Global Map Paradigm Table -->
+  <h3 data-lang="zh">為什麼原本的「AI 蓋世界」兩條路都卡關？</h3>
+  <h3 data-lang="en">Why Both Existing Routes to AI Worlds Stall</h3>
+
+  <p data-lang="zh">想像你在玩開放世界遊戲：你走過一座森林長椅，轉頭看風景三秒再回頭。如果只靠純影片生成型 <button class="term" type="button" data-term="world-model">世界模型</button>，它根本記不住鏡頭外發生的事，回頭時長椅可能變形，路人也凍結在原地。</p>
+  <p data-lang="en">Imagine walking past a park bench, looking away for three seconds, and turning back. A pure video <button class="term" type="button" data-term="world-model">World Model</button> cannot track off-screen events—the bench warps and NPCs freeze.</p>
+
+  <p data-lang="zh">另一派做法是「程式碼世界模型」：先叫大型語言模型寫程式蓋出粗糙的 3D 網格（Mesh），再餵給影片模型上色。但這種「先雕粗胚再上色」有個致命傷——影片模型分不清哪些歪斜是你故意的，哪些只是程式碼偷懶畫醜了！</p>
+  <p data-lang="en">The rival "Code World Model" lets an LLM code rough 3D meshes first, then asks a video model to render them. The fatal flaw: the video model cannot tell intentional geometry from lazy blocky placeholders, so it copies stiff legs and mitten hands.</p>
+
+  <table class="cmp">
+    <thead>
+      <tr>
+        <th data-lang="zh">世界模型典範</th>
+        <th data-lang="en">World Model Paradigm</th>
+        <th data-lang="zh">鏡頭外持久化</th>
+        <th data-lang="en">Off-Screen State</th>
+        <th data-lang="zh">視覺自然度</th>
+        <th data-lang="en">Visual Realism</th>
+        <th data-lang="zh">主要瓶頸</th>
+        <th data-lang="en">Core Bottleneck</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>純影片世界模型 (SANA-WM 等)</td>
+        <td>弱（靠隱式記憶）</td>
+        <td>高</td>
+        <td>畫面外無法演進、長程易失憶</td>
+      </tr>
+      <tr>
+        <td>粗網格程式碼世界 (Three.js)</td>
+        <td>強（顯式狀態）</td>
+        <td>中（僵硬偽影）</td>
+        <td>寫網格超慢 (14.09s)、缺 3D 成對訓練</td>
+      </tr>
+      <tr class="ref">
+        <td>JiT-World (3D→2D 盒子介面)</td>
+        <td>強（獨立引擎）</td>
+        <td>高（保留先驗）</td>
+        <td>無細部輪廓控制、閉環需 4 卡</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Fact-Check Triad Callout -->
+  <div class="callout">
+    <div class="callout-title" data-lang="zh">🔍 三欄查核（Fact-Check Triad：作者宣稱 vs. 實驗實證 vs. 工程解讀）</div>
+    <div class="callout-title" data-lang="en">🔍 Fact-Check Triad (Claims vs. Direct Evidence vs. Engineering Read)</div>
+    <ul data-lang="zh" style="margin-bottom:0;">
+      <li><strong>作者宣稱：</strong>用 2D 盒子當介面能統一即時建景、持久 NPC 互動與畫面外演進，且不需成對 3D 標註就能做出高跟隨度、高品質的可探索世界。</li>
+      <li><strong>實驗實證：</strong>30 場景對照 3 個同條件 2D 框基線，Box IoU 達 <strong>0.691</strong>（次高 0.512）、GPT Astra 動作完成度 <strong>3.80/4</strong>；96 物體建景僅需 <strong>981 tokens</strong>（網格 11,214）。<em>但同表 VBench 畫質總分 77.34 略低於 SolarRenderer（78.95），動態幅度 40.00 也偏保守。</em></li>
+      <li><strong>工程解讀：</strong>「符號盒子管邏輯＋影片模型管血肉」的解耦非常漂亮，但要跑出 1.26 秒/塊的閉環串流仍需 <strong>4 張 GPU</strong> 與外部雲端 API（DeepSeek＋GPT-Image），距離單機即時遊戲引擎還有一段算力與授權門檻。</li>
+    </ul>
+    <ul data-lang="en" style="margin-bottom:0;">
+      <li><strong>Authors' Claim:</strong> A 2D box interface unifies just-in-time construction, persistent NPC interaction, and off-screen dynamics without paired 3D training data.</li>
+      <li><strong>Direct Evidence:</strong> Across 30 scenes vs. 3 equal-condition box baselines, Box IoU hits <strong>0.691</strong> (next best 0.512) and GPT Astra action score reaches <strong>3.80/4</strong>; 96-object scenes need <strong>981 tokens</strong> (vs. 11,214 mesh). <em>Yet VBench Quality (77.34) trails SolarRenderer (78.95) and Dynamic Degree (40.00) is lower.</em></li>
+      <li><strong>Engineering Read:</strong> Decoupling symbolic box logic from pixel priors is clean, but live streaming still needs <strong>4 GPUs</strong> (~1.26 s/block) plus external cloud APIs (DeepSeek + GPT-Image) and faces base-model territory restrictions.</li>
+    </ul>
+  </div>
+
+  <p class="breath" data-lang="zh">問題清楚了：別叫語言模型雕木偶，只讓它貼「空間膠帶」就好。</p>
+  <p class="breath" data-lang="en">The fix is simple: stop asking LLMs to sculpt statues—just let them tape footprints.</p>
+
+  <!-- Method Pipeline -->
+  <h3 id="sec-a-method" data-lang="zh">核心機制：四步把「方塊草圖」變即時活世界</h3>
+  <h3 data-lang="en">Core Pipeline: 4 Beats from Box Blueprint to Live World</h3>
+
+  <ul class="step-list" data-lang="zh">
+    <li>
+      <span class="step-num">1</span>
+      <strong>用「地板貼膠帶」取代雕網格（<button class="term" type="button" data-term="bounding-box">3D／2D 邊界框</button>介面）：</strong>粗網格會綁死影片模型畫出僵硬關節。JiT-World 每個物體只記錄「持久 ID、一句描述、3D 長方體」，渲染前依相機視角做遮擋裁剪並投影成 2D 框影片。這讓影片模型只管位置與大小，把衣褶、姿勢與草木紋理完全交給原生影片先驗，且訓練只需拿普通影片跑 2D 追蹤，免做 3D 掃描標註。
+    </li>
+    <li>
+      <span class="step-num">2</span>
+      <strong>視線外偷蓋地圖與放養 NPC（非同步代理引擎）：</strong>等玩家走到地圖邊緣再生成一定卡頓。系統讓建構代理（DeepSeek Flash）在視距外非同步預先規劃 16 公尺區塊，並把碰撞與通道檢查交給物理規則校正；同時每個 NPC 靠讀取結構化狀態寫程式行動，完全不受攝影機視錐遮擋限制。結果進入新森林邊界等待時間從 7.69 秒降到 <strong>0.00 秒</strong>，走回舊地也能看見 NPC 剛做完的新動作。
+    </li>
+    <li>
+      <span class="step-num">3</span>
+      <strong>靠相機定位翻舊相簿（姿態歷史檢索）：</strong>只看前一塊影片，轉一圈回來場景還是會變臉。每生成新 17 幀區塊時，系統除了固定保留首幀與前一塊，還會依「相機位置與朝向最接近」撈出<strong>兩段更早的歷史區塊</strong>按時序餵回模型。這讓重訪同一場景的視覺一致性（DINO）從 0.711 大幅躍升至 <strong>0.825</strong>。
+    </li>
+    <li>
+      <span class="step-num">4</span>
+      <strong>聚光燈遮罩＋4 刀定型（<button class="term" type="button" data-term="video-dit">視訊擴散模型</button>＋<button class="term" type="button" data-term="lora">LoRA</button>＋<button class="term" type="button" data-term="distillation">擴散蒸餾</button>）：</strong>多物體文字一起丟進提示詞常會張冠李戴，且多步擴散太慢。JiT-World 在凍結的 MiniMax-H3 上外掛 rank-128 LoRA，先用 <button class="term" type="button" data-term="attention-mask">區域與時序注意力遮罩</button> 把每句物體文字鎖死在對應 2D 框像素內，再經 <button class="term" type="button" data-term="flow-matching">流匹配</button> 與 DMD 蒸餾壓成 <strong>4 步去噪</strong>。最終在 4 卡上能以 <strong>1.26 秒</strong> 吐出一段 17 幀（832×480）串流區塊。
+    </li>
+  </ul>
+
+  <ul class="step-list" data-lang="en">
+    <li>
+      <span class="step-num">1</span>
+      <strong>Floor Tape Instead of Rough Sculpting (<button class="term" type="button" data-term="bounding-box">3D / 2D Bounding Box</button>):</strong> Coarse meshes force video models to copy stiff artifacts. JiT-World tracks only persistent ID, text, and a 3D box, projecting visible parts into 2D box-outline videos. This preserves generative freedom for pose and texture while learning directly from tracked in-the-wild 2D videos—no 3D labels needed.
+    </li>
+    <li>
+      <span class="step-num">2</span>
+      <strong>Building Off-Screen &amp; Letting NPCs Roam (Async World Engine):</strong> Building scenes on arrival stalls gameplay. A construction agent (DeepSeek Flash) builds 16 m chunks asynchronously ahead of the view wedge, while LLM NPCs query structured state regardless of camera frustum. Forest-edge waiting drops from 7.69 s to <strong>0.00 s</strong>, and off-screen NPC actions persist on revisit.
+    </li>
+    <li>
+      <span class="step-num">3</span>
+      <strong>Flipping the Photo Album by Camera Pose (Pose Retrieval):</strong> Conditioning only on the previous block causes drift on return. Each new 17-frame block conditions on the first frame, the preceding block, and <strong>two earlier blocks</strong> ranked closest by camera position and orientation—lifting revisit DINO consistency from 0.711 to <strong>0.825</strong>.
+    </li>
+    <li>
+      <span class="step-num">4</span>
+      <strong>Spotlight Masks + 4-Step Generation (<button class="term" type="button" data-term="video-dit">Video DiT</button> + <button class="term" type="button" data-term="lora">LoRA</button> + <button class="term" type="button" data-term="distillation">DMD</button>):</strong> Multi-object prompts often bleed attributes across objects. JiT-World adds rank-128 LoRA to frozen MiniMax-H3, applies <button class="term" type="button" data-term="attention-mask">Regional &amp; Temporal Attention Masks</button> to bind each entity's text strictly to its 2D box, and uses <button class="term" type="button" data-term="flow-matching">Flow Matching</button> + 4-step DMD distillation to stream 17-frame blocks (832×480) in <strong>1.26 s</strong> on 4 GPUs.
+    </li>
+  </ul>
+
+  <!-- SVG Figure 1 -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 1｜JiT-World 雙軌分工架構（點擊可放大檢視）</div>
+    <div class="fig-title" data-lang="en">Fig. 1 | JiT-World Two-Track Pipeline (Tap to Zoom)</div>
+    <div class="fig-sub" data-lang="zh">依論文 Section 3.1–3.4 與開源倉庫閉環管線重繪（支援淺／深色自適應）</div>
+    <div class="fig-sub" data-lang="en">Redrawn from Section 3.1–3.4 &amp; closed-loop repo pipeline (auto Light/Dark)</div>
+    <div class="svg-scroll">
+<svg viewBox="0 0 740 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="JiT-World Architecture">
+  <rect x="0" y="0" width="740" height="315" rx="10" class="svg-bg"/>
+  <text x="18" y="24" font-size="13" font-weight="700" class="svg-text">JiT-World 雙軌分工：符號 3D 盒子引擎 × 影片擴散渲染器（4 步蒸餾串流）</text>
+  <text x="18" y="40" font-size="10.5" class="svg-muted">Agents specify spatial intent via 3D boxes (-95% tokens) → Video Diffusion renders realistic textures &amp; poses</text>
+
+  <!-- Left: World Engine -->
+  <rect x="18" y="56" width="210" height="196" rx="8" class="svg-box-caution"/>
+  <text x="30" y="76" font-size="11.5" font-weight="700" class="svg-text">① 代理建世界引擎（CPU / LLM）</text>
+  <rect x="30" y="88" width="186" height="44" rx="6" class="svg-box"/>
+  <text x="40" y="106" font-size="10.5" font-weight="700" class="svg-text">建構代理 (DeepSeek Flash)</text>
+  <text x="40" y="122" font-size="9.5" class="svg-muted">視野外非同步蓋 16m 區塊 · 1.52s/塊</text>
+  <rect x="30" y="140" width="186" height="44" rx="6" class="svg-box"/>
+  <text x="40" y="158" font-size="10.5" font-weight="700" class="svg-text">NPC 代理（無視攝影機遮擋）</text>
+  <text x="40" y="174" font-size="9.5" class="svg-muted">畫面外照常移動/互動 · 持久 ID 狀態</text>
+  <rect x="30" y="192" width="186" height="48" rx="6" class="svg-box"/>
+  <text x="40" y="210" font-size="10.5" font-weight="700" class="svg-text">3D 盒子狀態 S_k = (文字, 框, 互動)</text>
+  <text x="40" y="226" font-size="9.5" class="svg-muted">取代粗糙網格：981 vs 11,214 tokens</text>
+
+  <!-- Arrow 1 -->
+  <line x1="228" y1="154" x2="262" y2="154" class="svg-arrow-accent"/>
+  <polygon points="262,150 270,154 262,158" class="svg-accent"/>
+
+  <!-- Middle: Occlusion-Aware 2D Box Projection -->
+  <rect x="272" y="76" width="144" height="156" rx="8" class="svg-box"/>
+  <text x="282" y="96" font-size="11" font-weight="700" class="svg-text">② 遮擋感知 2D 投影</text>
+  <rect x="286" y="108" width="116" height="72" rx="5" class="svg-box-accent"/>
+  <!-- Mini 2D boxes inside -->
+  <rect x="296" y="120" width="38" height="48" rx="2" fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="3,2"/>
+  <text x="301" y="133" font-size="8.5" font-weight="700" class="svg-accent">ID#3 人</text>
+  <rect x="344" y="136" width="48" height="32" rx="2" fill="none" stroke="var(--caution)" stroke-width="1.6"/>
+  <text x="348" y="150" font-size="8.5" font-weight="700" class="svg-text">ID#7 椅</text>
+  <text x="284" y="196" font-size="9.5" class="svg-muted">免成對 3D 標註訓練</text>
+  <text x="284" y="210" font-size="9.5" class="svg-muted">普通影片追蹤即可學</text>
+  <text x="284" y="224" font-size="9.5" class="svg-muted">保留姿勢與紋理自由度</text>
+
+  <!-- Arrow 2 -->
+  <line x1="416" y1="154" x2="448" y2="154" class="svg-arrow-accent"/>
+  <polygon points="448,150 456,154 448,158" class="svg-accent"/>
+
+  <!-- Right: Video Diffusion Renderer -->
+  <rect x="458" y="56" width="264" height="196" rx="8" class="svg-box-accent"/>
+  <text x="470" y="76" font-size="11.5" font-weight="700" class="svg-text">③ 串流影片擴散渲染器（4 GPUs）</text>
+  <rect x="470" y="88" width="240" height="44" rx="6" class="svg-box"/>
+  <text x="480" y="105" font-size="10" font-weight="700" class="svg-text">相機姿態歷史檢索 H_k</text>
+  <text x="480" y="121" font-size="9.5" class="svg-muted">首幀 + 前 1 塊 + 姿態最近 2 塊 (DINO 0.825)</text>
+  <rect x="470" y="140" width="240" height="48" rx="6" class="svg-box"/>
+  <text x="480" y="157" font-size="10" font-weight="700" class="svg-text">區域＋時序聯合注意力 (MiniMax-H3 LoRA)</text>
+  <text x="480" y="173" font-size="9.5" class="svg-muted">物體文字鎖定對應 2D 框，歷史禁止偷看未來</text>
+  <rect x="470" y="196" width="240" height="44" rx="6" class="svg-box-caution"/>
+  <text x="480" y="213" font-size="10" font-weight="700" class="svg-text">4 步 DMD 蒸餾輸出：17 幀 / 832×480</text>
+  <text x="480" y="229" font-size="9.5" class="svg-muted">耗時 ~1.26 s/塊 (Box IoU 0.691 領先基線)</text>
+
+  <!-- Bottom loop arrow -->
+  <path d="M 590 252 L 590 284 L 122 284 L 122 258" class="svg-arrow"/>
+  <polygon points="118,260 122,252 126,260" fill="var(--ink-2)"/>
+  <text x="220" y="278" font-size="10" font-weight="700" class="svg-text">使用者移動相機／發起互動 → 更新 3D 狀態進入下一個 17 幀區塊</text>
+</svg>
+</div>
+    <div class="svg-hint" data-lang="zh">點擊圖片可放大檢視細節</div>
+    <div class="fig-guide" data-lang="zh">
+      <strong>三步驟看懂這張圖：</strong>
+      <ol>
+        <li>先看最左邊橘框：LLM 建構代理與 NPC 只操作輕量 3D 盒子，耗時僅 1.52 秒/塊。</li>
+        <li>再看中間白框：遮擋感知投影把 3D 盒轉成 2D 線框影片，徹底切斷粗網格的僵硬偽影。</li>
+        <li>最後看右側藍框：姿態檢索＋區域遮罩餵給 4 步蒸餾 MiniMax-H3，1.26 秒渲染出 17 幀。</li>
+      </ol>
+    </div>
+    <div class="fig-guide" data-lang="en">
+      <strong>3-Step Reading Guide:</strong>
+      <ol>
+        <li>Left box: LLM agents &amp; NPCs update lightweight 3D boxes off-screen (1.52 s/chunk).</li>
+        <li>Center box: Occlusion-aware projection turns 3D boxes into 2D outline videos without mesh artifacts.</li>
+        <li>Right box: Pose-retrieved clips + regional masks drive 4-step distilled MiniMax-H3 (1.26 s / 17 frames).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Mid-Article Counter-Reply Beat -->
+  <div class="counter-beat">
+    <span class="cb-lbl" data-lang="zh">但等等，這招有三個不能忽略的死穴</span>
+    <span class="cb-lbl" data-lang="en">Hold On — Three Real-World Catch Points</span>
+    <p data-lang="zh" style="margin:0;">① <strong>硬體與授權卡脖子：</strong>程式碼雖是 Apache-2.0，但必裝的底座權重 MiniMax-H3 屬於地域受限社群授權（排除美／歐／英／韓且商轉限額 100 萬美元），閉環串流更需 <strong>4 張 GPU</strong> 與外部 DeepSeek／GPT-Image API；② <strong>蒸餾畫質落差：</strong>論文圖 2 展示的是「蒸餾前」樣本，作者在 HF 留言也坦承限於算力目前畫質仍有進步空間；③ <strong>盒子粒度限制：</strong>方框管不了精細輪廓或特定手勢，若機器人任務需要精準卡榫幾何就不適用。</p>
+    <p data-lang="en" style="margin:0;">① <strong>Hardware &amp; License Friction:</strong> Code is Apache-2.0, but required MiniMax-H3 weights carry territory exclusions (US/EU/UK/KR) and live streaming needs <strong>4 GPUs</strong> + DeepSeek/GPT-Image APIs; ② <strong>Pre-Distillation Caveat:</strong> Paper Fig. 2 shows pre-distillation frames, and authors note quality is compute-limited; ③ <strong>Coarse Granularity:</strong> Boxes cannot enforce exact object silhouettes or tight mechanical tolerances.</p>
+  </div>
+
+  <p class="breath" data-lang="zh">說得再漂亮，直接看 30 個場景的硬數據對決。</p>
+  <p class="breath" data-lang="en">Nice architecture—now let's check the 30-scene numbers.</p>
+
+  <!-- Experiments -->
+  <h3 id="sec-a-exp" data-lang="zh">實驗實證：追蹤跟隨大勝，但畫質與動態幅度並非全拿</h3>
+  <h3 data-lang="en">Experiments: Big Win on Box Control, Mixed on VBench &amp; Dynamics</h3>
+
+  <p data-lang="zh">在 30 個共享首幀的評估場景中，JiT-World 與 3 個同條件 2D 框模型對決（另列 2 個僅看相機軌跡的模型作參考）。結果顯示 JiT-World 在移動物體 2D 框貼合度（IoU）衝到 <strong>0.691</strong>，遠甩第二名 EdenLive（0.512），且動作完成度獲 GPT Astra 評分 <strong>3.80/4</strong> 奪冠。</p>
+  <p data-lang="en">Across 30 shared-first-frame scenes, JiT-World beats 3 equal-condition 2D-box baselines on moving-object Box IoU (<strong>0.691</strong> vs. EdenLive's 0.512) and GPT Astra action completion (<strong>3.80/4</strong>).</p>
+
+  <!-- Quantitative Chart (.hbar) -->
+  <div class="chart">
+    <div class="fig-title" data-lang="zh">圖表｜30 場景移動物體 2D 框貼合度（Box IoU ↑，越高代表越聽話）</div>
+    <div class="fig-title" data-lang="en">Chart | Moving-Object 2D Box IoU Across 30 Scenes (Higher = Better Control)</div>
+    <div class="fig-sub" data-lang="zh">前四者皆輸入相同 2D 框條件；後兩者僅輸入相機路徑（僅作基準參考，非同條件）</div>
+    <div class="fig-sub" data-lang="en">Top 4 use identical 2D box inputs; bottom 2 use camera path only (reference)</div>
+    <div class="hbar" data-max="0.80" data-decimals="3">
+      <div class="hb-row em" data-label="JiT-World" data-value="0.691" data-text="0.691"></div>
+      <div class="hb-row" data-label="EdenLive" data-value="0.512" data-text="0.512"></div>
+      <div class="hb-row" data-label="LynnReal-Omni" data-value="0.501" data-text="0.501"></div>
+      <div class="hb-row" data-label="SolarRenderer" data-value="0.422" data-text="0.422"></div>
+      <div class="hb-row" data-label="LingBot-Fast*" data-value="0.140" data-text="0.140"></div>
+      <div class="hb-row" data-label="SANA-WM*" data-value="0.131" data-text="0.131"></div>
+    </div>
+    <div class="src-line" data-lang="zh">來源：arXiv:2612.22951 Table 1（2 fps Grounding DINO 偵測比對，漏檢記 0）。*標記為僅相機路徑控制基線。</div>
+    <div class="src-line" data-lang="en">Source: arXiv:2612.22951 Table 1 (2 fps Grounding DINO matching; missed = 0). *Camera-path-only references.</div>
+  </div>
+
+  <!-- Multi-Baseline Benchmark Table -->
+  <div class="xscroll">
+    <div class="xs-in">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>方法（控制條件）</th>
+            <th>Box IoU ↑</th>
+            <th>動作完成 (0–4) ↑</th>
+            <th>視覺評分 (0–4) ↑</th>
+            <th>主體一致 ↑</th>
+            <th>動態幅度 ↑</th>
+            <th>VBench 畫質 ↑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="ref">
+            <td>JiT-World（2D 框）</td>
+            <td>0.691</td>
+            <td>3.80</td>
+            <td>3.53</td>
+            <td>90.05</td>
+            <td>40.00</td>
+            <td>77.34</td>
+          </tr>
+          <tr>
+            <td>LynnReal-Omni（2D 框）</td>
+            <td>0.501</td>
+            <td>3.60</td>
+            <td>3.33</td>
+            <td>88.79</td>
+            <td>46.67</td>
+            <td>78.03</td>
+          </tr>
+          <tr>
+            <td>EdenLive（2D 框）</td>
+            <td>0.512</td>
+            <td>2.60</td>
+            <td>2.47</td>
+            <td>89.08</td>
+            <td>33.33</td>
+            <td>77.33</td>
+          </tr>
+          <tr>
+            <td>SolarRenderer（2D 框）</td>
+            <td>0.422</td>
+            <td>2.93</td>
+            <td>2.47</td>
+            <td>88.56</td>
+            <td>53.33</td>
+            <td>78.95</td>
+          </tr>
+          <tr>
+            <td>SANA-WM（僅相機路徑）</td>
+            <td>0.131</td>
+            <td>1.53</td>
+            <td>2.00</td>
+            <td>88.02</td>
+            <td>66.67</td>
+            <td>78.61</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted" data-lang="zh">備註：動作完成與視覺評分由 GPT Astra 匿名審查，尚無真人盲測研究；VBench 畫質總分落後 SolarRenderer 1.61 分，呈現「高控制聽話度 vs. 畫面動態張力」的真實取捨。</p>
+  <p class="muted" data-lang="en">Note: Action &amp; Visual scores come from GPT Astra (no human user study); VBench Quality trails SolarRenderer by 1.61 pts, showing a real control-vs-dynamics trade-off.</p>
+
+  <!-- SVG Figure 2 -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 2｜畫面外持久化與姿態檢索記憶分工（點擊可放大）</div>
+    <div class="fig-title" data-lang="en">Fig. 2 | Out-of-View Persistence &amp; Pose Retrieval Split (Tap to Zoom)</div>
+    <div class="svg-scroll">
+<svg viewBox="0 0 740 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Out of View Persistence and Pose Retrieval">
+  <rect x="0" y="0" width="740" height="240" rx="10" class="svg-bg"/>
+  <text x="18" y="24" font-size="13" font-weight="700" class="svg-text">為什麼「轉頭再回看」還能看見 NPC 偷移動？— 雙重記憶分工</text>
+  <text x="18" y="40" font-size="10.5" class="svg-muted">Visual History remembers static scenery (DINO 0.825 vs 0.711) · Symbolic 3D Boxes carry out-of-view state changes</text>
+
+  <!-- Step 1 -->
+  <rect x="18" y="56" width="214" height="122" rx="8" class="svg-box"/>
+  <text x="30" y="76" font-size="11" font-weight="700" class="svg-text">T1：初次看見長椅與 NPC</text>
+  <text x="30" y="96" font-size="10" class="svg-muted">• 鏡頭拍到長椅與站在左側的 NPC</text>
+  <text x="30" y="114" font-size="10" class="svg-muted">• 生成區塊存入「相機姿態記憶庫」</text>
+  <text x="30" y="132" font-size="10" class="svg-muted">• 背景光影、長椅材質被鎖進歷史</text>
+  <rect x="30" y="146" width="190" height="22" rx="4" class="svg-box-accent"/>
+  <text x="40" y="161" font-size="9.5" font-weight="700" class="svg-accent">記憶庫標籤：Pose(p1, R1)</text>
+
+  <line x1="232" y1="117" x2="256" y2="117" class="svg-arrow-accent"/>
+  <polygon points="256,113 264,117 256,121" class="svg-accent"/>
+
+  <!-- Step 2 -->
+  <rect x="266" y="56" width="214" height="122" rx="8" class="svg-box-caution"/>
+  <text x="278" y="76" font-size="11" font-weight="700" class="svg-text">T2：鏡頭轉走，畫面外發生劇變</text>
+  <text x="278" y="96" font-size="10" class="svg-muted">• 傳統純影片世界模型：鏡頭外靜止</text>
+  <text x="278" y="114" font-size="10" class="svg-muted">• JiT-World 引擎無視視錐遮擋</text>
+  <text x="278" y="132" font-size="10" class="svg-muted">• NPC 執行「走上長椅／揮手」程式</text>
+  <rect x="278" y="146" width="190" height="22" rx="4" class="svg-box"/>
+  <text x="288" y="161" font-size="9.5" font-weight="700" class="svg-text">符號更新：NPC 3D Box 移至長椅上</text>
+
+  <line x1="480" y1="117" x2="504" y2="117" class="svg-arrow-accent"/>
+  <polygon points="504,113 512,117 504,121" class="svg-accent"/>
+
+  <!-- Step 3 -->
+  <rect x="514" y="56" width="208" height="122" rx="8" class="svg-box-accent"/>
+  <text x="526" y="76" font-size="11" font-weight="700" class="svg-text">T3：鏡頭回看（舊景＋新狀態）</text>
+  <text x="526" y="96" font-size="10" class="svg-muted">• 姿態檢索撈回 T1 片段保住背景一致</text>
+  <text x="526" y="114" font-size="10" class="svg-muted">• 新投影 2D 框強迫 NPC 畫在長椅上</text>
+  <text x="526" y="132" font-size="10" class="svg-muted">• 場景不失憶，人物卻已演完動作！</text>
+  <rect x="526" y="146" width="184" height="22" rx="4" class="svg-box"/>
+  <text x="534" y="161" font-size="9.5" font-weight="700" class="svg-text">LPIPS 0.154↓ · PSNR 20.10↑</text>
+
+  <!-- Bottom note -->
+  <rect x="18" y="192" width="704" height="34" rx="6" class="svg-box-alarm"/>
+  <text x="30" y="213" font-size="10" class="svg-text"><tspan font-weight="700">代價提醒：</tspan>這招讓姿態檢索把視覺一致性（DINO）從 0.711 拉到 0.825，但若舊畫面與新 2D 框劇烈衝突，Box IoU 會微幅小降（0.600 → 0.592）。</text>
+</svg>
+</div>
+    <div class="src-line" data-lang="zh">來源：arXiv:2612.22951 Fig. 5 與重訪歷史檢索消融實驗。</div>
+    <div class="src-line" data-lang="en">Source: arXiv:2612.22951 Fig. 5 &amp; revisit history retrieval ablation.</div>
+  </div>
+
+  <!-- Unconstrained Deep Dive for Paper A -->
+  <details class="deep-dive">
+    <summary data-lang="zh">🔬 展開深度細節：核心公式、三階段訓練配方、重訪消融表、雙軌研究靈感</summary>
+    <summary data-lang="en">🔬 Deep Dive: Equations, 3-Stage Recipe, Revisit Ablation &amp; Dual-Track Research Ideas</summary>
+
+    <div class="formula-box">
+      <div class="formula-row">
+        <span class="formula-label">Eq. (1) 區塊條件串流生成</span>
+        <div class="math-eq">
+          <span class="math-var">X</span><sub>k</sub> ~ <span class="math-var">p</span><sub>θ</sub>(<span class="math-var">X</span><sub>k</sub> | <span class="math-vec">B</span><sub>k</sub>, <span class="math-var">s</span>, <span class="math-vec">D</span><sub>k</sub>, <span class="math-vec">H</span><sub>k</sub>)
+        </div>
+        <div class="muted">其中 B_k 為區塊 k 內的遮擋感知 2D 框軌跡影片、s 為全域場景詞、D_k 為物體文字集合、H_k 為姿態檢索歷史片段（首幀＋前塊＋最近 2 塊）。</div>
+      </div>
+      <div class="formula-row">
+        <span class="formula-label">Eq. (2) 區域與時序聯合注意力遮罩</span>
+        <div class="math-eq">
+          <span class="math-var">O</span> = softmax( <span class="math-frac"><span class="num">Q K<sup>T</sup></span><span class="den">√d<sub>h</sub></span></span> + <span class="math-var">M</span><sup>reg</sup> + <span class="math-var">M</span><sup>temp</sup> ) <span class="math-var">V</span>
+        </div>
+        <div class="muted">M^reg 將物體 i 的文字詞元鎖定在與其 2D 框重疊的影片 patch 內（彼此文字不互通）；M^temp 允許當前區塊看歷史，但禁止歷史看未來。</div>
+      </div>
+    </div>
+
+    <p><strong>三階段訓練配方與資料來源：</strong></p>
+    <ul>
+      <li><strong>底座與微調：</strong>凍結 <code>MiniMax-H3 (Ref2VA)</code>，於注意力 Q/K/V/O 與 FFN 掛載 LoRA（rank=128, α=128），解析度 832×480。</li>
+      <li><strong>無 3D 標註資料管線：</strong>取自 Sekai、Sekai2、OmniWorld 約 <strong>100,000 段影片</strong>，用 <code>Qwen3.8</code> 產出場景與物體類別描述，再用 <code>SetCon</code> 追蹤實例遮罩轉成緊密 2D 框。</li>
+      <li><strong>Stage 1 → 2 → 3：</strong>① 124 幀雙向流匹配（AdamW, lr=1e-4）；② 17 幀因果教師強制訓練（以 p=0.5 隨機丟棄前一塊，逼模型善用非局部姿態記憶）；③ 4 步 DMD 蒸餾（timestep shift=3, lr=1e-5, 5 次評論家更新配 1 次學生更新，並對歷史加高斯雜訊抗累積漂移）。</li>
+    </ul>
+
+    <p><strong>重訪一致性消融表（同視角二次造訪）：</strong></p>
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th>歷史檢索設定</th>
+          <th>Box IoU ↑</th>
+          <th>DINO ↑</th>
+          <th>LPIPS ↓</th>
+          <th>PSNR ↑</th>
+          <th>SSIM ↑</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>隨機取 2 塊早期歷史</td>
+          <td>0.543</td>
+          <td>0.746</td>
+          <td>0.237</td>
+          <td>17.82</td>
+          <td>0.450</td>
+        </tr>
+        <tr>
+          <td>僅看前 1 塊（無遠期記憶）</td>
+          <td>0.600</td>
+          <td>0.711</td>
+          <td>0.275</td>
+          <td>16.85</td>
+          <td>0.397</td>
+        </tr>
+        <tr class="ref">
+          <td>相機姿態檢索（＋2 塊早期）</td>
+          <td>0.592</td>
+          <td>0.825</td>
+          <td>0.154</td>
+          <td>20.10</td>
+          <td>0.504</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p style="margin-top:12px;"><strong>建景效率對比（同用 DeepSeek Flash，3D 盒子 vs. Three.js 粗網格）：</strong></p>
+    <ul>
+      <li>96 物體場景輸出量：<strong>981 vs. 11,214 tokens</strong>（錄製實測輸入省 39%、輸出省 95%）。</li>
+      <li>從零建景 <strong>2.10s vs. 8.81s</strong>；單塊建造 <strong>1.52s vs. 14.09s</strong>；森林邊界等待 <strong>0.00s vs. 7.69s</strong>；遞物互動準備 <strong>1.03s vs. 6.56s</strong>；1.4 m/s 草原至湖泊回放就緒率 <strong>92.0%</strong>。</li>
+    </ul>
+
+    <div class="two">
+      <div class="card rec">
+        <h4>🟢 單卡／小實驗室可切入方向</h4>
+        <p><strong>1. 盒子引擎接開源小模型：</strong>直接用官方 <code>jit_world.py deepseek-live</code> 3D 盒子引擎（純 CPU＋輕量開源 LLM），改接開源無地域限制的 Wan2.1／LTX-Video 1.3B 單卡微調 2D 框 LoRA，驗證「低成本單卡機器人模擬資料生成器」。<br><strong>2. 混合邊界框＋關鍵點介面：</strong>在 ManiSkill / Isaac Lab 模擬器內，替機械臂夾爪加上「3D 盒＋2 個指尖點」混成投影，測試能否在不爆 Token 下補齊精細抓取幾何。</p>
+      </div>
+      <div class="card">
+        <h4>🟡 大廠／多卡算力路線</h4>
+        <p><strong>1. 動作互動資料擴編：</strong>把 Sekai 為主的漫遊資料擴充成大規模「雙手操作＋物理碰撞」追蹤影片，補齊目前動態幅度偏低（40.00）與細部互動不足的短板。<br><strong>2. 單步蒸餾＋本機端到端閉環：</strong>結合 1-step DMD2 與輕量開源端側建景 LLM，將 4 卡 1.26 秒延遲壓進單卡 300 ms 內，真正對接即時具身策略測試平台。</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 3-Line Takeaway Triad -->
+  <div class="triad">
+    <div class="triad-head" data-lang="zh">三行帶走（PAPER A TAKEAWAY TRIAD）</div>
+    <div class="triad-head" data-lang="en">3-LINE TAKEAWAY TRIAD</div>
+    <dl data-lang="zh">
+      <dt>核心觀念</dt>
+      <dd>用「3D 盒子投影成 2D 框」切開符號邏輯與像素渲染，讓代理管記憶、影片模型管畫質。</dd>
+      <dt>成對實證</dt>
+      <dd>96 物體建景從 11,214 降到 <strong>981 tokens（-95%）</strong>，單塊建造 14.09s → <strong>1.52s</strong>，Box IoU 達 <strong>0.691</strong>。</dd>
+      <dt>單卡實測</dt>
+      <dd>先跑 <code>jit_world.py deepseek-live</code> 體驗純 3D 盒子串流建景，再檢查 MiniMax-H3 授權是否符合你的部署地區。</dd>
+    </dl>
+    <dl data-lang="en">
+      <dt>Concept</dt>
+      <dd>Split world logic from pixels via 3D-to-2D boxes: agents handle memory, video diffusion handles realism.</dd>
+      <dt>Contrast</dt>
+      <dd>96-obj scenes drop from 11,214 to <strong>981 tokens (-95%)</strong>, chunk builds 14.09s → <strong>1.52s</strong>, Box IoU <strong>0.691</strong>.</dd>
+      <dt>1-GPU Test</dt>
+      <dd>Run <code>jit_world.py deepseek-live</code> to inspect live 3D box streaming first, and check MiniMax-H3 regional license rules.</dd>
+    </dl>
+  </div>
+
+  <!-- ==================== PAPER B: QUICK READ 1 ==================== -->
+  <section class="quick-read-card" id="sec-b">
+    <div class="kicker">QUICK READ 1 · 3 MIN · SCORE 85/100 · ICLR 2027 · arXiv:2612.29330</div>
+    <h3 class="qr-title" data-lang="zh">SFEdit：45 分鐘實機 RL 讓凍結 π0.5 勝率飆近 3 倍</h3>
+    <h3 class="qr-title" data-lang="en">SFEdit: 45-Min Online RL Nearly Triples Frozen pi_0.5 Success</h3>
+    <p class="qr-hook" data-lang="zh">流匹配 VLA 動作很順，但一做線上強化學習就容易崩壞？把「大方向拉偏」與「小半徑微修」拆開做就行！</p>
+    <p class="qr-hook" data-lang="en">Flow-matching VLAs move smoothly but break under online RL—splitting global tilt from local radius-bounded edits fixes it.</p>
+
+    <p data-lang="zh">像 π0.5 這類 <button class="term" type="button" data-term="flow-matching">流匹配</button> <button class="term" type="button" data-term="vla">VLA</button> 預訓練策略，在真實精細操作（例如螺絲分類）常卡在三成勝率；但直接對多步生成流跑 <button class="term" type="button" data-term="rl">線上強化學習</button>，既慢又容易把原本漂亮的動作分佈練壞。</p>
+    <p data-lang="en">Pretrained <button class="term" type="button" data-term="flow-matching">Flow Matching</button> <button class="term" type="button" data-term="vla">VLAs</button> like pi_0.5 often stall around ~30% on fine real-robot tasks, yet naive <button class="term" type="button" data-term="rl">Online RL</button> is slow and wrecks their learned action manifold.</p>
+
+    <p data-lang="zh">南洋理工（NTU）這篇 ICLR 2027 錄取論文提出「傾斜－傳輸分解（tilt–transport factorization）」：先用少步伴隨匹配（iQAM）依評論家 Q 值把動作大方向拉向高分區，再套一個有半徑護欄的近端映射做局部微修，並直接把「修過的動作位移」拿來訓練流策略。在實機<strong>螺絲分類（Screw Sorting）</strong>任務上，只練 <strong>45 分鐘</strong> 就把凍結 π0.5 從 <strong>28.9% 拉升至 84.4%（2.92×）</strong>。</p>
+    <p data-lang="en">This ICLR 2027 paper from NTU uses a tilt–transport factorization: a fast adjoint-matching step (iQAM) pulls the flow sample toward high-Q modes, a radius-bounded proximal map refines it safely, and the flow trains on that proximal displacement. On real-robot <strong>Screw Sorting</strong>, just <strong>45 minutes</strong> of online training lifts frozen pi_0.5 from <strong>28.9% to 84.4% (2.92×)</strong>.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">誠實缺點與驗證缺口</span>
+      <span class="cb-lbl" data-lang="en">Honest Limitations &amp; Verification Gaps</span>
+      <p data-lang="zh" style="margin:0;">實機只測了 2 項任務且仰賴 Q 評論家估計準度（附錄 B 專門分析評論家誤差影響）；另因論文剛於 12/17 釋出，專案頁（<code>wkguo.github.io/SFEdit</code>）與程式碼尚未能獨立驗證可執行性，第二項實機任務明細與 OGBench 完整分數待查核（UNVERIFIED）。</p>
+      <p data-lang="en" style="margin:0;">Only 2 real-robot tasks are tested and gains depend on Q-critic accuracy (Appendix B analyzes critic error). Because it was posted Dec 17, runnable code repos and full OGBench table numbers remain UNVERIFIED.</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">🔬 展開 SFEdit 補充實證與雙軌研究靈感</summary>
+      <summary data-lang="en">🔬 SFEdit Secondary Evidence &amp; Dual-Track Research Ideas</summary>
+      <ul>
+        <li><strong>模擬基準涵蓋：</strong>於 10 個 OGBench 領域（每領域 5 任務 × 5 隨機種子）測線上學習、7 個領域測離線轉線上（1M 步），對照組含 FQL、DSRL、EXPO（文中指出 DSRL 蒸餾學生起點 35.6%，增益主要來自線上階段）。</li>
+        <li><strong>iQAM 工程巧思：</strong>以積分因子與數值求積權重加速原本昂貴的伴隨匹配（QAM），減少推論與更新步數。</li>
+        <li><strong>🟢 單卡／小實驗室切入：</strong>在 OGBench 或 ManiSkill 模擬器中，針對單臂小流策略（如 Diffusion/Flow Policy）復現「固定半徑近端編輯層」，測試不同安全半徑對探索崩潰率的敏感度。</li>
+        <li><strong>🟡 大廠／多卡算力路線：</strong>把 SFEdit 結合非同步實機重置系統（如多臂自動化產線），打造「預訓練 VLA 上線 1 小時內自動校正」的工廠微調管線。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ==================== PAPER C: QUICK READ 2 ==================== -->
+  <section class="quick-read-card trend" id="sec-c">
+    <div class="kicker">QUICK READ 2 · 3 MIN · SCORE 79/100 · arXiv:2612.25705</div>
+    <h3 class="qr-title" data-lang="zh">Coop3rSLAM：零伺服器單目多機拼圖，頻寬狂省 43 倍</h3>
+    <h3 class="qr-title" data-lang="en">Coop3rSLAM: Server-Free Monocular Multi-Agent SLAM, 43× Less Data</h3>
+    <p class="qr-hook" data-lang="zh">多機協作建圖總是塞爆無線網又怕誤匹配毀掉整張圖？用壓縮「影子影格」先剛性對齊再微調，免中央伺服器反而更準！</p>
+    <p class="qr-hook" data-lang="en">Multi-agent SLAM clogs Wi-Fi and bad matches warp local maps—compressed 'shadow frames' with rigid-first alignment beat central servers.</p>
+
+    <p data-lang="zh">傳統多機 <button class="term" type="button" data-term="slam">協作建圖（C-SLAM）</button> 面臨兩難：用中央伺服器（如 COVINS-G）既吃雙目又狂吃頻寬；改去中心化硬做聯合位姿圖優化，只要跨機認錯一個轉角，就會把原本好好的本地地圖扯歪。</p>
+    <p data-lang="en">Multi-agent <button class="term" type="button" data-term="slam">C-SLAM</button> faces a dilemma: central servers (like COVINS-G) eat bandwidth, while naive decentralized pose-graph optimization lets one bad cross-agent match warp clean local maps.</p>
+
+    <p data-lang="zh">加州大學河濱分校（UCR）團隊提出 Coop3rSLAM：各機本地沿用 MASt3R-SLAM 的 <button class="term" type="button" data-term="feed-forward">前饋式 3D 重建先驗</button>，跨機只挑關鍵幀壓成「影子影格」點對點互傳——用 64 維 8 階 <button class="term" type="button" data-term="quantization">有限純量量化（FSQ）</button> 把單個 1024 維詞元壓成 <strong>192 bits</strong>，再採「本地解耦 → 先估剛性 Sim(3) 尺度對齊 → 最後才微調吸收漂移」。於 EuRoC 達平均 <strong>5.80 cm</strong> 誤差（比去中心基線降 <strong>32.3%–65.7%</strong>），傳量比基線省 <strong>2.7×–43.2×</strong>；4 機實機原型比商業雲端方案（ARCore Cloud Anchor）誤差大降 <strong>85.9%</strong>，額外顯存僅增 <strong>+0.7 GB</strong>。</p>
+    <p data-lang="en">UC Riverside's Coop3rSLAM runs local MASt3R-SLAM <button class="term" type="button" data-term="feed-forward">Feed-Forward 3D Priors</button>, compresses peer keyframes ("shadow frames") via 64-D 8-level <button class="term" type="button" data-term="quantization">FSQ Quantization</button> down to <strong>192 bits/token</strong>, and decouples local mapping from rigid-then-deformable Sim(3) alignment. On EuRoC it hits <strong>5.80 cm</strong> avg ATE RMSE (<strong>32.3%–65.7%</strong> better than decentralized baselines) with <strong>2.7×–43.2×</strong> less traffic; a 4-agent office prototype cuts error by <strong>85.9%</strong> vs. commercial cloud anchors at only <strong>+0.7 GB</strong> extra VRAM.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">誠實缺點與部署現實</span>
+      <span class="cb-lbl" data-lang="en">Honest Limitations &amp; Deployment Reality</span>
+      <p data-lang="zh" style="margin:0;">4 機原型實際是把 XR 頭顯畫面串流到<strong>筆記型電腦</strong>運算（非頭顯本機晶片直跑），且 4 機幀率為 <strong>8.6 FPS</strong>，低於頭顯 30–60 Hz 追蹤需求，部署時必須搭高頻 VIO 補幀；目前尚未公開程式碼倉庫（UNVERIFIED）。</p>
+      <p data-lang="en" style="margin:0;">The 4-agent office prototype offloads XR headset streams to <strong>laptops</strong> rather than running on-headset, and runs at <strong>8.6 FPS</strong> (below 30–60 Hz XR tracking, requiring separate high-rate VIO); code is not yet released (UNVERIFIED).</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">🔬 展開 Coop3rSLAM 壓縮算帳與雙軌研究靈感</summary>
+      <summary data-lang="en">🔬 Coop3rSLAM Bandwidth Math &amp; Dual-Track Research Ideas</summary>
+      <ul>
+        <li><strong>壓縮算帳：</strong>一張 320×512 EuRoC 影像輸出 640 個 1024 維詞元，未壓縮高達 <strong>2.62 MB</strong>；經 FSQ 壓成 192 bits/詞元並配合地圖感知選擇性傳輸後，才讓點對點無線協作變得可行。</li>
+        <li><strong>消融觀察：</strong>論文指出影子影格之外的區域 ATE RMSE 通常至少 6 cm，且選擇性共享在除 MH1235 外的所有多機組合都取得最低誤差標準差。</li>
+        <li><strong>🟢 單卡／小實驗室切入：</strong>在單台 GPU 上用開源 MASt3R-SLAM 跑雙序列模擬（如 EuRoC MH01+MH02），實作 FSQ 編碼器壓縮與剛性 Sim(3) 重定位檢查，對比不同量化位元數下的重定位召回率。</li>
+        <li><strong>🟡 大廠／多卡算力路線：</strong>將 MASt3R 編碼器蒸餾量化至行動端 NPU（如 XR2+ / Jetson Orin），並整合 IMU 預積分實現 60 Hz 端上多機零伺服器空間共享。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- SVG Figure 3 (Quick Reads Visual Summary) -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 3｜今日兩篇前沿快讀機制對照圖（點擊可放大）</div>
+    <div class="fig-title" data-lang="en">Fig. 3 | Quick-Read Mechanisms at a Glance (Tap to Zoom)</div>
+    <div class="svg-scroll">
+<svg viewBox="0 0 740 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SFEdit and Coop3rSLAM Mechanisms">
+  <rect x="0" y="0" width="740" height="245" rx="10" class="svg-bg"/>
+  <text x="18" y="24" font-size="12.5" font-weight="700" class="svg-text">兩篇前沿快讀核心直覺：SFEdit（可導引動作編輯）vs. Coop3rSLAM（去中心影子影格）</text>
+
+  <!-- Left panel: SFEdit -->
+  <rect x="18" y="40" width="344" height="190" rx="8" class="svg-box-accent"/>
+  <text x="30" y="60" font-size="11.5" font-weight="700" class="svg-text">快讀 1｜SFEdit (ICLR 2027)：傾斜＋近端編輯</text>
+  <rect x="30" y="72" width="146" height="54" rx="6" class="svg-box"/>
+  <text x="40" y="90" font-size="10" font-weight="700" class="svg-text">① 評論家傾斜 (iQAM)</text>
+  <text x="40" y="106" font-size="9.2" class="svg-muted">把流匹配樣本拉進高 Q</text>
+  <text x="40" y="119" font-size="9.2" class="svg-muted">大方向（少步伴隨匹配）</text>
+  <line x1="176" y1="99" x2="196" y2="99" class="svg-arrow-accent"/>
+  <polygon points="196,95 203,99 196,103" class="svg-accent"/>
+  <rect x="204" y="72" width="146" height="54" rx="6" class="svg-box"/>
+  <text x="214" y="90" font-size="10" font-weight="700" class="svg-text">② 局部近端微調</text>
+  <text x="214" y="106" font-size="9.2" class="svg-muted">鎖定安全半徑內修動作</text>
+  <text x="214" y="119" font-size="9.2" class="svg-muted">並把位移餵回訓練流策略</text>
+  <rect x="30" y="138" width="320" height="80" rx="6" class="svg-box-caution"/>
+  <text x="42" y="158" font-size="10.5" font-weight="700" class="svg-text">實機螺絲分類（45 分鐘線上 RL 微調）</text>
+  <text x="42" y="177" font-size="10" class="svg-muted">凍結 π0.5 基線：28.9%  →  SFEdit：84.4%（近 3 倍）</text>
+  <text x="42" y="196" font-size="9.5" class="svg-muted">優勢：改得動流策略又不破壞預訓練流形</text>
+  <text x="42" y="210" font-size="9.5" class="svg-muted">死穴：受限於 Q 評論家估計誤差與實機互動安全成本</text>
+
+  <!-- Right panel: Coop3rSLAM -->
+  <rect x="378" y="40" width="344" height="190" rx="8" class="svg-box"/>
+  <text x="390" y="60" font-size="11.5" font-weight="700" class="svg-text">快讀 2｜Coop3rSLAM：去中心影子影格拼圖</text>
+  <rect x="390" y="72" width="146" height="54" rx="6" class="svg-box-caution"/>
+  <text x="400" y="90" font-size="10" font-weight="700" class="svg-text">① FSQ 壓縮影子影格</text>
+  <text x="400" y="106" font-size="9.2" class="svg-muted">1024D → 192 bits/詞元</text>
+  <text x="400" y="119" font-size="9.2" class="svg-muted">單圖 2.62MB 大幅瘦身</text>
+  <line x1="536" y1="99" x2="556" y2="99" class="svg-arrow-accent"/>
+  <polygon points="556,95 563,99 556,103" class="svg-accent"/>
+  <rect x="564" y="72" width="146" height="54" rx="6" class="svg-box-accent"/>
+  <text x="574" y="90" font-size="10" font-weight="700" class="svg-text">② 先剛性後微調 Sim(3)</text>
+  <text x="574" y="106" font-size="9.2" class="svg-muted">本地解耦防錯配毀地圖</text>
+  <text x="574" y="119" font-size="9.2" class="svg-muted">MASt3R 先驗對齊尺度</text>
+  <rect x="390" y="138" width="320" height="80" rx="6" class="svg-box"/>
+  <text x="402" y="158" font-size="10.5" font-weight="700" class="svg-text">EuRoC 與實機 4 機原型表現</text>
+  <text x="402" y="177" font-size="10" class="svg-muted">平均 ATE 5.80 cm · 頻寬省 2.7×–43.2×</text>
+  <text x="402" y="196" font-size="9.5" class="svg-muted">實機比商業雲端降 85.9% 誤差 · 僅增 +0.7 GB 顯存</text>
+  <text x="402" y="210" font-size="9.5" class="svg-muted">死穴：4 機 8.6 FPS 需筆電外接算力，尚難直跑頭顯</text>
+</svg>
+</div>
+    <div class="src-line" data-lang="zh">來源：依 arXiv:2612.29330 (SFEdit) 與 arXiv:2612.25705 (Coop3rSLAM) 驗證數據繪製。</div>
+    <div class="src-line" data-lang="en">Source: Drawn from verified findings of arXiv:2612.29330 (SFEdit) &amp; arXiv:2612.25705 (Coop3rSLAM).</div>
+  </div>
+
+  <!-- ==================== ACTIVE RECALL (3 QUESTIONS) ==================== -->
+  <h2 id="sec-quiz">
+    <span class="track">ACTIVE RECALL · 3 ENGINEERING TRADE-OFF QUESTIONS</span>
+    <span data-lang="zh">讀後 3 題主動回憶（工程取捨與失敗判讀）</span>
+    <span data-lang="en">Active Recall: 3 Engineering Trade-Off Checks</span>
+    <span class="read-time">2 min</span>
+  </h2>
+
+  <div class="quiz-box">
+    <details class="quiz-card">
+      <summary data-lang="zh">Q1｜你在設計「機械臂精密插拔 USB」的合成資料生成器，該直接照搬 JiT-World 的 2D 盒子介面，還是加幾何約束？</summary>
+      <summary data-lang="en">Q1 | Building a synthetic data generator for precision USB insertion: use JiT-World's 2D boxes directly or add geometric constraints?</summary>
+      <div class="quiz-ans" data-lang="zh"><strong>解答：必須加幾何約束（如關鍵點或局部 CAD 投影）。</strong>JiT-World 的 2D 盒子強在「保留外觀與姿態自由度、省 95% 建景 Token」，適合開放場景探索與物件級互動；但正因盒子刻意不指定細部輪廓與朝向，精密插拔需要的毫米級對位幾何無法單靠軸對齊 2D 框保證。</div>
+      <div class="quiz-ans" data-lang="en"><strong>Answer: Add geometric constraints (e.g., keypoints or local CAD cues).</strong> JiT-World's axis-aligned 2D boxes excel at fast object-level layout (-95% tokens) by leaving shape free, which cannot enforce millimeter-level plug orientation.</div>
+    </details>
+
+    <details class="quiz-card">
+      <summary data-lang="zh">Q2｜為什麼 JiT-World 重訪同場景時，「相機姿態檢索」讓 DINO 從 0.711 升到 0.825，但 Box IoU 卻從 0.600 微降到 0.592？</summary>
+      <summary data-lang="en">Q2 | On revisit in JiT-World, why does Pose Retrieval lift DINO from 0.711 to 0.825 while Box IoU dips slightly (0.600 → 0.592)?</summary>
+      <div class="quiz-ans" data-lang="zh"><strong>解答：因為「舊畫面視覺慣性」與「新 2D 框位置」在拉扯。</strong>姿態檢索撈回上次造訪的畫面，強大鎖住了背景光影與靜態物件（DINO/LPIPS 大勝）；但當畫面外有物體移動，舊畫面裡該物體還在原位，影片模型偶爾會被舊像素拉住一點點，造成些微 Box IoU 取捨。</div>
+      <div class="quiz-ans" data-lang="en"><strong>Answer: Visual inertia from retrieved history pulls slightly against updated 2D boxes.</strong> Retrieved past clips strongly lock static background consistency (boosting DINO/LPIPS), but when an object moved off-screen, its old pixels can mildly compete with the new box.</div>
+    </details>
+
+    <details class="quiz-card">
+      <summary data-lang="zh">Q3｜如果工廠要導入 Coop3rSLAM 讓 4 台單目巡檢車即時避障（需 30 Hz），直接把系統裝上車就能跑嗎？會卡在哪？</summary>
+      <summary data-lang="en">Q3 | Deploying Coop3rSLAM for 30 Hz obstacle avoidance across 4 monocular warehouse robots: plug-and-play or where does it bottleneck?</summary>
+      <div class="quiz-ans" data-lang="zh"><strong>解答：不能直接當 30 Hz 即時控車迴路，會卡在「8.6 FPS 算力上限」。</strong>Coop3rSLAM 在 4 機原型（筆電外接算力）跑在 8.6 FPS，適合當低頻全域拼圖與跨機座標校正層；實際 30 Hz 以上避障仍需在端側配一條獨立的高頻 VIO／里程計迴路做補幀。</div>
+      <div class="quiz-ans" data-lang="en"><strong>Answer: Not directly—it bottlenecks at 8.6 FPS on laptop-class GPUs.</strong> Use Coop3rSLAM as the lower-rate global alignment layer and pair it with a dedicated 30–60 Hz local VIO/odometry loop for real-time obstacle avoidance.</div>
+    </details>
+  </div>
+
+  <!-- 6-Term CEFR B1-B2 Engineering Vocabulary Foldout -->
+  <details class="fold">
+    <summary data-lang="zh">📖 今日 6 個必背工程英文詞彙（CEFR B1–B2，閱讀原論文超常用）</summary>
+    <summary data-lang="en">📖 6 Essential Engineering Vocabulary Terms (CEFR B1–B2)</summary>
+    <dl class="gloss">
+      <dt>1. occlusion-aware projection（遮擋感知投影）</dt>
+      <dd data-lang="zh">把 3D 盒子投到 2D 畫面前，先扣掉被前面物體擋住的部分，避免生成模型畫出「透視穿模」。</dd>
+      <dd data-lang="en">Removing hidden parts of a 3D box before projecting it to 2D so the renderer does not draw through walls.</dd>
+      <dt>2. out-of-sight dynamics（視線外動態演進）</dt>
+      <dd data-lang="zh">即使攝影機沒拍到，世界裡的角色與物體仍持續互動並更新狀態的能力。</dd>
+      <dd data-lang="en">NPCs and objects continuing to move and update their state even while outside the camera's field of view.</dd>
+      <dt>3. generative freedom（生成自由度）</dt>
+      <dd data-lang="zh">不過度限定細部幾何，保留讓擴散模型自行發揮自然紋理、光影與關節姿勢的空間。</dd>
+      <dd data-lang="en">Leaving fine geometry unspecified so a video model can synthesize natural poses, cloth, and textures.</dd>
+      <dt>4. proximal map（近端映射）</dt>
+      <dd data-lang="zh">在「靠近原動作的安全半徑內」尋找更高分動作的數學更新步驟，防止強化學習一步改歪。</dd>
+      <dd data-lang="en">A bounded local update step that improves an action while keeping it close to the original safe distribution.</dd>
+      <dt>5. shadow frame（影子影格）</dt>
+      <dd data-lang="zh">多機協作 SLAM 中，從鄰居機器人傳來、只用來做跨機對齊而不汙染本地最佳化的壓縮關鍵幀。</dd>
+      <dd data-lang="en">A compressed peer keyframe received over P2P links for decoupled cross-agent relocalization.</dd>
+      <dt>6. rigid-then-deformable alignment（先剛性後微調對齊）</dt>
+      <dd data-lang="zh">先把兩張地圖當硬塊對齊尺度與旋轉（Sim(3)），確認沒對錯後才容許軌跡微幅變形吸收漂移。</dd>
+      <dd data-lang="en">Aligning two maps as rigid blocks first to fix scale/rotation, then allowing small pose deformation to absorb drift.</dd>
+    </dl>
+  </details>
+
+  <!-- 2-Point Closing Conclusion -->
+  <div class="conclusion">
+    <div class="qa">
+      <span class="q" data-lang="zh">① 今日最該帶走的架構心法</span>
+      <span class="q" data-lang="en">① #1 Architectural Principle to Keep</span>
+      <span class="a" data-lang="zh">三篇論文不約而同都在做<strong>「輕量介面解耦」</strong>：JiT-World 用 2D 盒子切開符號引擎與像素模型，SFEdit 用半徑近端編輯切開全局尋優與流形保護，Coop3rSLAM 用影子影格切開本地建圖與跨機對齊——把介面瘦身，系統才會又快又穩。</span>
+      <span class="a" data-lang="en">All three papers win via <strong>thin interface decoupling</strong>: 2D boxes split logic from pixels (JiT-World), proximal radius edits split Q-steering from manifold safety (SFEdit), and shadow frames split local SLAM from peer alignment (Coop3rSLAM).</span>
+    </div>
+    <div class="qa">
+      <span class="q" data-lang="zh">② 落地前必查的第一條紅線</span>
+      <span class="q" data-lang="en">② #1 Deployment Caveat Before Building</span>
+      <span class="a" data-lang="zh">別只看專案是 Apache-2.0 就直接商轉或上單卡：JiT-World 必裝底座 <strong>MiniMax-H3 有嚴格地域授權排除（美／歐／英／韓）且閉環吃 4 張 GPU</strong>；而 Coop3rSLAM 的 8.6 FPS 與 SFEdit 的實機 Q 評論家誤差，都需要搭配端側高頻保護層才適合真機部署。</span>
+      <span class="a" data-lang="en">Check upstream dependencies before deploying: JiT-World's code is Apache-2.0, but required <strong>MiniMax-H3 weights exclude US/EU/UK/KR and live mode needs 4 GPUs</strong>; Coop3rSLAM's 8.6 FPS and SFEdit's critic error both require local safety/VIO layers.</span>
+    </div>
+  </div>
+
+  <footer>
+    <span>Daily Paper Digest · 2026-12-19 · @thing v3 Morandi Bilingual Edition</span>
+    <span>Synced to Google Drive: Daily_Paper_Digest</span>
+  </footer>
+
+  <script type="application/json" id="digest-metadata">
+  {
+    "date": "2026-12-19",
+    "term_db_count": 12,
+    "papers": [
+      {
+        "arxiv_id": "2612.22951",
+        "short_name": "JiT-World",
+        "role": "deep_read",
+        "score": 85,
+        "milestone_candidate": true,
+        "branch_id": "1.4",
+        "one_line_breakthrough": "3D→2D 邊界框介面＋非同步代理建景＋姿態檢索 4 步蒸餾串流，建景輸出省 95%（981 vs 11,214 tokens）、單塊 1.52s、Box IoU 0.691。",
+        "one_line_limitation": "閉環串流需 4 GPU（1.26 s/17幀）與外部 DeepSeek/GPT-Image API，且底座 MiniMax-H3 具美歐英韓地域授權限制。",
+        "glossary_keys": ["world-model", "bounding-box", "video-dit", "lora", "distillation", "attention-mask", "flow-matching"]
+      },
+      {
+        "arxiv_id": "2612.29330",
+        "short_name": "SFEdit",
+        "role": "quick_read_1",
+        "score": 85,
+        "milestone_candidate": true,
+        "branch_id": "1.1",
+        "one_line_breakthrough": "ICLR 2027 傾斜－傳輸分解（iQAM＋近端半徑編輯）讓凍結 π0.5 實機螺絲分類 45 分鐘線上 RL 從 28.9% 飆至 84.4%。",
+        "one_line_limitation": "實機僅驗證 2 任務、受 Q 評論家估計誤差影響，且剛發布程式碼倉庫尚未能獨立驗證可執行性。",
+        "glossary_keys": ["flow-matching", "rl", "vla"]
+      },
+      {
+        "arxiv_id": "2612.25705",
+        "short_name": "Coop3rSLAM",
+        "role": "quick_read_2",
+        "score": 79,
+        "milestone_candidate": false,
+        "branch_id": "2.2",
+        "one_line_breakthrough": "借用 MASt3R 前饋 3D 先驗＋192-bit FSQ 影子影格與先剛性後微調 Sim(3)，EuRoC 5.80 cm、頻寬省 2.7×–43.2×、實機比商業雲端降 85.9% 誤差。",
+        "one_line_limitation": "4 機實機原型須由筆電外接運算且僅 8.6 FPS（低於 30–60 Hz 頭顯追蹤），目前未釋出公開程式碼。",
+        "glossary_keys": ["slam", "feed-forward", "quantization"]
+      }
+    ]
+  }
+  </script>
+
+</article>
+
+<div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+  <div class="svg-modal-inner">
+    <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+    <div class="svg-modal-content" id="svg-modal-content"></div>
+  </div>
+</div>
+
+<div class="term-backdrop" id="term-backdrop" onclick="if(event.target===this) closeTermSheet()">
+  <div class="term-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="term-sheet-head">
+      <div>
+        <div class="term-sheet-cat" id="ts-cat"></div>
+        <div class="term-sheet-title" id="ts-title"></div>
+      </div>
+      <button class="term-sheet-close" type="button" onclick="closeTermSheet()">✕</button>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-def"></span>
+      <p id="ts-def"></p>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-int"></span>
+      <p id="ts-int"></p>
+    </div>
+    <div class="term-row paper-role">
+      <span class="term-row-lbl" id="ts-lbl-paper"></span>
+      <p id="ts-paper"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TERM_DB = {
+  "world-model": {
+    "cat_zh": "具身大腦與控制",
+    "cat_en": "Embodied Brain & Control",
+    "title_zh": "世界模型（World Model）",
+    "title_en": "World Model",
+    "def_zh": "根據目前畫面與動作指令，預測「下一步環境會變成什麼樣子」的生成或動力學模型。",
+    "def_en": "A dynamics or video model that predicts how the environment will change after an action.",
+    "int_zh": "就像大腦裡的預演沙盤：還沒真的跨出那一步，就能先想像轉角後面長怎樣。",
+    "int_en": "Think of a mental sandbox: imagining what is around the corner before you step forward.",
+    "paper_zh": "JiT-World 把世界模型拆成兩半：寫程式的代理管「3D 盒子狀態」，影片擴散模型專心把盒子畫成逼真畫面。",
+    "paper_en": "JiT-World splits the world model in two: a coding agent tracks 3D boxes while a video diffusion model renders pixels."
+  },
+  "bounding-box": {
+    "cat_zh": "3D 空間與視覺表徵",
+    "cat_en": "3D Space & Vision",
+    "title_zh": "3D／2D 邊界框（Bounding Box）",
+    "title_en": "3D / 2D Bounding Box",
+    "def_zh": "用一個長方體或矩形框出物體的位置與佔用空間，而不描述細部表面幾何。",
+    "def_en": "A cuboid or rectangle marking an object's position and size without specifying detailed surface geometry.",
+    "int_zh": "像搬家前在地板貼膠帶標出沙發位置——不畫扶手紋路，只鎖定「擺哪裡、佔多大」。",
+    "int_en": "Like taping a sofa's footprint on the floor—locking where it sits and how big it is, not its fabric texture.",
+    "paper_zh": "JiT-World 用 3D 盒子當引擎與影片模型的溝通介面，投影成 2D 框後免去昂貴 3D 網格標註，輸出 Token 省 95%。",
+    "paper_en": "JiT-World projects 3D entity boxes into 2D outlines, cutting construction output tokens by 95% with no paired 3D training data."
+  },
+  "video-dit": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "視訊擴散模型（Video Diffusion / DiT）",
+    "title_en": "Video Diffusion Model (DiT)",
+    "def_zh": "在壓縮潛空間中透過逐步去噪生成連續影片影格的擴散 Transformer 模型。",
+    "def_en": "A diffusion Transformer that denoises compressed latent tokens into coherent video frames.",
+    "int_zh": "像先在霧氣裡勾勒動態草圖，幾步之內把整段 17 幀畫面擦亮成高清影片。",
+    "int_en": "Like clearing fog from a moving sketch to reveal a sharp 17-frame video clip in a few steps.",
+    "paper_zh": "JiT-World 凍結 MiniMax-H3 主幹並外掛 LoRA，將 2D 框影片與歷史片段一起送進注意力層做區塊串流渲染。",
+    "paper_en": "JiT-World adds LoRA to frozen MiniMax-H3, feeding 2D box videos and retrieved clips into joint attention for block streaming."
+  },
+  "lora": {
+    "cat_zh": "評測與系統工程",
+    "cat_en": "Evaluation & Systems",
+    "title_zh": "低秩適配（LoRA）",
+    "title_en": "Low-Rank Adaptation (LoRA)",
+    "def_zh": "凍結大型預訓練模型本體，只在注意力與前饋層旁掛載極小低秩矩陣來微調新能力。",
+    "def_en": "Freezing a large pretrained backbone and training small low-rank adapter matrices beside its layers.",
+    "int_zh": "不拆整顆引擎，只在關鍵管線加裝外掛晶片，就能讓老車學會新技能。",
+    "int_en": "Adding a lightweight plug-in chip instead of rebuilding the whole engine to teach a model a new skill.",
+    "paper_zh": "JiT-World 在凍結的 MiniMax-H3 權重上掛 rank=128 的 LoRA，只用約 10 萬段追蹤影片就學會聽懂 2D 盒子指令。",
+    "paper_en": "JiT-World attaches rank-128 LoRA adapters to MiniMax-H3 to learn 2D box conditioning from ~100k tracked clips."
+  },
+  "distillation": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "擴散蒸餾（DMD Distillation）",
+    "title_en": "Diffusion Distillation (DMD)",
+    "def_zh": "將原本需要數十步去噪的教師擴散模型，壓縮成只需 1 至 4 步就能出圖的學生模型。",
+    "def_en": "Compressing a slow multi-step teacher diffusion model into a student that generates in 1 to 4 steps.",
+    "int_zh": "把老師傅雕 50 刀的功力濃縮成 4 刀定型，讓串流世界來得及在鏡頭移動時出畫。",
+    "int_en": "Distilling a 50-step craft into 4 sharp strokes so frames arrive fast enough during live exploration.",
+    "paper_zh": "JiT-World 第三階段用 DMD 蒸餾壓到 4 步去噪，在 4 卡上達成每 17 幀區塊約 1.26 秒的閉環串流速度。",
+    "paper_en": "Stage 3 uses DMD distillation to cut inference to 4 steps, reaching ~1.26 s per 17-frame block across 4 GPUs."
+  },
+  "attention-mask": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "區域與時序注意力遮罩（Attention Mask）",
+    "title_en": "Regional & Temporal Attention Mask",
+    "def_zh": "在注意力矩陣中屏蔽不該互相干擾的詞元連線，強制文字只對齊特定畫面區域或單向時間流。",
+    "def_en": "Blocking selected token pairs in attention so text binds only to its target visual patch and history stays causal.",
+    "int_zh": "像劇院裡的聚光燈遮板：讓「紅衣路人」的描述只照在對應盒子上，不把背景樹也染紅。",
+    "int_en": "Like stage-light barn doors keeping a character's text description focused strictly on its own box.",
+    "paper_zh": "JiT-World 用區域遮罩把每個物體文字鎖死在對應 2D 框內，並用時序遮罩禁止歷史區塊偷看未來影格。",
+    "paper_en": "JiT-World binds each entity's text strictly to its overlapping box patches while blocking history tokens from attending forward."
+  },
+  "flow-matching": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "流匹配（Flow Matching）",
+    "title_en": "Flow Matching",
+    "def_zh": "學習一個連續速度場，把隨機高斯雜訊沿著平滑軌跡推成高品質影片或連續機器人動作。",
+    "def_en": "Learning a continuous velocity field that smoothly transports random noise into videos or robot actions.",
+    "int_zh": "像幫雜訊鋪好一條筆直的高速公路，順著箭頭走幾步就能抵達目標動作或畫面。",
+    "int_en": "Like paving a straight highway from random noise to a valid action or video clip in a few smooth steps.",
+    "paper_zh": "JiT-World 第一階段用它訓練影片生成；SFEdit 則直接幫流匹配機器人策略（π0.5）做線上強化學習微調。",
+    "paper_en": "JiT-World uses flow matching in Stage 1 video training, while SFEdit optimizes flow-matching robot policies (pi_0.5) online."
+  },
+  "rl": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "線上強化學習（Online RL）",
+    "title_en": "Online Reinforcement Learning",
+    "def_zh": "讓機器人直接在真實或模擬環境中嘗試動作、依據成敗回報（Q 值）即時修正策略。",
+    "def_en": "Improving a policy through live environment trials using reward and value (Q) feedback.",
+    "int_zh": "不再只背題庫（模仿學習），而是親自上場練投籃、看有沒有進球馬上微調手腕力道。",
+    "int_en": "Moving beyond memorizing demos to taking live shots and adjusting aim immediately from hits or misses.",
+    "paper_zh": "SFEdit 讓凍結的 π0.5 策略在實機線上跑 45 分鐘強化學習，把螺絲分類成功率從 28.9% 拉到 84.4%。",
+    "paper_en": "SFEdit adapts a frozen pi_0.5 policy with 45 minutes of online RL, lifting real-robot Screw Sorting from 28.9% to 84.4%."
+  },
+  "vla": {
+    "cat_zh": "具身大腦與控制",
+    "cat_en": "Embodied Brain & Control",
+    "title_zh": "視覺－語言－動作模型（VLA）",
+    "title_en": "Vision-Language-Action Model (VLA)",
+    "def_zh": "同時接收攝影機畫面與自然語言指令，直接輸出連續機械臂關節或末端動作的一體化策略。",
+    "def_en": "An end-to-end robot policy mapping camera images and language instructions directly to continuous robot actions.",
+    "int_zh": "把看懂照片、聽懂人話跟動手抓東西全裝進同一顆大腦裡。",
+    "int_en": "Putting seeing, reading instructions, and moving the robot arm inside one unified policy.",
+    "paper_zh": "SFEdit 針對預訓練好的流匹配 VLA（π0.5）設計可導引編輯微調，克服直接做線上 RL 容易崩壞或太慢的難題。",
+    "paper_en": "SFEdit fine-tunes a pretrained flow-matching VLA (pi_0.5) via steerable editing without destabilizing its prior."
+  },
+  "slam": {
+    "cat_zh": "3D 空間與視覺表徵",
+    "cat_en": "3D Space & Vision",
+    "title_zh": "協作式同步定位與建圖（C-SLAM）",
+    "title_en": "Cooperative SLAM (C-SLAM)",
+    "def_zh": "讓多台機器人或頭戴裝置一邊各自移動建圖，一邊互相交換資訊拼成同一張全域 3D 地圖。",
+    "def_en": "Multiple robots or headsets building local maps while sharing data to align into one shared global 3D map.",
+    "int_zh": "像四位探險隊員分頭畫迷宮草圖，走到交會口對一下暗號，就把四張圖準確接在一起。",
+    "int_en": "Like four explorers sketching separate maze wings and stitching them together whenever their paths overlap.",
+    "paper_zh": "Coop3rSLAM 捨棄耗頻寬的中央伺服器，用「影子影格」讓多台單目相機去中心化拼圖且誤差更低。",
+    "paper_en": "Coop3rSLAM drops central servers, using peer 'shadow frames' so monocular agents align maps decentrally with less data."
+  },
+  "feed-forward": {
+    "cat_zh": "3D 空間與視覺表徵",
+    "cat_en": "3D Space & Vision",
+    "title_zh": "前饋式 3D 重建先驗（Feed-Forward 3D Prior）",
+    "title_en": "Feed-Forward 3D Reconstruction Prior",
+    "def_zh": "神經網路單次前向推論就直接從雙圖或序列輸出稠密 3D 點圖與相對姿態，無須慢速反覆優化。",
+    "def_en": "A neural model predicting dense 3D pointmaps and relative poses in one forward pass without slow iterative fitting.",
+    "int_zh": "看兩張照片一眼就能估出景深與角度，不必像傳統算法一樣苦找上百個特徵點慢慢算。",
+    "int_en": "Estimating 3D geometry and camera angle in a single glance instead of hunting hundreds of sparse keypoints.",
+    "paper_zh": "Coop3rSLAM 借用 MASt3R-SLAM 的前饋 3D 先驗，讓單目相機在無深度感測器下也能穩健對齊跨機影子影格。",
+    "paper_en": "Coop3rSLAM leverages MASt3R-SLAM's feed-forward 3D priors to relocalize peer monocular shadow frames without stereo."
+  },
+  "quantization": {
+    "cat_zh": "評測與系統工程",
+    "cat_en": "Evaluation & Systems",
+    "title_zh": "有限純量量化（FSQ Quantization）",
+    "title_en": "Finite Scalar Quantization (FSQ)",
+    "def_zh": "將連續高維特徵向量投影並四捨五入到固定的離散整數格點，大幅壓縮傳輸與儲存體積。",
+    "def_en": "Rounding projected continuous feature dimensions onto fixed discrete integer levels to shrink data size.",
+    "int_zh": "把 1024 維高精度浮點數濃縮成 192 位元精簡暗碼，讓無線網路傳得動大模型特徵。",
+    "int_en": "Packing a heavy 1024-D float vector into a tiny 192-bit code so foundation features fit over peer wireless links.",
+    "paper_zh": "Coop3rSLAM 用 64 維 8 階 FSQ 自編碼器壓縮編碼器詞元，把跨機傳輸資料量砍掉 2.7× 至 43.2×。",
+    "paper_en": "Coop3rSLAM uses a 64-D, 8-level FSQ autoencoder to shrink tokens to 192 bits, slashing P2P bandwidth by 2.7x–43.2x."
+  }
+};
+  const visitedTerms = new Set();
+
+  function updateTermProgress() {
+    var total = Object.keys(TERM_DB || {}).length;
+    var el = document.getElementById("term-progress");
+    if (!el || !total) return;
+    var lang = document.documentElement.getAttribute("data-active-lang") || "zh";
+    el.textContent = lang === "en"
+      ? "Checked " + visitedTerms.size + " / " + total + " terms"
+      : "已點閱 " + visitedTerms.size + " / " + total + " 個術語";
+  }
+
+  function openTermSheet(key) {
+    var item = TERM_DB && TERM_DB[key];
+    if (!item) return;
+    var isEn = (document.documentElement.getAttribute("data-active-lang") || "zh") === "en";
+    document.getElementById("ts-cat").textContent = isEn ? item.cat_en : item.cat_zh;
+    document.getElementById("ts-title").textContent = isEn ? item.title_en : item.title_zh;
+    document.getElementById("ts-lbl-def").textContent = isEn ? "1. General Definition (Reusable)" : "1. 通用定義（帶得走）";
+    document.getElementById("ts-def").textContent = isEn ? item.def_en : item.def_zh;
+    document.getElementById("ts-lbl-int").textContent = isEn ? "2. Core Intuition" : "2. 核心直覺（好記憶）";
+    document.getElementById("ts-int").textContent = isEn ? item.int_en : item.int_zh;
+    document.getElementById("ts-lbl-paper").textContent = isEn ? "3. Role in This Paper" : "3. 本篇用法（對號入座）";
+    document.getElementById("ts-paper").textContent = isEn ? item.paper_en : item.paper_zh;
+    document.getElementById("term-backdrop").classList.add("open");
+    visitedTerms.add(key);
+    document.querySelectorAll('button.term[data-term="' + key + '"]').forEach(function (b) { b.classList.add("visited"); });
+    updateTermProgress();
+  }
+
+  function closeTermSheet() {
+    var el = document.getElementById("term-backdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-active-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-Hant-TW" : "en");
+    var bz = document.getElementById("btn-zh"), be = document.getElementById("btn-en");
+    if (bz) bz.classList.toggle("active", lang === "zh");
+    if (be) be.classList.toggle("active", lang === "en");
+    try { localStorage.setItem("daily_paper_lang", lang); } catch (e) {}
+    updateTermProgress();
+  }
+  function openMediaModal(el) {
+    var media = el.querySelector("svg, img");
+    if (!media) return;
+    document.getElementById("svg-modal-content").innerHTML = media.outerHTML;
+    document.getElementById("svg-modal").classList.add("open");
+  }
+  function closeSvgModal() {
+    document.getElementById("svg-modal").classList.remove("open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSvgModal(); closeTermSheet(); }
+  });
+
+  (function init() {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    function syncTheme() { if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "淺色模式" : "深色模式"; }
+    syncTheme();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("thing-theme", next); } catch (e) {}
+        syncTheme();
+      });
+    }
+    try {
+      var savedLang = localStorage.getItem("daily_paper_lang");
+      if (savedLang === "en" || savedLang === "zh") setLang(savedLang);
+    } catch (e) {}
+    document.querySelectorAll(".svg-scroll, .fig-img-wrap").forEach(function (el) {
+      el.addEventListener("click", function () { openMediaModal(el); });
+    });
+    document.querySelectorAll("button.term").forEach(function (b) {
+      b.addEventListener("click", function () { openTermSheet(b.dataset.term); });
+    });
+    updateTermProgress();
+
+    /* ---------- @thing v3 純 CSS 數據圖表渲染器 (.hbar / .dv) ---------- */
+    function n(x) { return parseFloat(x); }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function fmt(v, unit, sign, dec) { var s = isNaN(dec) ? (Math.round(v * 100) / 100).toString() : v.toFixed(dec); if (sign && v > 0) s = "+" + s; return s + (unit || ""); }
+
+    document.querySelectorAll(".hbar").forEach(function (box) {
+      var max = n(box.dataset.max), unit = box.dataset.unit || "", dec = parseInt(box.dataset.decimals, 10);
+      box.querySelectorAll(".hb-row").forEach(function (r) {
+        var v = n(r.dataset.value); r.textContent = "";
+        r.appendChild(mk("span", null, r.dataset.label));
+        var t = mk("span", "t"), i = mk("i"); i.style.width = Math.min(v / max * 100, 100) + "%"; t.appendChild(i); r.appendChild(t);
+        r.appendChild(mk("span", "v", r.dataset.text || fmt(v, unit, false, dec)));
+      });
+    });
+
+    document.querySelectorAll(".dv").forEach(function (box) {
+      var min = n(box.dataset.min), max = n(box.dataset.max), span = max - min, unit = box.dataset.unit || "";
+      var zero = (0 - min) / span * 100;
+      box.querySelectorAll(".dv-row").forEach(function (r) {
+        var v = n(r.dataset.value), w = Math.abs(v) / span * 100, dir = v >= 0 ? "up" : "down";
+        var track = mk("span", "dv-track"), bar = mk("i", "dv-bar " + (r.dataset.tone === "ref" ? "ref" : dir)), z = mk("i", "dv-zero");
+        bar.style.width = w + "%"; bar.style.left = (v >= 0 ? zero : zero - w) + "%"; z.style.left = zero + "%";
+        track.appendChild(bar); track.appendChild(z);
+        r.textContent = ""; r.appendChild(mk("span", "dv-label", r.dataset.label)); r.appendChild(track);
+        r.appendChild(mk("span", "dv-val " + (r.dataset.tone === "ref" ? "" : dir), r.dataset.text || fmt(v, unit, true, parseInt(box.dataset.decimals, 10))));
+      });
+    });
+
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    });
+  })();
+</script>
+</body>
+</html>
