@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-active-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>LaDrive (2026-12-20) - Daily Paper Digest</title>
+  <script>
+    (function () {
+      var t = null;
+      var q = /[?&]theme=(light|dark)/.exec(location.search);
+      if (q) t = q[1]; else try { t = localStorage.getItem("thing-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    /* ---------- @thing v3 Tokens（低飽和莫蘭迪配色；淺色＝暖紙白底＋近黑字，深色＝純黑底＋白字） ---------- */
+    :root {
+      --bg: #faf8f5; --paper: #ffffff; --ink: #24211e; --ink-2: #45413c; --ink-3: #6f6962;
+      --line: rgba(36, 33, 30, 0.13); --track: #ebe8e3; --shadow: rgba(36, 33, 30, 0.16);
+      --accent: #4d6b80; --accent-soft: #edf1f4;
+      --alarm: #a14a41; --alarm-soft: #f6eae7;
+      --caution: #87652f; --caution-soft: #f5efe3;
+      --up: #a8534a; --down: #45705a; --neutral: #a7a29b;
+      --sA: #5f7f94; --sB: #977850; --sC: #7d6d8c; --sD: #6a785f;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000; --paper: #0f0f0f; --ink: #ffffff; --ink-2: #f4f2ee; --ink-3: #aca69d;
+      --line: rgba(243, 240, 234, 0.18); --track: #1f1f1f; --shadow: rgba(243, 240, 234, 0.14);
+      --accent: #a3bccd; --accent-soft: #141c22;
+      --alarm: #e0958c; --alarm-soft: #2a1715;
+      --caution: #d7b487; --caution-soft: #261e14;
+      --up: #e2968d; --down: #97c3a3; --neutral: #8f8a84;
+      --sA: #9fb5c4; --sB: #d3b58f; --sC: #b9a8c5; --sD: #adb99f;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.75; overflow-wrap: anywhere;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    article { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    @media (min-width: 640px) { article { padding: 44px 32px 80px; } body { font-size: 17px; } }
+
+    h1, h1.paper-title { font-size: 1.375rem; line-height: 1.45; margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+    @media (min-width: 640px) { h1, h1.paper-title { font-size: 1.9rem; } h2 { font-size: 1.3rem; } }
+    h2 {
+      font-size: 1.125rem; line-height: 1.45; margin: 52px 0 12px; padding-top: 20px;
+      border-top: 2px solid var(--ink); scroll-margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    }
+    h2 .track { display: block; width: 100%; font-size: 0.74rem; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 700; }
+    .read-time { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    h3 { font-size: 1rem; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    strong { font-weight: 700; }
+    .up { color: var(--up); } .down { color: var(--down); } .alarm { color: var(--alarm); } .hl { color: var(--accent); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-3); font-size: 0.86rem; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.82em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+    /* ---------- Topbar（日期｜語言切換｜深淺色切換） ---------- */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+    .topbar .meta { font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
+    .topbar-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 11px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .theme-btn { flex: none; font: inherit; font-size: 0.78rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+    /* ---------- Header & Meta ---------- */
+    .kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .deck, .paper-subtitle { font-size: 1.02rem; color: var(--ink-2); line-height: 1.7; margin: 0 0 12px; }
+    .byline, .authors { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 14px; }
+    .byline b { color: var(--ink-2); font-weight: 600; }
+    .meta-badges, .resource-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip, .badge { display: inline-block; font-size: 0.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+    .chip.ok, .badge.teal { color: var(--accent); border-color: var(--accent); }
+    .chip.warn, .badge.amber { color: var(--caution); border-color: var(--caution); }
+    .chip.bad { color: var(--alarm); border-color: var(--alarm); }
+    .resource-links a { font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 版面原則（v3）：只有 .lead 與 .conclusion 加框；其餘細線區隔 ---------- */
+    .lead { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px 16px 4px; margin-bottom: 14px; }
+    .lead .lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .lead .headline { font-size: 1.12rem; font-weight: 400; line-height: 1.65; margin-bottom: 10px; }
+
+    .conclusion { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 4px; margin-top: 14px; }
+    .conclusion .qa { margin-bottom: 12px; }
+    .conclusion .qa .q { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+    .conclusion .qa .a { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.65; margin: 2px 0 4px; }
+
+    .takeaway { font-size: 1.05rem; font-weight: 400; line-height: 1.7; margin: 4px 0 18px; }
+    @media (min-width: 640px) { .takeaway { font-size: 1.14rem; } }
+    .takeaway::before { content: "重點"; display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+    html[data-active-lang="en"] .takeaway::before { content: "TAKEAWAY"; }
+    :is(.takeaway, .headline, .qa .a) strong { font-weight: 700; }
+    :is(.takeaway, .headline, .qa .a) .n { font-size: 1.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-bottom: 6px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { border-top: 1px solid var(--line); padding: 12px 0; }
+    .kpi .k { font-size: 0.78rem; color: var(--ink-2); line-height: 1.45; }
+    .kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 4px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi .v.acc { color: var(--accent); }
+    .kpi .s { font-size: 0.76rem; color: var(--ink-3); line-height: 1.5; }
+
+    /* ---------- 行內三段式術語卡（中上方懸浮，避開底部握持與頂部系統按鈕） ---------- */
+    .term-banner {
+      background: var(--paper); border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin: 12px 0 6px; font-size: 0.85rem; color: var(--ink-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-banner strong { color: var(--accent); }
+    .term-progress { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+    button.term {
+      display: inline; font: inherit; color: var(--ink); background: transparent;
+      border: none; border-bottom: 1.8px dotted var(--accent); padding: 0 2px; margin: 0 1px;
+      cursor: pointer; border-radius: 3px; transition: background 0.15s, color 0.15s;
+      font-weight: 600;
+    }
+    button.term:hover, button.term:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+    button.term.visited { border-bottom-style: solid; border-bottom-color: var(--down); }
+
+    .term-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px);
+      align-items: flex-start; justify-content: center;
+      padding: max(76px, 11vh) 14px 24px;
+    }
+    @media (min-width: 640px) { .term-backdrop { padding-top: 14vh; } }
+    .term-backdrop.open { display: flex; }
+    .term-sheet {
+      width: 100%; max-width: 540px; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 40px var(--shadow); max-height: 68vh; overflow-y: auto;
+    }
+    .term-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .term-sheet-cat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .term-sheet-title { font-size: 1.12rem; font-weight: 700; margin: 2px 0 0; line-height: 1.35; }
+    .term-sheet-close {
+      flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .term-row { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .term-row-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .term-row p { margin: 0 0 6px; font-size: 0.93rem; line-height: 1.65; color: var(--ink-2); }
+    .term-row.paper-role .term-row-lbl { color: var(--caution); }
+
+    /* ---------- 步驟拆解清單、進階細節折疊、看圖導覽、讀後 3 題檢核 ---------- */
+    .step-list { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .step-list li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--line); margin: 0; }
+    .step-list li:last-child { border-bottom: 1px solid var(--line); }
+    .step-num {
+      position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    details.deep-dive {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+      padding: 10px 14px; margin: 12px 0 18px;
+    }
+    details.deep-dive summary { cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    details.deep-dive[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+    .fig-guide {
+      margin: 10px 0 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+      font-size: 0.86rem; color: var(--ink-2);
+    }
+    .fig-guide strong { color: var(--accent); }
+    .fig-guide ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .fig-guide li { margin-bottom: 4px; }
+
+    .quiz-box { margin: 14px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+    details.quiz-card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+      padding: 12px 15px;
+    }
+    details.quiz-card[open] { border-color: var(--accent); }
+    details.quiz-card summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    details.quiz-card summary::-webkit-details-marker { display: none; }
+    details.quiz-card summary::after {
+      content: "看解答"; flex: none; font-size: 0.74rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+    }
+    html[data-active-lang="en"] details.quiz-card summary::after { content: "Answer"; }
+    details.quiz-card[open] summary::after { content: "收起"; }
+    html[data-active-lang="en"] details.quiz-card[open] summary::after { content: "Hide"; }
+    .quiz-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--ink-2); line-height: 1.68;
+    }
+    .quiz-ans strong { color: var(--accent); }
+
+    /* ---------- Selection Note / Audit & Jump Nav ---------- */
+    details.audit, .selection-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-2); }
+    details.audit summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .nav, .toc-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 6px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar, .toc-bar::-webkit-scrollbar { display: none; }
+    .nav a, .toc-bar a { flex: 0 0 auto; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .nav a.primary, .toc-bar a.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .card { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .card.steel { border-top: 1.5px dashed var(--ink-3); border-bottom: 1.5px dashed var(--ink-3); }
+    .callout { border-top: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 0 12px 14px; margin: 18px 0; }
+    .callout.amber { border-left-color: var(--caution); }
+    .callout.alarm { border-left-color: var(--alarm); }
+    .callout-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .callout.amber .callout-title { color: var(--caution); }
+    .callout.alarm .callout-title { color: var(--alarm); }
+
+    .two { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @media (min-width: 600px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two .card h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .two .card.rec h4 { color: var(--accent); }
+
+    .quick-read-card { border-top: 2px solid var(--ink); padding: 20px 0 8px; margin-top: 36px; }
+    .quick-read-card.trend { border-top-color: var(--caution); }
+    .quick-read-card h3.qr-title { font-size: 1.15rem; margin: 8px 0 8px; color: var(--ink); }
+    .quick-read-card p.qr-hook { font-size: 0.98rem; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6; }
+
+    /* ---------- SVG 機制圖與原文截圖（與 @thing 莫蘭迪色系及深淺色同步） ---------- */
+    .figure-card, .chart { border-top: 1px solid var(--line); padding: 16px 0 14px; margin: 18px 0; }
+    .fig-title { font-weight: 700; line-height: 1.5; margin-bottom: 2px; }
+    .fig-sub { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 12px; }
+    .src-line, .figure-caption { font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); line-height: 1.6; }
+
+    .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; cursor: zoom-in; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .svg-scroll svg { width: 100%; height: auto; display: block; color: var(--ink); }
+    /* 原文圖片安全暖白相框：深色模式下不反白刺眼、不套 invert 避免彩圖色偏 */
+    .fig-img-wrap { width: 100%; cursor: zoom-in; background: #f7f5f0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .fig-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+    /* 給 SVG 內元素使用的莫蘭迪共用 class，確保淺/深色切換自動對齊 */
+    svg .svg-bg { fill: var(--paper); }
+    svg .svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.4; }
+    svg .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+    svg .svg-box-caution { fill: var(--caution-soft); stroke: var(--caution); stroke-width: 1.4; }
+    svg .svg-box-alarm { fill: var(--alarm-soft); stroke: var(--alarm); stroke-width: 1.4; }
+    svg .svg-text { fill: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-muted { fill: var(--ink-3); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-accent { fill: var(--accent); }
+    svg .svg-arrow { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+    svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+
+    .svg-hint { display: none; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .fig-img-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .svg-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); padding: 18px; align-items: center; justify-content: center; }
+    .svg-modal.open { display: flex; }
+    .svg-modal-inner { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 1080px; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px; position: relative; }
+    .svg-modal-close { position: sticky; top: 0; float: right; background: var(--ink); color: var(--bg); border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 2; }
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+    .svg-modal-content img { max-width: 100%; height: auto; display: block; margin: 10px auto 0; background: #f7f5f0; padding: 8px; border-radius: 8px; }
+
+    /* ---------- 數據圖表模組（@thing v3：.dv / .hbar / .dl / table.cmp / .xscroll） ---------- */
+    .dv-row, .dv-axis { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; font-size: 0.86rem; margin-bottom: 8px; }
+    .dv-label { font-weight: 600; line-height: 1.3; }
+    .dv-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .dv-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .dv-bar.up { background: var(--up); } .dv-bar.down { background: var(--down); } .dv-bar.ref { background: var(--neutral); }
+    .dv-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+    .dv-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+    .hb-row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; margin-bottom: 8px; }
+    .hb-row .t { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .hb-row .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--neutral); }
+    .hb-row.em { font-weight: 700; } .hb-row.em .t i { background: var(--accent); }
+    .hb-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .hb-row.em .v { color: var(--accent); }
+
+    .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    @media (min-width: 640px) { .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dlc { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .dlc .k { font-size: 0.78rem; color: var(--ink-2); }
+    .dlc .v { font-size: 1.4rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dlc .p { font-size: 0.78rem; color: var(--ink-2); }
+
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    table.cmp th { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-align: right; padding: 0 0 6px 6px; border-bottom: 2px solid var(--ink); }
+    table.cmp th:first-child { text-align: left; padding-left: 0; }
+    table.cmp td { padding: 9px 0 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.cmp td:first-child { text-align: left; white-space: normal; color: var(--ink-2); font-size: 0.86rem; padding-left: 0; padding-right: 8px; }
+    table.cmp tr.ref td:first-child, table.cmp tr.highlight-row td:first-child { color: var(--accent); font-weight: 700; }
+
+    .xscroll { position: relative; }
+    .xscroll > .xs-in { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.xt { border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+    table.xt th, table.xt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    table.xt th { font-size: 0.74rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    table.xt th:first-child, table.xt td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; font-weight: 700; padding-left: 0; }
+
+    /* ---------- 數學公式（極簡印刷風） ---------- */
+    .formula-box { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+    .formula-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .math-eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif; font-size: 1.12rem; line-height: 1.5; color: var(--ink); overflow-x: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
+    .math-var { font-style: italic; } .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; } .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    /* ---------- Glossary & Closing ---------- */
+    dl.gloss { margin: 0; }
+    dl.gloss dt { font-weight: 700; margin-top: 10px; color: var(--ink); }
+    dl.gloss dd { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+    details.fold { border-top: 1px solid var(--line); padding: 12px 0; }
+    details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+    details.fold summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+
+    /* ---------- v2 新增 3 個極簡結構槽（零外框，延續 @thing v3 莫蘭迪細線美學） ---------- */
+    .breath {
+      margin: 22px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--ink);
+      font-size: 1.04rem; font-weight: 700; line-height: 1.55; color: var(--ink);
+    }
+    .counter-beat {
+      margin: 18px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--alarm); background: var(--alarm-soft); border-radius: 0 8px 8px 0;
+      font-size: 0.93rem; color: var(--ink-2);
+    }
+    .counter-beat .cb-lbl {
+      display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--alarm); margin-bottom: 3px;
+    }
+    .triad { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 24px 0 16px; }
+    .triad-head { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .triad dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 0 0 8px; font-size: 0.93rem; }
+    .triad dt { font-weight: 700; color: var(--ink-2); }
+    .triad dd { margin: 0; color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.02rem; }
+    }
+    @media print {
+      .topbar-controls, .nav, .toc-bar, .svg-hint, .fig-img-hint, .svg-modal, .term-backdrop, .term-banner { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<article>
+  <div class="topbar">
+    <div class="meta">2026-12-20｜Daily Paper Digest · Robotics &amp; CV</div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </div>
+  </div>
+
+  
+  <div class="kicker">2026-12-20 · SUNDAY DIGEST · ROBOTICS &amp; COMPUTER VISION</div>
+  <h1 class="paper-title" data-lang="zh">端到端自駕不必堆感測器！LaDrive 單鏡頭勝 4 鏡頭</h1>
+  <h1 class="paper-title" data-lang="en">Simpler E2E Driving: LaDrive Beats 4-Cam Baselines with 1 Camera</h1>
+  <p class="paper-subtitle" data-lang="zh">免標註、免光達、單前視鏡頭加凍結視覺模型拿下 NAVSIM 91.3；加映 AAAI 2027 動作頭與 4,921 集表徵反轉審計。</p>
+  <p class="paper-subtitle" data-lang="en">Single front camera + frozen VFM hits 91.3 NAVSIM with zero labels—plus AAAI 2027 ADAPT-M and a 4,921-episode vision-teacher audit.</p>
+
+  <div class="byline">
+    <span><b>深度主讀</b> LaDrive (valeo.ai &amp; Athena RC)</span>
+    <span><b>前沿快讀</b> ADAPT-M (AAAI 2027, Rutgers &amp; SHAIL) · Knowing Is Not Acting (SJTU)</span>
+    <span><b>閱讀量</b> 約 16–20 分鐘</span>
+  </div>
+
+  <div class="meta-badges">
+    <span class="chip ok">主讀開源 Apache-2.0（含 3 組 HF 權重）</span>
+    <span class="chip ok">~0.4B 可訓練參數 · 單前鏡頭</span>
+    <span class="chip warn">雙語切換 · 12 互動術語卡</span>
+  </div>
+
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2612.25437" target="_blank" rel="noopener">Paper A · arXiv</a>
+    <a href="https://github.com/Sta8is/LaDrive" target="_blank" rel="noopener">GitHub (LaDrive)</a>
+    <a href="https://huggingface.co/collections/Sta8is/ladrive" target="_blank" rel="noopener">HF Weights</a>
+    <a href="https://arxiv.org/abs/2612.25728" target="_blank" rel="noopener">Paper B · ADAPT-M</a>
+    <a href="https://ru-arcl.github.io/ADAPT-M/" target="_blank" rel="noopener">ADAPT-M Project</a>
+    <a href="https://arxiv.org/abs/2612.26909" target="_blank" rel="noopener">Paper C · Knowing Is Not Acting</a>
+  </div>
+
+  <!-- 0. 三層座標導覽 -->
+  <div class="lead">
+    <span class="lbl" data-lang="zh">今日三層座標導覽（Global Map）</span>
+    <span class="lbl" data-lang="en">Today's 3-Layer Robot Stack Map</span>
+    <p class="headline" data-lang="zh">今天三篇串起同一條主線——<strong>「視覺表徵怎麼接上動作才不會幫倒忙」</strong>：自駕大腦 <strong>LaDrive</strong> 鎖死視覺模型改塑形詞元器；機械臂動作頭 <strong>ADAPT-M</strong> 讓快又穩的 CVAE 翻身；評測審計 <strong>Knowing Is Not Acting</strong> 戳破「線性探針高分＝閉環更強」的迷思。</p>
+    <p class="headline" data-lang="en">All three papers ask <strong>how vision should meet action without backfiring</strong>: <strong>LaDrive</strong> freezes VFMs and shapes a compact tokenizer for driving; <strong>ADAPT-M</strong> revives fast CVAE action heads; <strong>Knowing Is Not Acting</strong> exposes when better visual probes actually hurt closed-loop control.</p>
+  </div>
+
+  <div class="term-banner">
+    <span data-lang="zh">點選文中 <strong>底線術語</strong> 可開三段式小卡（通用定義 → 核心直覺 → 本篇用法）。</span>
+    <span data-lang="en">Tap any <strong>underlined term</strong> for a 3-part card (General Def → Intuition → Role Here).</span>
+    <span class="term-progress" id="term-progress">已點閱 0 / 12 個術語</span>
+  </div>
+
+  <details class="audit">
+    <summary data-lang="zh">📋 今日初篩與決選說明（週日雙窗＋HF Daily＋遺珠池 100 分制決選）</summary>
+    <summary data-lang="en">📋 Today's Screening &amp; Selection Note (Sunday Pool + HF Daily + 100-Pt Rubric)</summary>
+    <div style="margin-top:8px;" data-lang="zh">
+      <p><strong>篩選路徑：</strong>排除 35 篇已讀紀錄後，整合 HF Daily Papers（12/12–12/18）新挖掘的開源項目（LaDrive、Pelican-Sim 2.0、ScaleMore、MobileRUA）與 <code>paper_pool</code> 活躍候選，依 100 分制錨定量表與週日規則（21 天內快讀遺珠）決選。</p>
+      <ul>
+        <li><strong>為何選 LaDrive（91/100）當主讀？</strong>12/15 新鮮釋出、Apache-2.0 程式碼與 3 組 HF 權重完整可跑，僅約 0.4B 可訓練參數＋單前鏡頭，比 34B 巨無霸更貼近實驗室可復現門檻。</li>
+        <li><strong>為何順延這 3 篇高分遺珠？</strong>① <strong>Xiaomi-Robotics-U1（88 分）</strong>需 34B／68 GB bf16 顯存且發布較早（12/01）；② <strong>Reins（86 分）</strong>仰賴閉源 API 且非即時；③ <strong>Pelican-Sim 2.0（83 分）</strong>程式碼與權重尚處「will release」未過主讀可復現門檻（R≥12），皆保留在 <code>paper_pool</code> 追蹤。</li>
+      </ul>
+    </div>
+    <div style="margin-top:8px;" data-lang="en">
+      <p><strong>Screening path:</strong> Excluded 35 read papers, combined newly surfaced Dec 12–18 HF Daily Papers (LaDrive, Pelican-Sim 2.0, ScaleMore, MobileRUA) with active <code>paper_pool</code> entries under the 100-pt rubric and Sunday 21-day quick-read rule.</p>
+      <ul>
+        <li><strong>Why LaDrive (91/100)?</strong> Fresh Dec 15 release with verified Apache-2.0 code + 3 HF checkpoints and a lean ~0.4B trainable single-camera design.</li>
+        <li><strong>Notable deferrals:</strong> Xiaomi-Robotics-U1 (88, heavy 34B/68GB footprint), Reins (86, non-real-time proprietary APIs), and Pelican-Sim 2.0 (83, code/weights still "will release", below R≥12 gate).</li>
+      </ul>
+    </div>
+  </details>
+
+  <nav class="nav" aria-label="Jump links">
+    <a class="primary" href="#sec-a">主讀｜LaDrive</a>
+    <a href="#sec-a-method">三段拆解</a>
+    <a href="#sec-a-exp">閉環與消融</a>
+    <a href="#sec-b">快讀 1｜ADAPT-M</a>
+    <a href="#sec-c">快讀 2｜Knowing Is Not Acting</a>
+    <a href="#sec-quiz">3 題主動回憶</a>
+  </nav>
+
+  <!-- ==================== PAPER A: DEEP READ ==================== -->
+  <h2 id="sec-a">
+    <span class="track">DEEP READ · 9–10 MIN · SCORE 91/100 · arXiv:2612.25437</span>
+    <span data-lang="zh">主讀｜LaDrive：單鏡頭＋凍結視覺模型，把端到端自駕變極簡</span>
+    <span data-lang="en">Deep Read | LaDrive: Single-Camera Frozen-VFM World-Action Driving</span>
+    <span class="read-time">9–10 min</span>
+  </h2>
+
+  <p class="takeaway" data-lang="zh">大家以為端到端自駕非得堆滿多鏡頭、光達、感知標註，甚至把影片模型重訓成像素生成器。valeo.ai 團隊反其道而行：只用<strong>一顆前視鏡頭</strong>配<strong>原裝不動的通用視覺模型</strong>，把功夫全花在「聯合塑形潛空間詞元器」，零樣本閉環竟在 HUGSIM（<span class="n">48.6</span> vs <span class="n">44.7</span>）與 AlpaSim（<span class="n">52.4</span> vs <span class="n">34.4</span>）全面輾壓 4 鏡頭基線！</p>
+  <p class="takeaway" data-lang="en">Most end-to-end driving stacks pile on multi-camera rigs, perception labels, or pixel-rendering video models. valeo.ai strips it down to <strong>one front camera</strong> and a <strong>frozen general VFM</strong>—shaping only a compact latent tokenizer—and beats a 4-camera WA-JEPA baseline zero-shot on HUGSIM (<span class="n">48.6</span> vs <span class="n">44.7</span>) and AlpaSim Physical AI (<span class="n">52.4</span> vs <span class="n">34.4</span>).</p>
+
+  <div class="kpis">
+    <div class="kpi">
+      <div class="k" data-lang="zh">NAVSIM v2 (navtest)</div>
+      <div class="k" data-lang="en">NAVSIM v2 (navtest)</div>
+      <div class="v acc">91.3</div>
+      <div class="s" data-lang="zh">±0.1 EPDMS（3 種子・純單鏡頭）</div>
+      <div class="s" data-lang="en">±0.1 EPDMS (3 seeds, 1 cam)</div>
+    </div>
+    <div class="kpi">
+      <div class="k" data-lang="zh">HUGSIM 零樣本閉環</div>
+      <div class="k" data-lang="en">HUGSIM Zero-Shot</div>
+      <div class="v acc">48.6</div>
+      <div class="s" data-lang="zh">436 景勝 4 鏡頭 WA-JEPA 44.7</div>
+      <div class="s" data-lang="en">436 scenes vs 4-cam 44.7</div>
+    </div>
+    <div class="kpi">
+      <div class="k" data-lang="zh">AlpaSim 零樣本／加訓</div>
+      <div class="k" data-lang="en">AlpaSim Zero-Shot / +</div>
+      <div class="v">52.4 / 61.8</div>
+      <div class="s" data-lang="zh">對比 4 鏡頭 WA-JEPA 34.4</div>
+      <div class="s" data-lang="en">vs 4-cam WA-JEPA 34.4</div>
+    </div>
+    <div class="kpi">
+      <div class="k" data-lang="zh">可訓練模型體量</div>
+      <div class="k" data-lang="en">Trainable Params</div>
+      <div class="v">~0.4B</div>
+      <div class="s" data-lang="zh">不含凍結 VFM · 免感知標註</div>
+      <div class="s" data-lang="en">Excl. frozen VFM · 0 labels</div>
+    </div>
+  </div>
+
+  <!-- Problem + Global Map Paradigm Table -->
+  <h3 data-lang="zh">為什麼原本的「世界－動作自駕模型」不是太重，就是看錯重點？</h3>
+  <h3 data-lang="en">Why Existing Driving World-Action Models Either Bloat Compute or Miss Planning</h3>
+
+  <p data-lang="zh">近年自駕界流行 <button class="term" type="button" data-term="world-model">世界－動作模型（WAM）</button>，想讓車子一邊預測未來路況、一邊吐出方向盤軌跡。但第一條路是直接拿「畫像素用的影片模型潛空間」來預測，結果模型花九成力氣猜樹葉跟雲朵怎麼動，根本沒對焦在車道與行人。</p>
+  <p data-lang="en">Modern driving <button class="term" type="button" data-term="world-model">World-Action Models</button> predict future scenes alongside trajectories. Yet predicting inside a pixel-video generator's latent space wastes capacity on leaves and clouds instead of traffic geometry.</p>
+
+  <p data-lang="zh">第二條路（如 WA-JEPA）改用較有語意的通用視覺特徵，卻又配了 4 顆鏡頭並拿海量駕駛影片去微調視覺主幹。LaDrive 拋出一個超狠的假設：<strong>如果通用視覺模型本來就夠強，我們根本不該微調它，只要在它後面加一個「聽得懂開車的壓縮詞元器」呢？</strong></p>
+  <p data-lang="en">The second path (e.g., WA-JEPA) uses semantic vision features but adds 4 cameras and driving-video backbone pretraining. LaDrive asks: <strong>what if we leave the general vision backbone frozen and only shape a compact planning-aware tokenizer on top?</strong></p>
+
+  <table class="cmp">
+    <thead>
+      <tr>
+        <th data-lang="zh">端到端自駕路線</th>
+        <th data-lang="en">E2E Driving Paradigm</th>
+        <th data-lang="zh">輸入與標註需求</th>
+        <th data-lang="en">Sensors &amp; Labels</th>
+        <th data-lang="zh">潛空間特性</th>
+        <th data-lang="en">Latent Space</th>
+        <th data-lang="zh">跨模擬器泛化</th>
+        <th data-lang="en">Sim Transfer</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>像素影片型 WAM</td>
+        <td>多鏡頭／高算力影片生成</td>
+        <td>偏向像素重建，浪費算力</td>
+        <td>易受畫面風格漂移影響</td>
+      </tr>
+      <tr>
+        <td>駕駛微調 JEPA (WA-JEPA)</td>
+        <td>4 鏡頭＋駕駛影片預訓練</td>
+        <td>語意較佳，但對齊駕駛域</td>
+        <td>HUGSIM 44.7 / AlpaSim 34.4</td>
+      </tr>
+      <tr class="ref">
+        <td>LaDrive（極簡單鏡頭 WAM）</td>
+        <td>僅 1 前鏡頭・零感知標註</td>
+        <td>凍結 VFM＋三路梯度詞元器</td>
+        <td>HUGSIM 48.6 / AlpaSim 52.4</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- Fact-Check Triad Callout -->
+  <div class="callout">
+    <div class="callout-title" data-lang="zh">🔍 三欄查核（Fact-Check Triad：作者宣稱 vs. 實驗實證 vs. 工程解讀）</div>
+    <div class="callout-title" data-lang="en">🔍 Fact-Check Triad (Claims vs. Direct Evidence vs. Engineering Read)</div>
+    <ul data-lang="zh" style="margin-bottom:0;">
+      <li><strong>作者宣稱：</strong>不需要感知標註、規劃分數監督、路線圖或多鏡頭，僅靠單鏡頭凍結 VFM 與聯合塑形詞元器就能在閉環駕駛全面擊敗複雜基線。</li>
+      <li><strong>實驗實證：</strong>3 種子實測確認 NAVSIM v1 <strong>91.1±0.1 PDMS</strong>、v2 <strong>91.3±0.1 EPDMS</strong>；HUGSIM 零樣本 <strong>48.6±1.2</strong> 勝 4 鏡頭 WA-JEPA（44.7）；AlpaSim Physical AI 零樣本 <strong>52.4±1.0</strong> 勝 34.4。<em>但必須嚴格區分：最高分 61.8 是加訓了 PhysicalAI-AV 資料的 <code>LaDrive+</code>（單次運行），非零樣本；且在困難場景 <code>navhard</code> 僅 36.0–37.4，作者也承認落後有規劃分數監督的方法。</em></li>
+      <li><strong>工程解讀：</strong>這套極簡管線大幅降低訓練與跨資料集遷移門檻（僅 ~0.4B 可訓練參數、Apache-2.0 開源），但單前視鏡頭的物理盲區與「無路線指令」設計，決定了它現階段是強大研究基線，尚無法直接處理無保護左轉或真實上路。</li>
+    </ul>
+    <ul data-lang="en" style="margin-bottom:0;">
+      <li><strong>Authors' Claim:</strong> Without perception labels, planning-score supervision, route inputs, or multi-cam rigs, a single-camera frozen-VFM tokenizer beats complex closed-loop baselines.</li>
+      <li><strong>Direct Evidence:</strong> 3-seed runs confirm NAVSIM v1 <strong>91.1±0.1 PDMS</strong>, v2 <strong>91.3±0.1 EPDMS</strong>, zero-shot HUGSIM <strong>48.6±1.2</strong> (vs 4-cam WA-JEPA 44.7), and zero-shot AlpaSim Physical AI <strong>52.4±1.0</strong> (vs 34.4). <em>Crucially, 61.8 comes from single-run <code>LaDrive+</code> with extra PhysicalAI-AV data (not zero-shot), and <code>navhard</code> sits at 36.0–37.4 behind score-supervised methods.</em></li>
+      <li><strong>Engineering Read:</strong> A clean ~0.4B Apache-2.0 baseline with strong simulator transfer, yet single-camera blind spots, missing route conditioning, and zero on-road vehicle tests keep it strictly a research foundation for now.</li>
+    </ul>
+  </div>
+
+  <p class="breath" data-lang="zh">既然不靠多鏡頭也不靠標註，它憑什麼開得比別人穩？</p>
+  <p class="breath" data-lang="en">No LiDAR, no labels, one camera—so where does the performance actually come from?</p>
+
+  <!-- Method Pipeline -->
+  <h3 id="sec-a-method" data-lang="zh">核心機制：三段管線，把「看懂世界」翻譯成「懂開車的潛空間」</h3>
+  <h3 data-lang="en">Core Pipeline: 3 Stages Turning General Vision into Planning Latents</h3>
+
+  <ul class="step-list" data-lang="zh">
+    <li>
+      <span class="step-num">1</span>
+      <strong>直接請老師傅當眼睛，絕不重訓（<button class="term" type="button" data-term="frozen-backbone">凍結 VFM</button>）：</strong>針對駕駛資料微調視覺主幹常會害模型過擬合單一資料集。LaDrive 直接凍結通用視覺模型 <strong>DINOv2 ViT-B/14</strong>（抽第 2、5、8、11 層）或 <strong>V-JEPA 2.1 ViT-L/16</strong>（抽第 5、11、17、23 層），從單顆前視鏡頭提取多層拼接語意特徵。消融實測證明：保持 V-JEPA 原裝凍結在 HUGSIM 拿到 <strong>47.4 分</strong>，反比先做駕駛影片微調的 41.5 分高出 <strong>+5.9 分</strong>！
+    </li>
+    <li>
+      <span class="step-num">2</span>
+      <strong>配一位懂開車的速記員（<button class="term" type="button" data-term="tokenizer">可學習特徵詞元器</button>）：</strong>原裝 VFM 特徵維度太高，且原本沒考慮過開車規劃。LaDrive 接上一個小型 Transformer 自編碼器，把每個 patch 壓縮到 <strong>256 維</strong>，並在訓練時同時把「未來場景預測、未來動作規劃、VFM 特徵重建」<strong>三路梯度一起回傳塑形</strong>。這讓潛空間既保留通用語意又專注動態規劃——抽掉聯合塑形只做場景壓縮，HUGSIM 直接暴跌 <strong>9.1 分</strong>（45.7 → 36.6）！
+    </li>
+    <li>
+      <span class="step-num">3</span>
+      <strong>單一 12 層大腦一次吐出未來與軌跡（<button class="term" type="button" data-term="dit">時空 DiT</button>＋<button class="term" type="button" data-term="flow-matching">流匹配</button>）：</strong>把過去特徵詞元與自車狀態餵進一顆 <strong>12 層、寬度 1152（約 0.4B 可訓練參數）</strong>的時空擴散 Transformer。它用流匹配從純雜訊聯合去噪「未來場景潛碼」與「未來自車位移增量」，完全不浪費算力畫出彩色像素影片，推論時單次前向累加位移就直接輸出未來 <strong>4 秒行車軌跡</strong>。
+    </li>
+  </ul>
+
+  <ul class="step-list" data-lang="en">
+    <li>
+      <span class="step-num">1</span>
+      <strong>Keep the Veteran Eyes Frozen (<button class="term" type="button" data-term="frozen-backbone">Frozen VFM</button>):</strong> Pretraining a vision backbone on driving video can overfit one domain. LaDrive freezes general <strong>DINOv2 ViT-B/14</strong> (layers 2, 5, 8, 11) or <strong>V-JEPA 2.1 ViT-L/16</strong> (layers 5, 11, 17, 23) on a single front camera. Freezing beats driving-adapted V-JEPA by <strong>+5.9 pts</strong> on HUGSIM (47.4 vs 41.5).
+    </li>
+    <li>
+      <span class="step-num">2</span>
+      <strong>Add a Planning-Aware Note-Taker (<button class="term" type="button" data-term="tokenizer">Learnable Feature Tokenizer</button>):</strong> Raw VFM features are bulky and planning-agnostic. A small Transformer autoencoder compresses patches to <strong>256 channels</strong> while backpropagating <strong>three joint losses</strong> (future latent forecast + ego action + VFM reconstruction). Removing joint shaping drops HUGSIM by <strong>9.1 pts</strong> (45.7 → 36.6).
+    </li>
+    <li>
+      <span class="step-num">3</span>
+      <strong>One 12-Block DiT Predicts World &amp; Path Together (<button class="term" type="button" data-term="dit">Spatiotemporal DiT</button> + <button class="term" type="button" data-term="flow-matching">Flow Matching</button>):</strong> Conditioned on ego status, a single <strong>12-block, width-1152 DiT (~0.4B trainable)</strong> jointly denoises future scene latents and ego motion deltas from noise via flow matching—skipping pixel generation to output a <strong>4-second trajectory</strong> in one forward pass.
+    </li>
+  </ul>
+
+  <!-- SVG Figure 1 -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 1｜LaDrive 極簡三段世界－動作架構（點擊可放大）</div>
+    <div class="fig-title" data-lang="en">Fig. 1 | LaDrive 3-Stage World-Action Pipeline (Tap to Zoom)</div>
+    <div class="fig-sub" data-lang="zh">依論文 arXiv:2612.25437 與開源倉庫 ladrive/ 模組結構重繪（自動支援淺／深色）</div>
+    <div class="fig-sub" data-lang="en">Redrawn from arXiv:2612.25437 &amp; Sta8is/LaDrive repo modules (auto Light/Dark)</div>
+    <div class="svg-scroll">
+<svg viewBox="0 0 740 305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LaDrive Architecture">
+  <rect x="0" y="0" width="740" height="305" rx="10" class="svg-bg"/>
+  <text x="18" y="24" font-size="13" font-weight="700" class="svg-text">LaDrive 極簡三段架構：單前視鏡頭 × 凍結 VFM × 聯合塑形詞元器 × 12 層 DiT</text>
+  <text x="18" y="40" font-size="10.5" class="svg-muted">No perception labels · No LiDAR · No HD map · No pixel rendering — 1 forward pass outputs 4-second trajectory</text>
+
+  <!-- Step 1: Input + Frozen VFM -->
+  <rect x="18" y="56" width="166" height="176" rx="8" class="svg-box"/>
+  <text x="28" y="76" font-size="11" font-weight="700" class="svg-text">① 單鏡頭＋凍結 VFM</text>
+  <rect x="28" y="88" width="146" height="40" rx="6" class="svg-box-caution"/>
+  <text x="36" y="105" font-size="10" font-weight="700" class="svg-text">僅 1 顆前視攝影機</text>
+  <text x="36" y="120" font-size="9.2" class="svg-muted">＋自車狀態（無路線圖）</text>
+  <rect x="28" y="138" width="146" height="82" rx="6" class="svg-box-accent"/>
+  <text x="36" y="156" font-size="10" font-weight="700" class="svg-text">凍結通用視覺模型</text>
+  <text x="36" y="172" font-size="9.2" class="svg-muted">• DINOv2-B (L2,5,8,11)</text>
+  <text x="36" y="187" font-size="9.2" class="svg-muted">• V-JEPA 2.1-L (L5..23)</text>
+  <text x="36" y="206" font-size="9.2" font-weight="700" class="svg-accent">完全不重訓駕駛影片！</text>
+
+  <line x1="184" y1="144" x2="210" y2="144" class="svg-arrow-accent"/>
+  <polygon points="210,140 218,144 210,148" class="svg-accent"/>
+
+  <!-- Step 2: Learnable Feature Tokenizer -->
+  <rect x="220" y="56" width="188" height="176" rx="8" class="svg-box-caution"/>
+  <text x="230" y="76" font-size="11" font-weight="700" class="svg-text">② 聯合塑形特徵詞元器</text>
+  <rect x="232" y="88" width="164" height="52" rx="6" class="svg-box"/>
+  <text x="242" y="106" font-size="10" font-weight="700" class="svg-text">小型 Transformer AE</text>
+  <text x="242" y="122" font-size="9.2" class="svg-muted">每 patch 壓縮成 256 維潛碼</text>
+  <rect x="232" y="148" width="164" height="72" rx="6" class="svg-box"/>
+  <text x="242" y="165" font-size="9.8" font-weight="700" class="svg-text">三路梯度同時塑形潛空間：</text>
+  <text x="242" y="181" font-size="9.2" class="svg-muted">1. 未來場景流匹配（可預測）</text>
+  <text x="242" y="195" font-size="9.2" class="svg-muted">2. 未來動作流匹配（懂規劃）</text>
+  <text x="242" y="209" font-size="9.2" class="svg-muted">3. VFM 特徵重建（不丟語意）</text>
+
+  <line x1="408" y1="144" x2="434" y2="144" class="svg-arrow-accent"/>
+  <polygon points="434,140 442,144 434,148" class="svg-accent"/>
+
+  <!-- Step 3: 12-block DiT Predictor -->
+  <rect x="444" y="56" width="278" height="176" rx="8" class="svg-box-accent"/>
+  <text x="456" y="76" font-size="11" font-weight="700" class="svg-text">③ 12 層時空 DiT（~0.4B 可訓練）</text>
+  <rect x="456" y="88" width="254" height="58" rx="6" class="svg-box"/>
+  <text x="466" y="106" font-size="10" font-weight="700" class="svg-text">寬度 1152 · 條件化於自車狀態</text>
+  <text x="466" y="122" font-size="9.2" class="svg-muted">從純雜訊出發，聯合去噪「未來場景潛碼」</text>
+  <text x="466" y="136" font-size="9.2" class="svg-muted">與「未來自車位移增量」（Flow Matching）</text>
+  <rect x="456" y="156" width="122" height="64" rx="6" class="svg-box"/>
+  <text x="465" y="175" font-size="9.8" font-weight="700" class="svg-text">未來場景潛碼</text>
+  <text x="465" y="191" font-size="9" class="svg-muted">不渲染高耗能像素</text>
+  <text x="465" y="206" font-size="9" class="svg-muted">專注語意動力學</text>
+  <rect x="586" y="156" width="124" height="64" rx="6" class="svg-box-caution"/>
+  <text x="595" y="175" font-size="9.8" font-weight="700" class="svg-text">4 秒行車軌跡</text>
+  <text x="595" y="191" font-size="9" class="svg-muted">單次前向累加位移</text>
+  <text x="595" y="206" font-size="9" font-weight="700" class="svg-accent">NAVSIM v2: 91.3</text>
+
+  <!-- Bottom gradient flow note -->
+  <path d="M 580 232 L 580 264 L 314 264 L 314 238" class="svg-arrow" stroke-dasharray="4,3"/>
+  <polygon points="310,240 314,232 318,240" fill="var(--ink-2)"/>
+  <text x="200" y="284" font-size="10" font-weight="700" class="svg-text">關鍵反直覺：規劃與預測梯度回傳塑形詞元器（HUGSIM +9.1 分），但絕不去動凍結的通用 VFM！</text>
+</svg>
+</div>
+    <div class="svg-hint" data-lang="zh">點擊圖片可放大檢視細節</div>
+    <div class="fig-guide" data-lang="zh">
+      <strong>三步驟看懂這張圖：</strong>
+      <ol>
+        <li>最左側：只餵 1 顆前視鏡頭進凍結的 DINOv2-B 或 V-JEPA 2.1-L，完全不改動主幹權重。</li>
+        <li>正中央橘框（靈魂所在）：詞元器壓成 256 維，並同時接收預測、規劃、重建三路梯度。</li>
+        <li>最右側藍框：單顆 12 層 DiT 同步預測未來潛碼與 4 秒軌跡，徹底跳過高耗能的像素渲染。</li>
+      </ol>
+    </div>
+    <div class="fig-guide" data-lang="en">
+      <strong>3-Step Reading Guide:</strong>
+      <ol>
+        <li>Left: Single front camera enters frozen DINOv2-B or V-JEPA 2.1-L (weights locked).</li>
+        <li>Center (key lever): Tokenizer compresses to 256 channels under 3 joint losses (forecast + action + recon).</li>
+        <li>Right: One 12-block DiT outputs future scene latents and a 4-sec trajectory without rendering pixels.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Mid-Article Counter-Reply Beat -->
+  <div class="counter-beat">
+    <span class="cb-lbl" data-lang="zh">但等等，極簡單鏡頭有三個硬傷不能裝沒看見</span>
+    <span class="cb-lbl" data-lang="en">Hold On — Three Hard Limits of Single-Camera Simplicity</span>
+    <p data-lang="zh" style="margin:0;">① <strong>視野盲區與缺路線指令：</strong>只看一顆前視鏡頭無法看見側後方切車與寬路口橫向來車，且 README 明載「無路線輸入（no route input）」，遇到 T 字路口無法指定要左轉還是右轉；② <strong>純模仿在 <code>navhard</code> 撞天花板：</strong>困難長尾場景 EPDMS 僅 <strong>36.0–37.4</strong>，作者坦言落後具規劃分數監督的方法；③ <strong>純模擬器無實車且資訊待補：</strong>全數結果都在模擬器內，目前開源倉庫尚未釋出 Odyssey 與 AlpaSim 評測腳本，論文亦未公開精確 GPU／FPS／解析度基準（UNVERIFIED）。</p>
+    <p data-lang="en" style="margin:0;">① <strong>Blind Spots &amp; No Route Input:</strong> One front camera misses side/rear cut-ins and cross-traffic, and without route inputs it cannot disambiguate turns; ② <strong><code>navhard</code> Ceiling:</strong> Imitation-only scores <strong>36.0–37.4</strong>, trailing planning-score-supervised methods; ③ <strong>Sim-Only &amp; Missing Speed Specs:</strong> Zero real-vehicle tests, Odyssey/AlpaSim eval scripts are "will be added", and exact GPU/FPS/resolution specs remain UNVERIFIED.</p>
+  </div>
+
+  <p class="breath" data-lang="zh">閉環才是真考場：直接看三大模擬器的跨資料集實測。</p>
+  <p class="breath" data-lang="en">Closed-loop is the real test—let's check all three simulators.</p>
+
+  <!-- Experiments -->
+  <h3 id="sec-a-exp" data-lang="zh">實驗實證：跨四大資料集零樣本閉環全勝 4 鏡頭基線</h3>
+  <h3 data-lang="en">Experiments: Sweeping a 4-Camera Baseline Across Closed-Loop Simulators</h3>
+
+  <p data-lang="zh">在包含 nuScenes、KITTI-360、Waymo、PandaSet 共 436 場景的 HUGSIM 零樣本 <button class="term" type="button" data-term="closed-loop">閉環評測</button> 上，只用 NAVSIM 單鏡頭訓練的 LaDrive（V-JEPA 2.1-L）拿下 <strong>48.6 ± 1.2</strong>（DINOv2-B 為 <strong>48.5 ± 0.9</strong>），雙雙勝過 4 鏡頭 WA-JEPA（44.7）；在 AlpaSim Physical AI 零樣本更以 <strong>52.4 ± 1.0</strong> 大勝 34.4。</p>
+  <p data-lang="en">On zero-shot HUGSIM <button class="term" type="button" data-term="closed-loop">Closed-Loop Evaluation</button> (436 scenes across nuScenes, KITTI-360, Waymo, PandaSet), NAVSIM-only 1-cam LaDrive (V-JEPA 2.1-L) hits <strong>48.6 ± 1.2</strong> (DINOv2-B <strong>48.5 ± 0.9</strong>) vs 4-cam WA-JEPA's 44.7, and <strong>52.4 ± 1.0</strong> vs 34.4 on AlpaSim Physical AI.</p>
+
+  <!-- Quantitative Chart (.hbar) -->
+  <div class="chart">
+    <div class="fig-title" data-lang="zh">圖表｜HUGSIM 436 場景閉環總分（HD-Score ↑，結合無碰撞／可駛區／舒適／完賽）</div>
+    <div class="fig-title" data-lang="en">Chart | HUGSIM 436-Scene Closed-Loop HD-Score (Higher = Better)</div>
+    <div class="fig-sub" data-lang="zh">LaDrive 為純 NAVSIM 訓練之 3 種子零樣本；LaDrive+ 另加訓 PhysicalAI-AV（單次）</div>
+    <div class="fig-sub" data-lang="en">LaDrive = NAVSIM-only 3-seed zero-shot; LaDrive+ adds PhysicalAI-AV (1 run)</div>
+    <div class="hbar" data-max="60" data-decimals="1">
+      <div class="hb-row em" data-label="LaDrive+ (1鏡)" data-value="54.3" data-text="54.3"></div>
+      <div class="hb-row em" data-label="LaDrive V-JEPA" data-value="48.6" data-text="48.6 ± 1.2"></div>
+      <div class="hb-row em" data-label="LaDrive DINOv2" data-value="48.5" data-text="48.5 ± 0.9"></div>
+      <div class="hb-row" data-label="WA-JEPA (4鏡)" data-value="44.7" data-text="44.7"></div>
+    </div>
+    <div class="src-line" data-lang="zh">來源：GitHub Sta8is/LaDrive 與 arXiv:2612.25437。WA-JEPA 為作者同環境復現（4 鏡頭駕駛預訓練）。</div>
+    <div class="src-line" data-lang="en">Source: GitHub Sta8is/LaDrive &amp; arXiv:2612.25437. WA-JEPA reproduced in same eval setup (4 cams).</div>
+  </div>
+
+  <!-- Multi-Baseline Benchmark Table -->
+  <div class="xscroll">
+    <div class="xs-in">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>方法（鏡頭／訓練資料）</th>
+            <th>NAVSIM v1 PDMS ↑</th>
+            <th>NAVSIM v2 EPDMS ↑</th>
+            <th>navhard EPDMS ↑</th>
+            <th>HUGSIM HD ↑</th>
+            <th>Odyssey (非/互動) ↑</th>
+            <th>AlpaSim nuPlan / PhysAI ↑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>WA-JEPA（4鏡・復現）</td>
+            <td>—</td>
+            <td>—</td>
+            <td>—</td>
+            <td>44.7</td>
+            <td>30.9 / 35.6</td>
+            <td>89.7 / 34.4</td>
+          </tr>
+          <tr class="ref">
+            <td>LaDrive DINOv2-B（1鏡・3種子）</td>
+            <td>91.1 ± 0.1</td>
+            <td>91.3 ± 0.1</td>
+            <td>37.4 ± 0.3</td>
+            <td>48.5 ± 0.9</td>
+            <td>36.2 / 40.0</td>
+            <td>92.7 / 47.8</td>
+          </tr>
+          <tr class="ref">
+            <td>LaDrive V-JEPA 2.1-L（1鏡・3種子）</td>
+            <td>91.1 ± 0.1</td>
+            <td>91.3 ± 0.1</td>
+            <td>37.0 ± 1.5</td>
+            <td>48.6 ± 1.2</td>
+            <td>38.9 / 40.7</td>
+            <td>94.4 / 52.4</td>
+          </tr>
+          <tr>
+            <td>LaDrive+ V-JEPA（1鏡・加訓 PhysAI）</td>
+            <td>91.3</td>
+            <td>91.4</td>
+            <td>36.0 ± 0.2</td>
+            <td>54.3</td>
+            <td>39.8 / 42.1</td>
+            <td>94.5 / 61.8</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p class="muted" data-lang="zh">嚴格口徑備註：NAVSIM 區段 WA-JEPA 留空因未列於同表（其原論文別表報 91.7 EPDMS，不跨表拼接）；LaDrive+ 僅跑 1 次種子且含 PhysicalAI-AV 資料，請勿當成純零樣本比較。</p>
+  <p class="muted" data-lang="en">Strict provenance note: WA-JEPA NAVSIM cells left blank as not in the same repo table (no cross-paper splicing); LaDrive+ is single-run with extra PhysicalAI-AV data.</p>
+
+  <!-- SVG Figure 2 -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 2｜核心消融對比與 AlpaSim 資料口徑防拼接查核（點擊可放大）</div>
+    <div class="fig-title" data-lang="en">Fig. 2 | Key Ablations &amp; AlpaSim Data-Mix Provenance Check (Tap to Zoom)</div>
+    <div class="svg-scroll">
+<svg viewBox="0 0 740 238" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="LaDrive Ablations and Data-Mix Caution">
+  <rect x="0" y="0" width="740" height="238" rx="10" class="svg-bg"/>
+  <text x="18" y="24" font-size="12.5" font-weight="700" class="svg-text">讀懂 LaDrive 兩大實驗洞見：為何「聯合塑形＋不微調 VFM」反贏，且別混用 LaDrive+ 數據</text>
+
+  <!-- Left: Table 3 Ablation -->
+  <rect x="18" y="40" width="346" height="182" rx="8" class="svg-box"/>
+  <text x="30" y="60" font-size="11" font-weight="700" class="svg-text">洞見 A｜HUGSIM 消融（單次受控對比）</text>
+  <text x="30" y="82" font-size="10" font-weight="700" class="svg-text">1. 詞元器怎麼練？（DINOv2-B）</text>
+  <rect x="30" y="90" width="230" height="16" rx="3" fill="var(--accent)"/>
+  <text x="266" y="102" font-size="10" font-weight="700" class="svg-accent">聯合塑形 45.7 (+9.1)</text>
+  <rect x="30" y="110" width="184" height="16" rx="3" fill="var(--neutral)"/>
+  <text x="220" y="122" font-size="10" class="svg-muted">僅練場景 36.6</text>
+
+  <text x="30" y="148" font-size="10" font-weight="700" class="svg-text">2. VFM 要不要先做駕駛預訓練？（V-JEPA）</text>
+  <rect x="30" y="156" width="238" height="16" rx="3" fill="var(--accent)"/>
+  <text x="274" y="168" font-size="10" font-weight="700" class="svg-accent">原裝凍結 47.4 (+5.9)</text>
+  <rect x="30" y="176" width="208" height="16" rx="3" fill="var(--neutral)"/>
+  <text x="244" y="188" font-size="10" class="svg-muted">駕駛微調 41.5</text>
+  <text x="30" y="210" font-size="9.2" class="svg-muted">把通用視覺模型鎖死，反而保住跨模擬器泛化力！</text>
+
+  <!-- Right: AlpaSim Physical AI Data-Mix Check -->
+  <rect x="378" y="40" width="344" height="182" rx="8" class="svg-box-alarm"/>
+  <text x="390" y="60" font-size="11" font-weight="700" class="svg-text">洞見 B｜AlpaSim Physical AI 嚴格防拼接查核</text>
+  <text x="390" y="82" font-size="9.8" class="svg-muted">別把 61.8 vs 34.4 錯當成同資料零樣本對比：</text>
+
+  <text x="390" y="104" font-size="10" font-weight="700" class="svg-text">WA-JEPA (4 鏡頭復現)</text>
+  <rect x="390" y="110" width="138" height="15" rx="3" fill="var(--neutral)"/>
+  <text x="534" y="121" font-size="10" class="svg-muted">34.4</text>
+
+  <text x="390" y="140" font-size="10" font-weight="700" class="svg-text">LaDrive V-JEPA (1 鏡頭・純 NAVSIM 零樣本)</text>
+  <rect x="390" y="146" width="210" height="15" rx="3" fill="var(--accent)"/>
+  <text x="606" y="157" font-size="10" font-weight="700" class="svg-accent">52.4 ± 1.0</text>
+
+  <text x="390" y="176" font-size="10" font-weight="700" class="svg-text">LaDrive+ (1 鏡頭・加訓 PhysicalAI-AV)</text>
+  <rect x="390" y="182" width="248" height="15" rx="3" fill="var(--caution)"/>
+  <text x="644" y="193" font-size="10" font-weight="700" class="svg-text">61.8 (非零樣本)</text>
+  <text x="390" y="212" font-size="9.2" class="svg-muted">公平零樣本應比 52.4 vs 34.4（仍大勝 +18.0 分）</text>
+</svg>
+</div>
+    <div class="src-line" data-lang="zh">來源：arXiv:2612.25437 Table 3 消融與 GitHub 閉環實測表。</div>
+    <div class="src-line" data-lang="en">Source: arXiv:2612.25437 Table 3 ablations &amp; GitHub closed-loop table.</div>
+  </div>
+
+  <!-- Unconstrained Deep Dive for Paper A -->
+  <details class="deep-dive">
+    <summary data-lang="zh">🔬 展開深度細節：三路損失設計、HF 檢查點實操指令、雙軌研究靈感</summary>
+    <summary data-lang="en">🔬 Deep Dive: 3-Loss Design, Runnable HF Commands &amp; Dual-Track Research Ideas</summary>
+
+    <p><strong>三路聯合訓練損失（皆回傳至 256 維詞元器，不更新凍結 VFM）：</strong></p>
+    <ul>
+      <li><strong>L_scene（未來場景流匹配損失）：</strong>迫使詞元器學會可預測的環境動力學結構。</li>
+      <li><strong>L_action（未來動作流匹配損失）：</strong>將潛空間表徵直接對齊 4 秒自車軌跡規劃需求。</li>
+      <li><strong>L_recon（VFM 特徵重建損失）：</strong>防止詞元器過度壓縮而丟失通用視覺模型的語意細節。（精確超參權重 λ 與輸入像素解析度因 arXiv HTML 暫時受限標記為 UNVERIFIED。）</li>
+    </ul>
+
+    <p><strong>開源實操與檢查點明細（全 Apache-2.0，<code>Sta8is/LaDrive</code>）：</strong></p>
+    <ul>
+      <li><code>Sta8is/LaDrive_dinov2</code>：凍結 DINOv2 ViT-B/14（第 2/5/8/11 層），內含 <code>model.ckpt</code>、特徵統計檔與 <code>config.json</code>。</li>
+      <li><code>Sta8is/LaDrive_vjepa2.1</code>：凍結 V-JEPA 2.1 ViT-L/16（每 2 幀取 1 特徵步，第 5/11/17/23 層），內建於 <code>third_party/vjepa2</code>（MIT）。</li>
+      <li>一鍵評測：<code>hf download Sta8is/LaDrive_vjepa2.1 --local-dir checkpoints/ladrive_vjepa</code> 後執行 <code>bash scripts/eval_navtest.sh v2 ladrive_vjepa checkpoints/ladrive_vjepa/model.ckpt</code>。</li>
+    </ul>
+
+    <div class="two">
+      <div class="card rec">
+        <h4>🟢 單卡／小實驗室可切入方向</h4>
+        <p><strong>1. 加上「極簡轉向指令」解盲：</strong>直接下載 <code>Sta8is/LaDrive_dinov2</code>，在自車狀態 token 旁加 3 類高階導航指令（直行／左轉／右轉），在 NAVSIM <code>navhard</code> 驗證是否能用極低成本拉升困難路口分數。<br><strong>2. 詞元器跨機器人遷移：</strong>把 LaDrive「凍結 VFM＋三路梯度詞元器」搬到模擬移動機器人（如 Habitat / Isaac Sim），驗證單鏡頭導航在光照與場景換皮下的零樣本抗漂移能力。</p>
+      </div>
+      <div class="card">
+        <h4>🟡 大廠／多卡算力路線</h4>
+        <p><strong>1. 輕量側鏡頭 Token 壓縮補盲區：</strong>結合前幾日讀過的 Edge-Expert VLA 思路，主前鏡走完整 256 維詞元器，左右側鏡只抽極少量壓縮詞元拼入 12 層 DiT，兼顧 360° 安全與低算力。<br><strong>2. 閉環強化學習衝破 <code>navhard</code>：</strong>以模仿學習版 LaDrive 當凍結基座，於 AlpaSim / HUGSIM 閉環中接上規則安全獎勵（碰撞／壓線懲罰）做殘差強化微調。</p>
+      </div>
+    </div>
+  </details>
+
+  <!-- 3-Line Takeaway Triad -->
+  <div class="triad">
+    <div class="triad-head" data-lang="zh">三行帶走（PAPER A TAKEAWAY TRIAD）</div>
+    <div class="triad-head" data-lang="en">3-LINE TAKEAWAY TRIAD</div>
+    <dl data-lang="zh">
+      <dt>核心觀念</dt>
+      <dd>別重訓通用視覺模型，也別畫像素影片——只練「吃三路梯度的 256 維詞元器＋12 層 DiT」就夠強。</dd>
+      <dt>成對實證</dt>
+      <dd>純單鏡頭零樣本在 HUGSIM 拿下 <strong>48.6 vs 44.7</strong>、AlpaSim 拿下 <strong>52.4 vs 34.4</strong>，聯合塑形單項貢獻 <strong>+9.1 分</strong>。</dd>
+      <dt>單卡實測</dt>
+      <dd>從 HF 下載 <code>Sta8is/LaDrive_dinov2</code>（Apache-2.0），先跑 <code>eval_navtest.sh</code> 驗證單前鏡在 NAVSIM v2 的 91.3 基線。</dd>
+    </dl>
+    <dl data-lang="en">
+      <dt>Concept</dt>
+      <dd>Don't retrain the VFM or render pixels—shape a 256-ch tokenizer under 3 joint losses + a 12-block DiT.</dd>
+      <dt>Contrast</dt>
+      <dd>1-cam zero-shot beats 4-cam WA-JEPA on HUGSIM (<strong>48.6 vs 44.7</strong>) &amp; AlpaSim (<strong>52.4 vs 34.4</strong>); joint tokenizer adds <strong>+9.1</strong>.</dd>
+      <dt>1-GPU Test</dt>
+      <dd>Pull Apache-2.0 <code>Sta8is/LaDrive_dinov2</code> and run <code>eval_navtest.sh</code> to reproduce the 91.3 NAVSIM v2 baseline.</dd>
+    </dl>
+  </div>
+
+  <!-- ==================== PAPER B: QUICK READ 1 ==================== -->
+  <section class="quick-read-card" id="sec-b">
+    <div class="kicker">QUICK READ 1 · 3 MIN · SCORE 85/100 · AAAI 2027 · arXiv:2612.25728</div>
+    <h3 class="qr-title" data-lang="zh">ADAPT-M：換掉死板先驗，單步 CVAE 動作頭重返巔峰</h3>
+    <h3 class="qr-title" data-lang="en">ADAPT-M: Observation-Conditioned Priors Revive Fast CVAE Action Heads</h3>
+    <p class="qr-hook" data-lang="zh">CVAE 動作頭推論超快卻常輸給擴散模型？元兇不是架構太弱，而是部署時硬套 N(0,I) 造成「訓練與推論失配」！</p>
+    <p class="qr-hook" data-lang="en">Fast CVAE action heads often trail diffusion not from weak capacity, but from sampling a rigid N(0,I) prior at test time.</p>
+
+    <p data-lang="zh">ACT 風格的 <button class="term" type="button" data-term="cvae">CVAE</button> <button class="term" type="button" data-term="action-chunking">動作區塊</button>頭只要前向一次就能吐出動作，但訓練時後驗分佈偷看了標準動作，上場卻改從跟畫面完全無關的標準常態分佈抽樣，導致分佈嚴重打架。</p>
+    <p data-lang="en">ACT-style <button class="term" type="button" data-term="cvae">CVAE</button> <button class="term" type="button" data-term="action-chunking">Action Chunking</button> heads decode in one pass, yet train with an action-conditioned posterior while deploying from an observation-blind N(0,I) prior.</p>
+
+    <p data-lang="zh">羅格斯大學與上海 AI Lab 這篇 AAAI 2027 論文把固定先驗換成「看當前畫面、本體狀態與 <button class="term" type="button" data-term="vla">VLA</button> 詞元動態預測的對角高斯先驗」，只需加 0.61M 參數與 1.03 ms 延遲，就把 LIBERO 監督微調從 <strong>94.8% 拉到 97.5%</strong>、RoboTwin 2.0 雙臂從 <strong>58.3% 拉到 65.8%</strong>；接上凍結基座的 <button class="term" type="button" data-term="rl">殘差強化微調（SAC）</button> 後更衝到 <strong>98.6% / 79.5%</strong>，雙臂 AgileX PiPER 零樣本 <button class="term" type="button" data-term="sim-to-real">模擬到真機遷移</button> 從 35.0% 躍升至 <strong>61.7%（37/60）</strong>。</p>
+    <p data-lang="en">This AAAI 2027 paper (Rutgers &amp; Shanghai AI Lab) predicts a diagonal Gaussian prior directly from deployable vision, proprioception, and <button class="term" type="button" data-term="vla">VLA</button> tokens (+0.61M params, +1.03 ms), lifting LIBERO SFT from <strong>94.8% to 97.5%</strong> and RoboTwin 2.0 from <strong>58.3% to 65.8%</strong>. Adding frozen-base <button class="term" type="button" data-term="rl">Residual RFT</button> pushes them to <strong>98.6% / 79.5%</strong> and boosts zero-shot dual-arm AgileX PiPER <button class="term" type="button" data-term="sim-to-real">Sim-to-Real</button> from 35.0% to <strong>61.7% (37/60)</strong>.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">抓包與誠實缺點（必看參數不對稱！）</span>
+      <span class="cb-lbl" data-lang="en">Sharp Audit &amp; Honest Caveats (Check Param Count!)</span>
+      <p data-lang="zh" style="margin:0;">① <strong>消融表參數差 9.4 倍：</strong>附錄 Table A2 揭露，所謂「等預算」對比是等訓練步數（40k 步），但 CVAE 頭有 <strong>104.4M</strong> 參數，對照組擴散／流匹配頭僅 <strong>11.0M</strong>！② <strong>實機樣本偏小且缺 OOD：</strong>每任務僅 10 次實測（SFT 固定 vs 自適應 95% 信賴區間重疊），且作者坦承尚未測試分布外（OOD）泛化；倉庫雖已建立（<code>ru-arcl/ADAPT-M</code>）但本輪未逐檔驗證。</p>
+      <p data-lang="en" style="margin:0;">① <strong>9.4× Param Asymmetry:</strong> Table A2 reveals the "matched-budget" ablation matches 40k steps, not size—CVAE heads have <strong>104.4M</strong> trainable params vs <strong>11.0M</strong> for Diffusion/Flow Matching! ② <strong>Small Real Sample &amp; No OOD:</strong> Only 10 trials/task (overlapping SFT Wilson CIs) and zero OOD tests; GitHub repo exists (<code>ru-arcl/ADAPT-M</code>) but files were not directly audited.</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">🔬 展開 ADAPT-M 延遲對比與雙軌研究靈感</summary>
+      <summary data-lang="en">🔬 ADAPT-M Latency Table &amp; Dual-Track Research Ideas</summary>
+      <ul>
+        <li><strong>推論延遲（Qwen3-VL-2B + DINOv2-S，batch=1，H=8）：</strong>動作頭單獨耗時 CVAE <strong>7.95 ms</strong>（全策略 55.82 ms），比 20 步 DDPM 動作頭（31.17 ms / 全策略 78.85 ms）快 <strong>3.92×（全策略 1.41×）</strong>，也略快於 10 步流匹配（10.21 ms / 57.89 ms）。</li>
+        <li><strong>執行步數效率：</strong>於 LIBERO 40 任務全數縮短首次成功步數，匯總省 <strong>16.2%</strong>（惟依各策略各自成功集計算）。</li>
+        <li><strong>🟢 單卡／小實驗室切入：</strong>在 LIBERO-Spatial 上真正做「等參數量（例如都 30M）」的 ADAPT-M CVAE vs 10 步流匹配對決，釐清 86.8% vs 54.0% 的差距到底多少來自自適應先驗、多少來自參數量。</li>
+        <li><strong>🟡 大廠／多卡算力路線：</strong>將自適應先驗 CVAE 動作頭與殘差 SAC 整合進多機型雙臂 VLA，並補測光照／新物體 OOD 真機遷移。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ==================== PAPER C: QUICK READ 2 ==================== -->
+  <section class="quick-read-card trend" id="sec-c">
+    <div class="kicker">QUICK READ 2 · 3 MIN · SCORE 81/100 · arXiv:2612.26909</div>
+    <h3 class="qr-title" data-lang="zh">Knowing Is Not Acting：視覺表徵變準，機器人為何反變笨？</h3>
+    <h3 class="qr-title" data-lang="en">Knowing Is Not Acting: When Better Vision Features Hurt Control</h3>
+    <p class="qr-hook" data-lang="zh">把 VLA 對齊 VGGT 或 DINOv3 後，位置探針誤差大降近 3 公分——但一上場閉環操作，16 組密集對齊竟然全跌！</p>
+    <p class="qr-hook" data-lang="en">Aligning VLAs to VGGT or DINOv3 cuts arm-pose probe error by ~3 cm—yet all 16 dense alignments drop closed-loop success!</p>
+
+    <p data-lang="zh">許多論文流行把 VLA 中間視覺詞元去對齊 3D 幾何或影片教師模型，再拿 <button class="term" type="button" data-term="linear-probe">線性探針</button> 證明「模型更懂 3D 了」。上海交通大學這篇 4,921 集 LIBERO-Plus 嚴謹審計（全程同機配對、清除提示詞洩漏）直接潑了一桶冰水：<strong>「特徵裡讀得出位置」不等於「動作頭會用它來操控」！</strong></p>
+    <p data-lang="en">Many VLA papers align visual tokens to 3D or video teachers and cite <button class="term" type="button" data-term="linear-probe">Linear Probes</button> as proof. SJTU's controlled 4,921-episode LIBERO-Plus audit (same-host paired, sanitized prompts) delivers a reality check: <strong>external decodability does not equal causal use by the action expert.</strong></p>
+
+    <p data-lang="zh">在 π0.5 全微調與初始狀態擾動（RIS）上，對齊密集 VGGT 讓手臂位移探針誤差從 <strong>8.08 降到 5.19 cm</strong>，閉環成功率卻從 <strong>70.93% 慘跌至 65.28%（-5.65 pp）</strong>；更驚人的是，橫跨 14 位學得視覺教師（含 VGGT、DINOv3、V-JEPA 2、Wan2.2）與 2 個控制組，所有密集對齊在 RIS 全呈負值（<strong>-1.08 至 -9.15 pp</strong>，非動態教師全跌 -3.90 至 -9.15 pp）！改用不直接覆寫主幹的 Query 介面雖比 Dense 救回 <strong>+3.77 至 +5.11 pp</strong>，但對照純動作基線仍未顯著勝出。</p>
+    <p data-lang="en">On full-FT pi_0.5 under Robot Initial State (RIS) shifts, dense VGGT alignment slashes displacement probe error (<strong>8.08 → 5.19 cm</strong>) while dropping closed-loop RIS success from <strong>70.93% to 65.28% (-5.65 pp)</strong>. Across 14 learned teachers (VGGT, DINOv3, V-JEPA 2, Wan2.2, etc.) plus 2 controls, every dense alignment is negative on RIS (<strong>-1.08 to -9.15 pp</strong>). Switching to a non-intrusive Query interface recovers <strong>+3.77 to +5.11 pp</strong> over Dense, yet still shows no statistically reliable win over action-only.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">誠實缺點與邊界條件</span>
+      <span class="cb-lbl" data-lang="en">Honest Limitations &amp; Scope Boundaries</span>
+      <p data-lang="zh" style="margin:0;">審計僅在單一策略家族（π0.5）與純模擬器（LIBERO-Plus／CALVIN）進行，尚無實機驗證；且多數全微調篩選為單種子、固定第 12 層與固定權重 λ=0.5，尚不能把結論無限外推成「所有表徵輔助永遠無效」（如 CALVIN 模組化 <code>HiF-NoSF</code> 仍有 +0.183 鏈長增益）；程式碼尚未公開（UNVERIFIED）。</p>
+      <p data-lang="en" style="margin:0;">Audits only one policy family (pi_0.5) in simulation (LIBERO-Plus / CALVIN) with no real-robot trials; most full-FT screens are single-seed at fixed layer 12 (λ=0.5), and CALVIN's modular <code>HiF-NoSF</code> does gain +0.183 chain length; no public code repo yet (UNVERIFIED).</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">🔬 展開 Knowing Is Not Acting 驚人反轉數據與雙軌研究靈感</summary>
+      <summary data-lang="en">🔬 Knowing Is Not Acting Inversion Stats &amp; Dual-Track Research Ideas</summary>
+      <ul>
+        <li><strong>LoRA 慘痛教訓（Table I）：</strong>密集 VGGT 讓手臂狀態探針 R² 從 0.6983 升到 0.7265，卻把<strong>夾爪開合解碼 R² 從 0.8185 擠掉到 0.7124</strong>，導致 RIS 閉環狂跌 <strong>-9.68 pp</strong>（72.04% → 62.37%）。</li>
+        <li><strong>離線指標與閉環呈現「反指標」：</strong>20 個檢查點實測，驗證流損失（ρ=+0.684）與 Oracle Best-of-8 誤差（ρ=+0.708）竟與閉環成功率正相關（誤差越大反而開得越好），證明離線挑選模型極度危險。</li>
+        <li><strong>分布偏移交叉陷阱：</strong>Track4World Query 在 RIS 淨贏 +28 集，卻在語言／背景等 Other-6 淨輸 <strong>104 集</strong>，總分反而下滑 -1.54 pp。</li>
+        <li><strong>🟢 單卡／小實驗室切入：</strong>未來只要你在 VLA 論文或專題裡想加「輔助視覺損失」，先用這篇的紀律：清乾淨提示詞、鎖定同台 GPU 配對跑閉環，並必檢夾爪／接觸關鍵自由度是否被輔助損失擠壓。</li>
+        <li><strong>🟡 大廠／多卡算力路線：</strong>設計「動作梯度友善」的非侵入式模組（如 CALVIN 的區域詞元＋記憶＋前瞻），並於真機 OOD 擾動下驗證是否真能超越純動作基線。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- SVG Figure 3 -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 3｜今日兩篇前沿快讀核心對照圖（點擊可放大）</div>
+    <div class="fig-title" data-lang="en">Fig. 3 | Quick-Read Mechanisms &amp; Audit Findings (Tap to Zoom)</div>
+    <div class="svg-scroll">
+<svg viewBox="0 0 740 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ADAPT-M and Knowing Is Not Acting">
+  <rect x="0" y="0" width="740" height="245" rx="10" class="svg-bg"/>
+  <text x="18" y="24" font-size="12.5" font-weight="700" class="svg-text">兩篇前沿快讀對照：ADAPT-M（CVAE 先驗翻身）vs. Knowing Is Not Acting（表徵對齊反轉）</text>
+
+  <!-- Left: ADAPT-M -->
+  <rect x="18" y="40" width="344" height="190" rx="8" class="svg-box-accent"/>
+  <text x="30" y="60" font-size="11.2" font-weight="700" class="svg-text">快讀 1｜ADAPT-M (AAAI 2027)：動態先驗 CVAE</text>
+  <rect x="30" y="72" width="146" height="54" rx="6" class="svg-box"/>
+  <text x="38" y="89" font-size="9.8" font-weight="700" class="svg-text">① 觀測條件先驗 p(z|o)</text>
+  <text x="38" y="104" font-size="9" class="svg-muted">取代死板 N(0,I) 先驗</text>
+  <text x="38" y="117" font-size="9" class="svg-muted">單次前向 7.95 ms 動作頭</text>
+  <line x1="176" y1="99" x2="196" y2="99" class="svg-arrow-accent"/>
+  <polygon points="196,95 203,99 196,103" class="svg-accent"/>
+  <rect x="204" y="72" width="146" height="54" rx="6" class="svg-box"/>
+  <text x="212" y="89" font-size="9.8" font-weight="700" class="svg-text">② 凍結基座＋殘差 SAC</text>
+  <text x="212" y="104" font-size="9" class="svg-muted">輸出有界修正 ΔA 微調</text>
+  <text x="212" y="117" font-size="9" class="svg-muted">Cal-QL 預熱＋BC 錨點</text>
+  <rect x="30" y="138" width="320" height="80" rx="6" class="svg-box-caution"/>
+  <text x="40" y="157" font-size="10.2" font-weight="700" class="svg-text">實測：RoboTwin 2.0 &amp; 雙臂 AgileX PiPER 零樣本</text>
+  <text x="40" y="175" font-size="9.6" class="svg-muted">RoboTwin 2.0：固定 58.3% → 自適應 65.8% → RFT 79.5%</text>
+  <text x="40" y="192" font-size="9.6" class="svg-muted">雙臂實機（60 試）：35.0% → 43.3% → RFT 61.7%</text>
+  <text x="40" y="209" font-size="9.2" class="svg-text">⚠ 抓包：消融 CVAE 104M 參數 vs 擴散 11M（非等參數）</text>
+
+  <!-- Right: Knowing Is Not Acting -->
+  <rect x="378" y="40" width="344" height="190" rx="8" class="svg-box-alarm"/>
+  <text x="390" y="60" font-size="11.2" font-weight="700" class="svg-text">快讀 2｜Knowing Is Not Acting（4,921 集審計）</text>
+  <rect x="390" y="72" width="146" height="54" rx="6" class="svg-box"/>
+  <text x="398" y="89" font-size="9.8" font-weight="700" class="svg-text">離線探針：看似大勝</text>
+  <text x="398" y="104" font-size="9" class="svg-muted">對齊密集 VGGT 後</text>
+  <text x="398" y="117" font-size="9" font-weight="700" class="svg-accent">位置誤差 8.08→5.19 cm</text>
+  <line x1="536" y1="99" x2="556" y2="99" class="svg-arrow"/>
+  <polygon points="556,95 563,99 556,103" fill="var(--ink-2)"/>
+  <rect x="564" y="72" width="146" height="54" rx="6" class="svg-box"/>
+  <text x="572" y="89" font-size="9.8" font-weight="700" class="svg-text">閉環實戰：反而慘跌</text>
+  <text x="572" y="104" font-size="9" class="svg-muted">全微調 RIS 初始位移</text>
+  <text x="572" y="117" font-size="9" font-weight="700" fill="var(--alarm)">70.93% → 65.28% (-5.65)</text>
+  <rect x="390" y="138" width="320" height="80" rx="6" class="svg-box"/>
+  <text x="400" y="157" font-size="10.2" font-weight="700" class="svg-text">14 位教師＋2 對照組密集對齊全軍覆沒（RIS）</text>
+  <text x="400" y="175" font-size="9.6" class="svg-muted">非動態教師 RIS 全跌 -3.90 至 -9.15 pp（連隨機控制也跌）</text>
+  <text x="400" y="192" font-size="9.6" class="svg-muted">改用 Query 介面雖救回 +3.77~5.11 pp，對純動作仍無顯著勝</text>
+  <text x="400" y="209" font-size="9.2" class="svg-muted">啟示：唯有「同機配對閉環實測」才是最終裁判</text>
+</svg>
+</div>
+    <div class="src-line" data-lang="zh">來源：依 arXiv:2612.25728 (ADAPT-M) 與 arXiv:2612.26909 (Knowing Is Not Acting) 查核數據繪製。</div>
+    <div class="src-line" data-lang="en">Source: Drawn from verified tables of arXiv:2612.25728 (ADAPT-M) &amp; arXiv:2612.26909.</div>
+  </div>
+
+  <!-- ==================== ACTIVE RECALL (3 QUESTIONS) ==================== -->
+  <h2 id="sec-quiz">
+    <span class="track">ACTIVE RECALL · 3 ENGINEERING TRADE-OFF QUESTIONS</span>
+    <span data-lang="zh">讀後 3 題主動回憶（工程取捨與數據防雷）</span>
+    <span data-lang="en">Active Recall: 3 Engineering Trade-Off Checks</span>
+    <span class="read-time">2 min</span>
+  </h2>
+
+  <div class="quiz-box">
+    <details class="quiz-card">
+      <summary data-lang="zh">Q1｜做自駕世界－動作模型時，把 V-JEPA 2.1 先拿駕駛影片微調再接規劃頭，跟「直接凍結原裝 V-JEPA＋聯合塑形詞元器」哪個跨模擬器更穩？</summary>
+      <summary data-lang="en">Q1 | For a driving WAM, does driving-video pretraining of V-JEPA or keeping it frozen with a jointly shaped tokenizer generalize better across sims?</summary>
+      <div class="quiz-ans" data-lang="zh"><strong>解答：保持原裝凍結＋聯合塑形詞元器更穩（HUGSIM 47.4 vs 41.5，+5.9 分）。</strong>先拿特定駕駛影片微調視覺主幹容易過擬合該資料集的外觀分布；鎖死通用 VFM 並讓後方 256 維詞元器吃「預測＋規劃＋重建」三路梯度，才能同時守住泛化力與規劃對齊。</div>
+      <div class="quiz-ans" data-lang="en"><strong>Answer: Frozen general VFM + jointly shaped tokenizer (47.4 vs 41.5 on HUGSIM).</strong> Driving-adapting the backbone risks overfitting domain appearance, while a jointly shaped tokenizer adapts features to planning without eroding general visual priors.</div>
+    </details>
+
+    <details class="quiz-card">
+      <summary data-lang="zh">Q2｜看到一篇論文寫「在 40k 步等預算下，我的 CVAE 動作頭以 86.8% 輾壓流匹配 54.0%」，工程師第一眼該先查附錄哪個數字？</summary>
+      <summary data-lang="en">Q2 | A paper claims its CVAE head beats Flow Matching (86.8% vs 54.0%) under a "matched 40k-step budget"—what appendix spec should you check first?</summary>
+      <div class="quiz-ans" data-lang="zh"><strong>解答：先查「各動作頭的可訓練參數量」與「驗證 L1 的計算口徑」。</strong>在 ADAPT-M 附錄 Table A2 中，CVAE 頭有 104.4M 參數、流匹配僅 11.0M（差 9.4 倍），且 CVAE 驗證 L1 用的是偷看答案的後驗潛碼；雖然自適應先驗對「同架構固定先驗 CVAE」（82.4%→86.8%）的增益完全真實，但跨家族比較不能只看步數。</div>
+      <div class="quiz-ans" data-lang="en"><strong>Answer: Check per-head trainable parameter count and how validation L1 is computed.</strong> In ADAPT-M Table A2, CVAE has 104.4M params vs 11.0M for Flow Matching (9.4×) and its val L1 uses the posterior. The within-CVAE adaptive-prior gain (82.4%→86.8%) is real, but cross-family comparisons need parameter parity.</div>
+    </details>
+
+    <details class="quiz-card">
+      <summary data-lang="zh">Q3｜你在微調 π0.5 VLA 時加了 VGGT 密集表徵對齊，發現手臂位置線性探針誤差從 8 cm 降到 5 cm，這代表可以安心上機了嗎？</summary>
+      <summary data-lang="en">Q3 | Adding dense VGGT alignment to pi_0.5 cuts arm-pose linear probe error from 8 cm to 5 cm—does that mean closed-loop performance improved?</summary>
+      <div class="quiz-ans" data-lang="zh"><strong>解答：絕對不行！這可能是最危險的「表徵擠壓假象」。</strong>Knowing Is Not Acting 實證：密集對齊雖讓外部線性探針更準，卻可能擠掉動作專家真正依賴的細粒度特徵（例如夾爪開合 R² 從 0.8185 跌到 0.7124），導致閉環 RIS 成功率反而暴跌 5.65–9.68 個百分點；唯一可靠的判斷是同機配對閉環實測。</div>
+      <div class="quiz-ans" data-lang="en"><strong>Answer: No—it can be a classic representation-crowding trap.</strong> Knowing Is Not Acting shows dense alignment improves arm-pose probes while crowding out critical cues like gripper state (R² 0.8185→0.7124), dropping closed-loop RIS by 5.65–9.68 pp. Always verify with paired closed-loop rollouts.</div>
+    </details>
+  </div>
+
+  <!-- 6-Term CEFR B1-B2 Engineering Vocabulary Foldout -->
+  <details class="fold">
+    <summary data-lang="zh">📖 今日 6 個必背工程英文詞彙（CEFR B1–B2，閱讀原論文超常用）</summary>
+    <summary data-lang="en">📖 6 Essential Engineering Vocabulary Terms (CEFR B1–B2)</summary>
+    <dl class="gloss">
+      <dt>1. planning-aware latent space（規劃感知潛空間）</dt>
+      <dd data-lang="zh">不只壓縮畫面外觀，而是受動作規劃梯度塑形、專門凸顯決策關鍵資訊的緊湊特徵空間。</dd>
+      <dd data-lang="en">A compact feature space shaped by action gradients to highlight decision-relevant cues over raw pixels.</dd>
+      <dt>2. ego status（自車狀態）</dt>
+      <dd data-lang="zh">自駕車本身的即時運動資訊（如速度、加速度、轉向角），作為軌跡規劃器的條件輸入。</dd>
+      <dd data-lang="en">The vehicle's own kinematic state (velocity, acceleration, yaw) fed as conditioning to the planner.</dd>
+      <dt>3. prior mismatch（先驗失配）</dt>
+      <dd data-lang="zh">變分模型訓練時用「看過答案的後驗分佈」、推論時卻改從死板標準常態抽樣所造成的落差。</dd>
+      <dd data-lang="en">The gap between an action-informed training posterior and a rigid, observation-blind N(0,I) test prior.</dd>
+      <dt>4. bounded residual correction（有界殘差修正）</dt>
+      <dd data-lang="zh">在凍結主策略輸出上疊加一層受限幅度（例如 tanh 縮放）的小幅修正量，兼顧安全與提分。</dd>
+      <dd data-lang="en">Adding a magnitude-capped tweak (e.g., scaled tanh) onto a frozen base policy to improve success safely.</dd>
+      <dt>5. rank reversal（排序反轉）</dt>
+      <dd data-lang="zh">在離線探針或代理指標上表現較好的模型，一進真實閉環互動卻反過來輸給基線的現象。</dd>
+      <dd data-lang="en">When a model that wins on offline probes or proxy losses loses to the baseline in real closed-loop rollouts.</dd>
+      <dt>6. same-host paired evaluation（同主機配對評測）</dt>
+      <dd data-lang="zh">把對照組與實驗組固定在同一台 GPU 硬體上跑相同起始狀態，排除跨機浮點數差異造成的假差距。</dd>
+      <dd data-lang="en">Running baseline and candidate policies on the exact same GPU host and seeds to eliminate hardware-drift noise.</dd>
+    </dl>
+  </details>
+
+  <!-- 2-Point Closing Conclusion -->
+  <div class="conclusion">
+    <div class="qa">
+      <span class="q" data-lang="zh">① 今日最該帶走的架構心法</span>
+      <span class="q" data-lang="en">① #1 Architectural Principle to Keep</span>
+      <span class="a" data-lang="zh"><strong>「表徵要為動作塑形，而不是硬把動作往通用表徵上湊。」</strong>LaDrive 鎖死 VFM、只讓後方詞元器吃規劃梯度，所以跨模擬器大勝；反觀 Knowing Is Not Acting 揭露，強逼 VLA 主幹密集貼齊外部 3D 教師反而擠壞夾爪控制——方向對了，單鏡頭也能贏四鏡頭。</span>
+      <span class="a" data-lang="en"><strong>Shape representations for action, don't force action backbones to mimic external teachers.</strong> LaDrive freezes the VFM and lets planning gradients shape the tokenizer, while Knowing Is Not Acting proves dense teacher forcing can crowd out control cues.</span>
+    </div>
+    <div class="qa">
+      <span class="q" data-lang="zh">② 讀數據與落地前必查的第一條紅線</span>
+      <span class="q" data-lang="en">② #1 Data &amp; Deployment Caveat Before Building</span>
+      <span class="a" data-lang="zh">別被頭條數字迷住：看 LaDrive 要分清 <strong>52.4（純零樣本）vs 61.8（加訓資料）</strong>與單前鏡盲區；看 ADAPT-M 要查附錄 <strong>104M vs 11M 參數不對稱</strong>；看任何 VLA 視覺對齊論文，沒附「同機配對閉環 vs 純動作基線」就別輕信離線探針！</span>
+      <span class="a" data-lang="en">Always audit the denominator: separate LaDrive's <strong>52.4 zero-shot vs 61.8 extra-data</strong>, note ADAPT-M's <strong>104M vs 11M</strong> head-size gap, and never trust offline vision probes without paired same-host closed-loop rollouts.</span>
+    </div>
+  </div>
+
+  <footer>
+    <span>Daily Paper Digest · 2026-12-20 · @thing v3 Morandi Bilingual Edition</span>
+    <span>Synced to Google Drive: Daily_Paper_Digest</span>
+  </footer>
+
+  <script type="application/json" id="digest-metadata">
+  {
+    "date": "2026-12-20",
+    "term_db_count": 12,
+    "papers": [
+      {
+        "arxiv_id": "2612.25437",
+        "short_name": "LaDrive",
+        "role": "deep_read",
+        "score": 91,
+        "milestone_candidate": true,
+        "branch_id": "1.4",
+        "one_line_breakthrough": "僅 1 顆前視鏡頭＋凍結通用 VFM（DINOv2-B/V-JEPA 2.1-L）＋三路梯度 256 維詞元器與 12 層 DiT（~0.4B），零標註達 NAVSIM v2 91.3、HUGSIM 零樣本 48.6 與 AlpaSim 52.4（勝 4 鏡頭 WA-JEPA 34.4）。",
+        "one_line_limitation": "單前鏡頭具側後方盲區且無路線指令，navhard 僅 36.0–37.4，全數結果為模擬器驗證且尚未釋出 Odyssey/AlpaSim 腳本。",
+        "glossary_keys": ["world-model", "frozen-backbone", "tokenizer", "flow-matching", "dit", "closed-loop"]
+      },
+      {
+        "arxiv_id": "2612.25728",
+        "short_name": "ADAPT-M",
+        "role": "quick_read_1",
+        "score": 85,
+        "milestone_candidate": false,
+        "branch_id": "1.1",
+        "one_line_breakthrough": "AAAI 2027 觀測條件動態先驗 CVAE＋凍結基座殘差 SAC，LIBERO SFT 94.8%→97.5%（RFT 98.6%）、RoboTwin 2.0 58.3%→65.8%（RFT 79.5%），雙臂 PiPER 實機零樣本達 61.7%。",
+        "one_line_limitation": "等步數動作頭消融存在 104.4M vs 11.0M 參數不對稱，實機每任務僅 10 次測試且缺乏 OOD 泛化驗證。",
+        "glossary_keys": ["cvae", "action-chunking", "rl", "sim-to-real", "vla", "flow-matching"]
+      },
+      {
+        "arxiv_id": "2612.26909",
+        "short_name": "Knowing Is Not Acting",
+        "role": "quick_read_2",
+        "score": 81,
+        "milestone_candidate": true,
+        "branch_id": "5.1",
+        "one_line_breakthrough": "4,921 集 LIBERO-Plus 同機配對審計揭露 14 位視覺教師＋2 對照組密集對齊全在 RIS 下跌（-1.08 至 -9.15 pp），證明線性探針與離線指標常與閉環反轉。",
+        "one_line_limitation": "僅測單一 π0.5 策略家族與模擬器環境（無實機），多數篩選為單種子固定層超參，且尚未公開程式碼。",
+        "glossary_keys": ["linear-probe", "frozen-backbone", "closed-loop", "vla"]
+      }
+    ]
+  }
+  </script>
+
+</article>
+
+<div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+  <div class="svg-modal-inner">
+    <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+    <div class="svg-modal-content" id="svg-modal-content"></div>
+  </div>
+</div>
+
+<div class="term-backdrop" id="term-backdrop" onclick="if(event.target===this) closeTermSheet()">
+  <div class="term-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="term-sheet-head">
+      <div>
+        <div class="term-sheet-cat" id="ts-cat"></div>
+        <div class="term-sheet-title" id="ts-title"></div>
+      </div>
+      <button class="term-sheet-close" type="button" onclick="closeTermSheet()">✕</button>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-def"></span>
+      <p id="ts-def"></p>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-int"></span>
+      <p id="ts-int"></p>
+    </div>
+    <div class="term-row paper-role">
+      <span class="term-row-lbl" id="ts-lbl-paper"></span>
+      <p id="ts-paper"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TERM_DB = {
+  "world-model": {
+    "cat_zh": "具身大腦與控制",
+    "cat_en": "Embodied Brain & Control",
+    "title_zh": "世界－動作模型（World-Action Model）",
+    "title_en": "World-Action Model (WAM)",
+    "def_zh": "在同一個模型裡同步預測「未來世界狀態」與「未來自身動作軌跡」的聯合架構。",
+    "def_en": "A unified architecture that jointly predicts future world states and future ego actions.",
+    "int_zh": "就像老司機邊在腦中預演前車會不會切入，邊同時轉動方向盤與踩油門。",
+    "int_en": "Like an experienced driver imagining traffic ahead while steering and braking in one fluid thought.",
+    "paper_zh": "LaDrive 用單顆 12 層 DiT 在潛空間同步預測未來場景特徵與 4 秒行車軌跡，完全免生成像素影片。",
+    "paper_en": "LaDrive uses one 12-block DiT to jointly predict future scene latents and a 4-second trajectory without rendering pixels."
+  },
+  "frozen-backbone": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "凍結視覺基礎模型（Frozen VFM）",
+    "title_en": "Frozen Vision Foundation Model",
+    "def_zh": "鎖死大型預訓練視覺編碼器權重不參與微調，直接抽取其通用語意與幾何特徵供下游使用。",
+    "def_en": "Keeping a large pretrained vision encoder's weights locked and reusing its general features downstream.",
+    "int_zh": "像直接請一位已經看過上億張街景的老師傅當眼睛，不重教他認路，只教後面大腦怎麼做決定。",
+    "int_en": "Hiring a veteran eye trained on billions of images without retraining it—only teaching the downstream planner.",
+    "paper_zh": "LaDrive 凍結 DINOv2-B 或 V-JEPA 2.1-L 抽 4 層特徵；快讀 2 則進一步審計為何「視覺表徵更準」未必讓閉環更強。",
+    "paper_en": "LaDrive freezes DINOv2-B or V-JEPA 2.1-L (4 layers), while Paper C audits why better visual features can still hurt closed-loop control."
+  },
+  "tokenizer": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "可學習特徵詞元器（Learnable Feature Tokenizer）",
+    "title_en": "Learnable Feature Tokenizer",
+    "def_zh": "將高維視覺基礎模型特徵壓縮為緊湊潛在詞元的小型自編碼器，並隨下游任務梯度一起塑形。",
+    "def_en": "A compact autoencoder that compresses high-dim vision features into latent tokens shaped jointly by task gradients.",
+    "int_zh": "像幫老師傅配一位專屬速記員：只記下「開車用得到」的精華重點，濾掉無關雜訊。",
+    "int_en": "Like a dedicated note-taker summarizing a vision backbone into compact tokens tailored for planning.",
+    "paper_zh": "LaDrive 的核心關鍵：將 VFM 特徵壓到 256 通道並同時吃「預測＋規劃＋重建」三種梯度，HUGSIM 大漲 +9.1 分。",
+    "paper_en": "LaDrive's core lever: compressing VFM features to 256 channels under joint forecast+action+recon gradients (+9.1 on HUGSIM)."
+  },
+  "flow-matching": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "流匹配（Flow Matching）",
+    "title_en": "Flow Matching",
+    "def_zh": "學習一個連續速度場，將隨機高斯雜訊沿平滑路徑轉換成目標潛在特徵或連續動作軌跡。",
+    "def_en": "Learning a continuous velocity field that smoothly transports random noise into target latents or action trajectories.",
+    "int_zh": "像鋪好一條直通車道，讓模型把一團雜訊沿箭頭快速拉成平滑的未來軌跡。",
+    "int_en": "Like paving a smooth lane from random noise straight to a valid future trajectory.",
+    "paper_zh": "LaDrive 用流匹配聯合去噪未來場景潛碼與自車位移；ADAPT-M 則將其當成匹配預算對照動作頭。",
+    "paper_en": "LaDrive uses flow matching to jointly denoise scene latents and ego deltas; ADAPT-M benchmarks its CVAE head against it."
+  },
+  "dit": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "時空擴散 Transformer（Spatiotemporal DiT）",
+    "title_en": "Spatiotemporal Diffusion Transformer",
+    "def_zh": "以 Transformer 區塊取代傳統 U-Net，在空間與時間詞元上同步執行擴散或流匹配去噪的骨幹。",
+    "def_en": "A Transformer-based denoiser operating jointly over spatial and temporal latent tokens.",
+    "int_zh": "把不同時間點的畫面碎片與動作指令排成一排，讓注意力機制一次看清因果連動。",
+    "int_en": "Lining up space-time patches and action tokens so self-attention models their causal interplay together.",
+    "paper_zh": "LaDrive 僅用 12 層、寬度 1152（約 0.4B 可訓練參數）的單一 DiT 便包辦未來場景與動作預測。",
+    "paper_en": "LaDrive uses a single 12-block, width-1152 DiT (~0.4B trainable params) for both latent forecasting and planning."
+  },
+  "closed-loop": {
+    "cat_zh": "具身大腦與控制",
+    "cat_en": "Embodied Brain & Control",
+    "title_zh": "閉環評測（Closed-Loop Evaluation）",
+    "title_en": "Closed-Loop Evaluation",
+    "def_zh": "讓模型實際連續開車或操作機械臂，每一步誤差都會累積影響下一幀觀測的真實互動測試。",
+    "def_en": "Interactive testing where each predicted action updates the environment and feeds back into the next observation.",
+    "int_zh": "不是考筆試（看靜態照片猜方向），而是真的上路開一段——偏一點就得自己救回來。",
+    "int_en": "Not a written quiz on static frames, but actually driving—if you drift slightly, you must recover yourself.",
+    "paper_zh": "LaDrive 在 HUGSIM、Odyssey、AlpaSim 三大閉環模擬器擊敗 4 鏡頭基線；快讀 2 更證明離線探針與閉環常常反轉。",
+    "paper_en": "LaDrive beats a 4-cam baseline on HUGSIM/Odyssey/AlpaSim; Paper C proves offline probes often invert closed-loop rankings."
+  },
+  "cvae": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "條件變分自編碼器（CVAE）",
+    "title_en": "Conditional Variational Autoencoder",
+    "def_zh": "將多模態動作分佈壓縮成潛在變數 z，部署時從先驗分佈抽樣並單次前向解碼出連續動作塊。",
+    "def_en": "Encoding multimodal actions into a latent z and decoding action chunks in one forward pass from a prior.",
+    "int_zh": "像先抽一張代表「繞左還是繞右」的策略小卡，再一步把整段手部動作直接畫出來。",
+    "int_en": "Drawing a compact latent 'style card' (e.g., approach left vs. right) and decoding the whole action chunk in one pass.",
+    "paper_zh": "ADAPT-M 指出傳統 CVAE 推論時用死板的常態先驗 N(0,I) 導致失配，改成「看畫面動態產先驗」立刻翻身。",
+    "paper_en": "ADAPT-M fixes standard CVAE's rigid N(0,I) inference prior by conditioning the prior directly on deployable observations."
+  },
+  "action-chunking": {
+    "cat_zh": "具身大腦與控制",
+    "cat_en": "Embodied Brain & Control",
+    "title_zh": "動作區塊（Action Chunking）",
+    "title_en": "Action Chunking",
+    "def_zh": "每次推論一次預測未來連續 H 步動作序列而非單一步驟，有效降低累積誤差與動作抖動。",
+    "def_en": "Predicting a contiguous block of H future actions at once instead of one step at a time to reduce drift.",
+    "int_zh": "像夾菜時一次規劃好「伸手→夾起→抬高」整段流暢軌跡，而不是每 0.05 秒停下來重想。",
+    "int_en": "Planning a smooth multi-step reach-and-lift motion at once rather than hesitating every 50 milliseconds.",
+    "paper_zh": "ADAPT-M 以動作塊為單位做自適應先驗生成與殘差 SAC 微調，並於 LIBERO 縮短 16.2% 成功步數。",
+    "paper_en": "ADAPT-M generates adaptive-prior action chunks and applies chunk-level residual SAC, cutting LIBERO steps by 16.2%."
+  },
+  "rl": {
+    "cat_zh": "模型架構與訓練範式",
+    "cat_en": "Architecture & Training",
+    "title_zh": "殘差強化微調（Residual RFT）",
+    "title_en": "Residual RL Fine-Tuning (RFT)",
+    "def_zh": "凍結監督微調後的基座策略，外掛一個小型強化學習殘差動作頭輸出有界修正量 ΔA。",
+    "def_en": "Freezing an SFT base policy and training a small RL actor to add a bounded correction ΔA to its actions.",
+    "int_zh": "保留原本穩健的主駕駛，只在旁邊加一位小副駕微調方向盤，既能衝高分又不會練壞本體。",
+    "int_en": "Keeping the safe base driver frozen while a small co-pilot adds bounded steering tweaks to push higher success.",
+    "paper_zh": "ADAPT-M 用凍結基座＋殘差 SAC 把 RoboTwin 2.0 從 65.8% 推上 79.5%，並把雙臂實機零樣本拉到 61.7%。",
+    "paper_en": "ADAPT-M's frozen-base residual SAC lifts RoboTwin 2.0 from 65.8% to 79.5% and zero-shot real-robot transfer to 61.7%."
+  },
+  "sim-to-real": {
+    "cat_zh": "評測與系統工程",
+    "cat_en": "Evaluation & Systems",
+    "title_zh": "模擬到真機遷移（Sim-to-Real）",
+    "title_en": "Sim-to-Real Transfer",
+    "def_zh": "將完全在物理模擬器內訓練完成的機器人策略，不經或少經真機微調直接部署到真實硬體。",
+    "def_en": "Deploying a robot policy trained in simulation directly onto physical hardware with zero or minimal real tuning.",
+    "int_zh": "先在電腦裡的模擬駕訓班練滿一萬小時，再直接坐進真實方向盤上路考驗真功夫。",
+    "int_en": "Practicing thousands of hours in a simulator before stepping straight into real-world physical hardware.",
+    "paper_zh": "ADAPT-M 在雙臂 AgileX PiPER 實機做零樣本遷移（60 次測試），從固定先驗 35.0% 躍升至 RFT 61.7%。",
+    "paper_en": "ADAPT-M transfers zero-shot to dual-arm AgileX PiPER hardware (60 trials), climbing from 35.0% (fixed) to 61.7% (RFT)."
+  },
+  "vla": {
+    "cat_zh": "具身大腦與控制",
+    "cat_en": "Embodied Brain & Control",
+    "title_zh": "視覺－語言－動作模型（VLA）",
+    "title_en": "Vision-Language-Action Model (VLA)",
+    "def_zh": "結合預訓練視覺語言大模型與連續動作專家，直接從影像與指令輸出機器人控制指令的策略。",
+    "def_en": "A robot policy combining a Vision-Language Model backbone with a continuous action expert.",
+    "int_zh": "把看懂場景、讀懂任務跟控制機械臂三件事接成同一條神經管線。",
+    "int_en": "Connecting scene understanding, language instructions, and arm control into one unified pipeline.",
+    "paper_zh": "ADAPT-M 替 VLA 打造高速自適應 CVAE 動作頭；快讀 2 則在 π0.5 VLA 上審計 14 位外部視覺教師的對齊陷阱。",
+    "paper_en": "ADAPT-M builds a fast adaptive CVAE head for VLAs, while Paper C audits 14 external vision teachers on pi_0.5."
+  },
+  "linear-probe": {
+    "cat_zh": "評測與系統工程",
+    "cat_en": "Evaluation & Systems",
+    "title_zh": "線性探針（Linear Probe）",
+    "title_en": "Linear Probe Diagnostic",
+    "def_zh": "凍結模型中間層特徵，僅接一層線性分類或迴歸器來測試該特徵能否解碼出特定物理量（如位置）。",
+    "def_en": "Fitting a single linear layer on frozen features to check whether a physical quantity is externally decodable.",
+    "int_zh": "像拿聽診器檢查大腦裡「有沒有存著答案」，但有存著不代表手真的會拿來用。",
+    "int_en": "Like checking if a student memorized a fact—knowing it on paper doesn't guarantee using it under pressure.",
+    "paper_zh": "快讀 2 證明：對齊 VGGT 雖讓手臂位置探針誤差從 8.08 降到 5.19 cm，卻反讓閉環成功率大跌 5.65 個百分點！",
+    "paper_en": "Paper C shows VGGT alignment cuts arm-pose probe error (8.08→5.19 cm) while dropping closed-loop RIS success by 5.65 pp."
+  }
+};
+  const visitedTerms = new Set();
+
+  function updateTermProgress() {
+    var total = Object.keys(TERM_DB || {}).length;
+    var el = document.getElementById("term-progress");
+    if (!el || !total) return;
+    var lang = document.documentElement.getAttribute("data-active-lang") || "zh";
+    el.textContent = lang === "en"
+      ? "Checked " + visitedTerms.size + " / " + total + " terms"
+      : "已點閱 " + visitedTerms.size + " / " + total + " 個術語";
+  }
+
+  function openTermSheet(key) {
+    var item = TERM_DB && TERM_DB[key];
+    if (!item) return;
+    var isEn = (document.documentElement.getAttribute("data-active-lang") || "zh") === "en";
+    document.getElementById("ts-cat").textContent = isEn ? item.cat_en : item.cat_zh;
+    document.getElementById("ts-title").textContent = isEn ? item.title_en : item.title_zh;
+    document.getElementById("ts-lbl-def").textContent = isEn ? "1. General Definition (Reusable)" : "1. 通用定義（帶得走）";
+    document.getElementById("ts-def").textContent = isEn ? item.def_en : item.def_zh;
+    document.getElementById("ts-lbl-int").textContent = isEn ? "2. Core Intuition" : "2. 核心直覺（好記憶）";
+    document.getElementById("ts-int").textContent = isEn ? item.int_en : item.int_zh;
+    document.getElementById("ts-lbl-paper").textContent = isEn ? "3. Role in This Paper" : "3. 本篇用法（對號入座）";
+    document.getElementById("ts-paper").textContent = isEn ? item.paper_en : item.paper_zh;
+    document.getElementById("term-backdrop").classList.add("open");
+    visitedTerms.add(key);
+    document.querySelectorAll('button.term[data-term="' + key + '"]').forEach(function (b) { b.classList.add("visited"); });
+    updateTermProgress();
+  }
+
+  function closeTermSheet() {
+    var el = document.getElementById("term-backdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-active-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-Hant-TW" : "en");
+    var bz = document.getElementById("btn-zh"), be = document.getElementById("btn-en");
+    if (bz) bz.classList.toggle("active", lang === "zh");
+    if (be) be.classList.toggle("active", lang === "en");
+    try { localStorage.setItem("daily_paper_lang", lang); } catch (e) {}
+    updateTermProgress();
+  }
+  function openMediaModal(el) {
+    var media = el.querySelector("svg, img");
+    if (!media) return;
+    document.getElementById("svg-modal-content").innerHTML = media.outerHTML;
+    document.getElementById("svg-modal").classList.add("open");
+  }
+  function closeSvgModal() {
+    document.getElementById("svg-modal").classList.remove("open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSvgModal(); closeTermSheet(); }
+  });
+
+  (function init() {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    function syncTheme() { if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "淺色模式" : "深色模式"; }
+    syncTheme();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("thing-theme", next); } catch (e) {}
+        syncTheme();
+      });
+    }
+    try {
+      var savedLang = localStorage.getItem("daily_paper_lang");
+      if (savedLang === "en" || savedLang === "zh") setLang(savedLang);
+    } catch (e) {}
+    document.querySelectorAll(".svg-scroll, .fig-img-wrap").forEach(function (el) {
+      el.addEventListener("click", function () { openMediaModal(el); });
+    });
+    document.querySelectorAll("button.term").forEach(function (b) {
+      b.addEventListener("click", function () { openTermSheet(b.dataset.term); });
+    });
+    updateTermProgress();
+
+    /* ---------- @thing v3 純 CSS 數據圖表渲染器 (.hbar / .dv) ---------- */
+    function n(x) { return parseFloat(x); }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function fmt(v, unit, sign, dec) { var s = isNaN(dec) ? (Math.round(v * 100) / 100).toString() : v.toFixed(dec); if (sign && v > 0) s = "+" + s; return s + (unit || ""); }
+
+    document.querySelectorAll(".hbar").forEach(function (box) {
+      var max = n(box.dataset.max), unit = box.dataset.unit || "", dec = parseInt(box.dataset.decimals, 10);
+      box.querySelectorAll(".hb-row").forEach(function (r) {
+        var v = n(r.dataset.value); r.textContent = "";
+        r.appendChild(mk("span", null, r.dataset.label));
+        var t = mk("span", "t"), i = mk("i"); i.style.width = Math.min(v / max * 100, 100) + "%"; t.appendChild(i); r.appendChild(t);
+        r.appendChild(mk("span", "v", r.dataset.text || fmt(v, unit, false, dec)));
+      });
+    });
+
+    document.querySelectorAll(".dv").forEach(function (box) {
+      var min = n(box.dataset.min), max = n(box.dataset.max), span = max - min, unit = box.dataset.unit || "";
+      var zero = (0 - min) / span * 100;
+      box.querySelectorAll(".dv-row").forEach(function (r) {
+        var v = n(r.dataset.value), w = Math.abs(v) / span * 100, dir = v >= 0 ? "up" : "down";
+        var track = mk("span", "dv-track"), bar = mk("i", "dv-bar " + (r.dataset.tone === "ref" ? "ref" : dir)), z = mk("i", "dv-zero");
+        bar.style.width = w + "%"; bar.style.left = (v >= 0 ? zero : zero - w) + "%"; z.style.left = zero + "%";
+        track.appendChild(bar); track.appendChild(z);
+        r.textContent = ""; r.appendChild(mk("span", "dv-label", r.dataset.label)); r.appendChild(track);
+        r.appendChild(mk("span", "dv-val " + (r.dataset.tone === "ref" ? "" : dir), r.dataset.text || fmt(v, unit, true, parseInt(box.dataset.decimals, 10))));
+      });
+    });
+
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    });
+  })();
+</script>
+</body>
+</html>
