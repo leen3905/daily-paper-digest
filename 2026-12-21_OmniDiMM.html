@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-active-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>OmniDiMM (2026-12-21) - Daily Paper Digest</title>
+  <script>
+    (function () {
+      var t = null;
+      var q = /[?&]theme=(light|dark)/.exec(location.search);
+      if (q) t = q[1]; else try { t = localStorage.getItem("thing-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    /* ---------- @thing v3 Tokens（低飽和莫蘭迪配色；淺色＝暖紙白底＋近黑字，深色＝純黑底＋白字） ---------- */
+    :root {
+      --bg: #faf8f5; --paper: #ffffff; --ink: #24211e; --ink-2: #45413c; --ink-3: #6f6962;
+      --line: rgba(36, 33, 30, 0.13); --track: #ebe8e3; --shadow: rgba(36, 33, 30, 0.16);
+      --accent: #4d6b80; --accent-soft: #edf1f4;
+      --alarm: #a14a41; --alarm-soft: #f6eae7;
+      --caution: #87652f; --caution-soft: #f5efe3;
+      --up: #a8534a; --down: #45705a; --neutral: #a7a29b;
+      --sA: #5f7f94; --sB: #977850; --sC: #7d6d8c; --sD: #6a785f;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000; --paper: #0f0f0f; --ink: #ffffff; --ink-2: #f4f2ee; --ink-3: #aca69d;
+      --line: rgba(243, 240, 234, 0.18); --track: #1f1f1f; --shadow: rgba(243, 240, 234, 0.14);
+      --accent: #a3bccd; --accent-soft: #141c22;
+      --alarm: #e0958c; --alarm-soft: #2a1715;
+      --caution: #d7b487; --caution-soft: #261e14;
+      --up: #e2968d; --down: #97c3a3; --neutral: #8f8a84;
+      --sA: #9fb5c4; --sB: #d3b58f; --sC: #b9a8c5; --sD: #adb99f;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.75; overflow-wrap: anywhere;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    article { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    @media (min-width: 640px) { article { padding: 44px 32px 80px; } body { font-size: 17px; } }
+
+    h1, h1.paper-title { font-size: 1.375rem; line-height: 1.45; margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+    @media (min-width: 640px) { h1, h1.paper-title { font-size: 1.9rem; } h2 { font-size: 1.3rem; } }
+    h2 {
+      font-size: 1.125rem; line-height: 1.45; margin: 52px 0 12px; padding-top: 20px;
+      border-top: 2px solid var(--ink); scroll-margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    }
+    h2 .track { display: block; width: 100%; font-size: 0.74rem; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 700; }
+    .read-time { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    h3 { font-size: 1rem; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    strong { font-weight: 700; }
+    .up { color: var(--up); } .down { color: var(--down); } .alarm { color: var(--alarm); } .hl { color: var(--accent); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-3); font-size: 0.86rem; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.82em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+    /* ---------- Topbar（日期｜語言切換｜深淺色切換） ---------- */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+    .topbar .meta { font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
+    .topbar-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 11px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .theme-btn { flex: none; font: inherit; font-size: 0.78rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+    /* ---------- Header & Meta ---------- */
+    .kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .deck, .paper-subtitle { font-size: 1.02rem; color: var(--ink-2); line-height: 1.7; margin: 0 0 12px; }
+    .byline, .authors { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 14px; }
+    .byline b { color: var(--ink-2); font-weight: 600; }
+    .meta-badges, .resource-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip, .badge { display: inline-block; font-size: 0.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+    .chip.ok, .badge.teal { color: var(--accent); border-color: var(--accent); }
+    .chip.warn, .badge.amber { color: var(--caution); border-color: var(--caution); }
+    .chip.bad { color: var(--alarm); border-color: var(--alarm); }
+    .resource-links a { font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 版面原則（v3）：只有 .lead 與 .conclusion 加框；其餘細線區隔 ---------- */
+    .lead { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px 16px 4px; margin-bottom: 14px; }
+    .lead .lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .lead .headline { font-size: 1.12rem; font-weight: 400; line-height: 1.65; margin-bottom: 10px; }
+
+    .conclusion { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 4px; margin-top: 14px; }
+    .conclusion .qa { margin-bottom: 12px; }
+    .conclusion .qa .q { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+    .conclusion .qa .a { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.65; margin: 2px 0 4px; }
+
+    .takeaway { font-size: 1.05rem; font-weight: 400; line-height: 1.7; margin: 4px 0 18px; }
+    @media (min-width: 640px) { .takeaway { font-size: 1.14rem; } }
+    .takeaway::before { content: "重點"; display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+    html[data-active-lang="en"] .takeaway::before { content: "TAKEAWAY"; }
+    :is(.takeaway, .headline, .qa .a) strong { font-weight: 700; }
+    :is(.takeaway, .headline, .qa .a) .n { font-size: 1.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-bottom: 6px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { border-top: 1px solid var(--line); padding: 12px 0; }
+    .kpi .k { font-size: 0.78rem; color: var(--ink-2); line-height: 1.45; }
+    .kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 4px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi .v.acc { color: var(--accent); }
+    .kpi .s { font-size: 0.76rem; color: var(--ink-3); line-height: 1.5; }
+
+    /* ---------- 行內三段式術語卡（中上方懸浮，避開底部握持與頂部系統按鈕） ---------- */
+    .term-banner {
+      background: var(--paper); border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin: 12px 0 6px; font-size: 0.85rem; color: var(--ink-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-banner strong { color: var(--accent); }
+    .term-progress { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+    button.term {
+      display: inline; font: inherit; color: var(--ink); background: transparent;
+      border: none; border-bottom: 1.8px dotted var(--accent); padding: 0 2px; margin: 0 1px;
+      cursor: pointer; border-radius: 3px; transition: background 0.15s, color 0.15s;
+      font-weight: 600;
+    }
+    button.term:hover, button.term:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+    button.term.visited { border-bottom-style: solid; border-bottom-color: var(--down); }
+
+    .term-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px);
+      align-items: flex-start; justify-content: center;
+      padding: max(76px, 11vh) 14px 24px;
+    }
+    @media (min-width: 640px) { .term-backdrop { padding-top: 14vh; } }
+    .term-backdrop.open { display: flex; }
+    .term-sheet {
+      width: 100%; max-width: 540px; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 40px var(--shadow); max-height: 68vh; overflow-y: auto;
+    }
+    .term-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .term-sheet-cat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .term-sheet-title { font-size: 1.12rem; font-weight: 700; margin: 2px 0 0; line-height: 1.35; }
+    .term-sheet-close {
+      flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .term-row { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .term-row-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .term-row p { margin: 0 0 6px; font-size: 0.93rem; line-height: 1.65; color: var(--ink-2); }
+    .term-row.paper-role .term-row-lbl { color: var(--caution); }
+
+    /* ---------- 步驟拆解清單、進階細節折疊、看圖導覽、讀後 3 題檢核 ---------- */
+    .step-list { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .step-list li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--line); margin: 0; }
+    .step-list li:last-child { border-bottom: 1px solid var(--line); }
+    .step-num {
+      position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    details.deep-dive {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+      padding: 10px 14px; margin: 12px 0 18px;
+    }
+    details.deep-dive summary { cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    details.deep-dive[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+    .fig-guide {
+      margin: 10px 0 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+      font-size: 0.86rem; color: var(--ink-2);
+    }
+    .fig-guide strong { color: var(--accent); }
+    .fig-guide ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .fig-guide li { margin-bottom: 4px; }
+
+    .quiz-box { margin: 14px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+    details.quiz-card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+      padding: 12px 15px;
+    }
+    details.quiz-card[open] { border-color: var(--accent); }
+    details.quiz-card summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    details.quiz-card summary::-webkit-details-marker { display: none; }
+    details.quiz-card summary::after {
+      content: "看解答"; flex: none; font-size: 0.74rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+    }
+    html[data-active-lang="en"] details.quiz-card summary::after { content: "Answer"; }
+    details.quiz-card[open] summary::after { content: "收起"; }
+    html[data-active-lang="en"] details.quiz-card[open] summary::after { content: "Hide"; }
+    .quiz-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--ink-2); line-height: 1.68;
+    }
+    .quiz-ans strong { color: var(--accent); }
+
+    /* ---------- Selection Note / Audit & Jump Nav ---------- */
+    details.audit, .selection-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-2); }
+    details.audit summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .nav, .toc-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 6px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar, .toc-bar::-webkit-scrollbar { display: none; }
+    .nav a, .toc-bar a { flex: 0 0 auto; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .nav a.primary, .toc-bar a.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .card { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .card.steel { border-top: 1.5px dashed var(--ink-3); border-bottom: 1.5px dashed var(--ink-3); }
+    .callout { border-top: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 0 12px 14px; margin: 18px 0; }
+    .callout.amber { border-left-color: var(--caution); }
+    .callout.alarm { border-left-color: var(--alarm); }
+    .callout-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .callout.amber .callout-title { color: var(--caution); }
+    .callout.alarm .callout-title { color: var(--alarm); }
+
+    .two { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @media (min-width: 600px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two .card h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .two .card.rec h4 { color: var(--accent); }
+
+    .quick-read-card { border-top: 2px solid var(--ink); padding: 20px 0 8px; margin-top: 36px; }
+    .quick-read-card.trend { border-top-color: var(--caution); }
+    .quick-read-card h3.qr-title { font-size: 1.15rem; margin: 8px 0 8px; color: var(--ink); }
+    .quick-read-card p.qr-hook { font-size: 0.98rem; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6; }
+
+    /* ---------- SVG 機制圖與原文截圖（與 @thing 莫蘭迪色系及深淺色同步） ---------- */
+    .figure-card, .chart { border-top: 1px solid var(--line); padding: 16px 0 14px; margin: 18px 0; }
+    .fig-title { font-weight: 700; line-height: 1.5; margin-bottom: 2px; }
+    .fig-sub { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 12px; }
+    .src-line, .figure-caption { font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); line-height: 1.6; }
+
+    .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; cursor: zoom-in; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .svg-scroll svg { width: 100%; height: auto; display: block; color: var(--ink); }
+    /* 原文圖片安全暖白相框：深色模式下不反白刺眼、不套 invert 避免彩圖色偏 */
+    .fig-img-wrap { width: 100%; cursor: zoom-in; background: #f7f5f0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .fig-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+    /* 給 SVG 內元素使用的莫蘭迪共用 class，確保淺/深色切換自動對齊 */
+    svg .svg-bg { fill: var(--paper); }
+    svg .svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.4; }
+    svg .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+    svg .svg-box-caution { fill: var(--caution-soft); stroke: var(--caution); stroke-width: 1.4; }
+    svg .svg-box-alarm { fill: var(--alarm-soft); stroke: var(--alarm); stroke-width: 1.4; }
+    svg .svg-text { fill: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-muted { fill: var(--ink-3); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-accent { fill: var(--accent); }
+    svg .svg-arrow { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+    svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+
+    .svg-hint { display: none; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .fig-img-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .svg-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); padding: 18px; align-items: center; justify-content: center; }
+    .svg-modal.open { display: flex; }
+    .svg-modal-inner { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 1080px; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px; position: relative; }
+    .svg-modal-close { position: sticky; top: 0; float: right; background: var(--ink); color: var(--bg); border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 2; }
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+    .svg-modal-content img { max-width: 100%; height: auto; display: block; margin: 10px auto 0; background: #f7f5f0; padding: 8px; border-radius: 8px; }
+
+    /* ---------- 數據圖表模組（@thing v3：.dv / .hbar / .dl / table.cmp / .xscroll） ---------- */
+    .dv-row, .dv-axis { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; font-size: 0.86rem; margin-bottom: 8px; }
+    .dv-label { font-weight: 600; line-height: 1.3; }
+    .dv-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .dv-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .dv-bar.up { background: var(--up); } .dv-bar.down { background: var(--down); } .dv-bar.ref { background: var(--neutral); }
+    .dv-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+    .dv-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+    .hb-row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; margin-bottom: 8px; }
+    .hb-row .t { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .hb-row .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--neutral); }
+    .hb-row.em { font-weight: 700; } .hb-row.em .t i { background: var(--accent); }
+    .hb-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .hb-row.em .v { color: var(--accent); }
+
+    .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    @media (min-width: 640px) { .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dlc { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .dlc .k { font-size: 0.78rem; color: var(--ink-2); }
+    .dlc .v { font-size: 1.4rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dlc .p { font-size: 0.78rem; color: var(--ink-2); }
+
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    table.cmp th { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-align: right; padding: 0 0 6px 6px; border-bottom: 2px solid var(--ink); }
+    table.cmp th:first-child { text-align: left; padding-left: 0; }
+    table.cmp td { padding: 9px 0 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.cmp td:first-child { text-align: left; white-space: normal; color: var(--ink-2); font-size: 0.86rem; padding-left: 0; padding-right: 8px; }
+    table.cmp tr.ref td:first-child, table.cmp tr.highlight-row td:first-child { color: var(--accent); font-weight: 700; }
+
+    .xscroll { position: relative; }
+    .xscroll > .xs-in { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.xt { border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+    table.xt th, table.xt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    table.xt th { font-size: 0.74rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    table.xt th:first-child, table.xt td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; font-weight: 700; padding-left: 0; }
+
+    /* ---------- 數學公式（極簡印刷風） ---------- */
+    .formula-box { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+    .formula-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .math-eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif; font-size: 1.12rem; line-height: 1.5; color: var(--ink); overflow-x: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
+    .math-var { font-style: italic; } .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; } .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    /* ---------- Glossary & Closing ---------- */
+    dl.gloss { margin: 0; }
+    dl.gloss dt { font-weight: 700; margin-top: 10px; color: var(--ink); }
+    dl.gloss dd { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+    details.fold { border-top: 1px solid var(--line); padding: 12px 0; }
+    details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+    details.fold summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+
+    /* ---------- v2 新增 3 個極簡結構槽（零外框，延續 @thing v3 莫蘭迪細線美學） ---------- */
+    .breath {
+      margin: 22px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--ink);
+      font-size: 1.04rem; font-weight: 700; line-height: 1.55; color: var(--ink);
+    }
+    .counter-beat {
+      margin: 18px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--alarm); background: var(--alarm-soft); border-radius: 0 8px 8px 0;
+      font-size: 0.93rem; color: var(--ink-2);
+    }
+    .counter-beat .cb-lbl {
+      display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--alarm); margin-bottom: 3px;
+    }
+    .triad { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 24px 0 16px; }
+    .triad-head { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .triad dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 0 0 8px; font-size: 0.93rem; }
+    .triad dt { font-weight: 700; color: var(--ink-2); }
+    .triad dd { margin: 0; color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.02rem; }
+    }
+    @media print {
+      .topbar-controls, .nav, .toc-bar, .svg-hint, .fig-img-hint, .svg-modal, .term-backdrop, .term-banner { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<article>
+  <div class="topbar">
+    <div class="meta">2026-12-21｜Daily Paper Digest · Robotics &amp; CV</div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </div>
+  </div>
+
+  
+  <!-- 0. 三層座標導覽 -->
+  <div class="lead">
+    <span class="lbl" data-lang="zh">今日三層座標導覽 · 15–20 分鐘全局地圖</span>
+    <span class="lbl" data-lang="en">TODAY'S 3-LAYER ROBOT STACK MAP · 15–20 MIN</span>
+    <p class="headline" data-lang="zh">今天把機器人三層一次拼齊：<strong>3D 眼睛</strong>看 <a href="#paper-a">OmniDiMM</a> 用單一 1B 模型打通 20 種 1D/2D/3D 模態；<strong>雙手與安全反射</strong>看 <a href="#paper-b">Knowing When to Stop</a> 揭穿機器人做完任務卻停不下來的盲點；<strong>大腦沙盤</strong>看 <a href="#paper-c">Pelican-Sim 2.0</a> 統一四域世界模型。</p>
+    <p class="headline" data-lang="en">Today covers all three robot layers: <strong>3D Eyes</strong> (<a href="#paper-a">OmniDiMM</a> unifies 20 1D/2D/3D modalities in one 1B model), <strong>Hands &amp; Safety Reflex</strong> (<a href="#paper-b">Knowing When to Stop</a> fixes VLAs that undo finished tasks), and <strong>World Simulator</strong> (<a href="#paper-c">Pelican-Sim 2.0</a> unites 4 embodied domains).</p>
+  </div>
+
+  <div class="term-banner">
+    <span data-lang="zh">💡 <strong>點一下虛底線術語</strong>，立即彈出「通用定義 → 白話直覺 → 本篇用法」三段式術語卡。</span>
+    <span data-lang="en">💡 <strong>Tap dotted terms</strong> to open a 3-part card: Definition, Intuition, and Role in This Paper.</span>
+    <span class="term-progress" id="term-progress">已點閱 0 / 12 個術語</span>
+  </div>
+
+  <details class="audit">
+    <summary data-lang="zh">📋 今日初篩與決選說明（雙時間窗 ＋ HF 熱門 ＋ paper_pool 合併評分）</summary>
+    <summary data-lang="en">📋 Today's Screening &amp; Selection Note (Dual-Window + HF Papers + Pool Rubric)</summary>
+    <p data-lang="zh" style="margin-top:8px;">因沙盒存取 arXiv API 遭流控中斷，依 SOP 啟動網路備援：彙整近 14 天 Hugging Face Daily Papers、14–90 天開源窗與既有 <code>paper_pool</code>，排除 38 篇已讀紀錄後由評分代理以 100 分制錨定量表審查 10 篇候選。最終決選三層不重疊組合：<strong>OmniDiMM（94 分，NeurIPS 2026，Apache-2.0 可執行開源）</strong>、<strong>Knowing When to Stop（82 分）</strong>、<strong>Pelican-Sim 2.0（82 分）</strong>。</p>
+    <p data-lang="en" style="margin-top:8px;">After arXiv API stream interruption in the sandbox, we ran the SOP network fallback across recent HF Daily Papers, the 14–90d open-source window, and <code>paper_pool</code> (excluding 38 read papers) and scored 10 candidates on the 100-pt rubric. Final 3-layer picks: <strong>OmniDiMM (94, NeurIPS 2026, Apache-2.0)</strong>, <strong>Knowing When to Stop (82)</strong>, and <strong>Pelican-Sim 2.0 (82)</strong>.</p>
+    <ul data-lang="zh">
+      <li><strong>Reins（87 分，MIT 開源）</strong>：改存 <code>paper_pool</code>——雖有強大 Fail2Drive OOD 表現，但屬自駕主題與昨日 LaDrive 重疊，且離線 API 推論每路線耗時約 19.5 分鐘。</li>
+      <li><strong>Xiaomi-Robotics-U1（85 分，Apache-2.0）</strong>：續留 <code>paper_pool</code>——34B 模型需 96 GB+ 顯存，單卡門檻遠高於 OmniDiMM 的 1B 權重。</li>
+      <li><strong>PersistWorld（80 分，4D 佔據預測）</strong>：存入 <code>paper_pool</code>——HF 權重已公開（171 MB），惟 GitHub 程式碼倉本次尚未能直接驗證可執行性。</li>
+    </ul>
+    <ul data-lang="en">
+      <li><strong>Reins (87, MIT)</strong>: Kept in <code>paper_pool</code>—strong Fail2Drive OOD, but autonomous driving overlaps yesterday's LaDrive and paused-sim inference takes ~19.5 min/route.</li>
+      <li><strong>Xiaomi-Robotics-U1 (85, Apache-2.0)</strong>: Kept in <code>paper_pool</code>—34B / 96 GB+ VRAM is far heavier than OmniDiMM's 1B checkpoints.</li>
+      <li><strong>PersistWorld (80, 4D Occupancy)</strong>: Added to <code>paper_pool</code>—171 MB HF weights are live, but GitHub code runnability could not be directly verified yet.</li>
+    </ul>
+  </details>
+
+  <nav class="nav" aria-label="Section jump">
+    <a class="primary" href="#paper-a" data-lang="zh">主讀：OmniDiMM</a>
+    <a class="primary" href="#paper-a" data-lang="en">Deep: OmniDiMM</a>
+    <a href="#a-method" data-lang="zh">架構與 7 套 3D 分詞器</a>
+    <a href="#a-method" data-lang="en">Pipeline &amp; 3D Tokenizers</a>
+    <a href="#a-exp" data-lang="zh">實證基準與體檢</a>
+    <a href="#a-exp" data-lang="en">Benchmarks &amp; Audit</a>
+    <a href="#paper-b" data-lang="zh">快讀 1：VLA 學會停手</a>
+    <a href="#paper-b" data-lang="en">Quick 1: Stop Rules</a>
+    <a href="#paper-c" data-lang="zh">快讀 2：Pelican-Sim 2.0</a>
+    <a href="#paper-c" data-lang="en">Quick 2: Pelican-Sim 2.0</a>
+    <a href="#recall" data-lang="zh">3 題主動回憶</a>
+    <a href="#recall" data-lang="en">3-Q Recall</a>
+  </nav>
+
+  <!-- ==================== PAPER A: DEEP READ ==================== -->
+  <section id="paper-a">
+    <div class="kicker" data-lang="zh">開源深度主讀 · 9–10 分鐘 · 總分 94/100 · NeurIPS 2026</div>
+    <div class="kicker" data-lang="en">OPEN-SOURCE DEEP READ · 9–10 MIN · SCORE 94/100 · NEURIPS 2026</div>
+
+    <h1 class="paper-title" data-lang="zh">OmniDiMM：一顆 1B 模型打通 20 種 1D/2D/3D 模態</h1>
+    <h1 class="paper-title" data-lang="en">OmniDiMM: One 1B Model Bridging 20 Modalities Across 1D, 2D &amp; 3D</h1>
+
+    <p class="paper-subtitle" data-lang="zh">別再每換一個 3D 格式就重練模型：單圖視角合成 20.97 dB、6D 姿態誤差降近 6 倍</p>
+    <p class="paper-subtitle" data-lang="en">Stop training separate 3D silos: 20.97 dB single-view NVS and ~6x lower 6D pose error in one 1B model</p>
+
+    <div class="byline">
+      <span><b>Authors:</b> Jason Toskov*, Oriol Barbany*, Rishubh Singh*, Jinya Sakurai, Efe Tarhan, Oğuzhan Fatih Kar, Roman Bachmann, Amir Zadeh, Jesse Allardice, Chuan Li, Carme Torras, Afshin Dehghan, Amir Zamir</span>
+      <span><b>Affiliations:</b> EPFL · IRI (CSIC–UPC) · Apple · Lambda AI</span>
+      <span><b>Date:</b> 2026-12-05 (NeurIPS 2026)</span>
+    </div>
+
+    <div class="meta-badges">
+      <span class="badge teal">arXiv:2612.09231</span>
+      <span class="badge teal">Apache-2.0 Code &amp; Weights</span>
+      <span class="badge">1B Params (8.16 GB ckpt)</span>
+      <span class="badge amber">Object-Centric · Sim-Only Grasp</span>
+    </div>
+
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.09231" target="_blank" rel="noopener">arXiv</a>
+      <a href="https://openreview.net/pdf/99fecd272157f7449c5ce4cee3f6dca115f56754.pdf" target="_blank" rel="noopener">NeurIPS PDF</a>
+      <a href="https://github.com/EPFL-VILAB/omnidimm" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
+      <a href="https://huggingface.co/EPFL-VILAB/OmniDiMM-model" target="_blank" rel="noopener">HF 1B Weights</a>
+      <a href="https://omnidimm.epfl.ch/" target="_blank" rel="noopener">Project Page</a>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k" data-lang="zh">統一模態數量</div>
+        <div class="k" data-lang="en">Unified Modalities</div>
+        <div class="v acc">20 種</div>
+        <div class="s" data-lang="zh">3 種 1D ＋ 8 種 2D ＋ 9 種 3D</div>
+        <div class="s" data-lang="en">3 1D + 8 2D + 9 3D</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">GSO 單圖視角合成</div>
+        <div class="k" data-lang="en">GSO Single-View NVS</div>
+        <div class="v">20.97 dB</div>
+        <div class="s" data-lang="zh">Zero123 為 15.26 dB（+5.70）</div>
+        <div class="s" data-lang="en">vs. 15.26 dB Zero123 (+5.70)</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">6D 姿態 NOCS 誤差 ↓</div>
+        <div class="k" data-lang="en">6D Pose NOCS MAE ↓</div>
+        <div class="v acc">0.018</div>
+        <div class="s" data-lang="zh">OmniNOCS 零樣本 0.107（降近 6×）</div>
+        <div class="s" data-lang="en">vs. 0.107 OmniNOCS (~6× lower)</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">靈巧抓取 Suc.6（模擬）</div>
+        <div class="k" data-lang="en">Dexterous Suc.6 (Sim)</div>
+        <div class="v">83.3%</div>
+        <div class="s" data-lang="zh">勝 DGA 54.8%，惟無物理引導掉至 3.6%</div>
+        <div class="s" data-lang="en">vs. 54.8% DGA; 3.6% w/o physics</div>
+      </div>
+    </div>
+
+    <h2 id="a-problem">
+      <span class="track" data-lang="zh">01 · 問題與典範定位</span>
+      <span class="track" data-lang="en">01 · PROBLEM &amp; PARADIGM SHIFT</span>
+      <span data-lang="zh">為什麼 3D 視覺一直活在「各自為政的孤島」裡？</span>
+      <span data-lang="en">Why has 3D vision been trapped in isolated single-format silos?</span>
+      <span class="read-time">2 min</span>
+    </h2>
+
+    <p class="takeaway" data-lang="zh">過去做 3D 就像蓋了一堆互不相通的翻譯社：做點雲的不懂網格、做 <button class="term" data-term="3dgs">3DGS</button> 的沒法直接拿來抓東西。OmniDiMM 把 <strong>20 種 1D/2D/3D 格式</strong>全部壓進同一套離散代號，證明跨維度一起學，連純 2D 視角合成都能多賺 <span class="n">+0.83 dB</span>。</p>
+    <p class="takeaway" data-lang="en">3D vision used to live in disconnected silos: mesh models could not talk to <button class="term" data-term="3dgs">3DGS</button> or robotic grasping. OmniDiMM compresses <strong>20 1D/2D/3D formats</strong> into one discrete language—proving joint 3D training even boosts 2D novel-view synthesis by <span class="n">+0.83 dB</span>.</p>
+
+    <p data-lang="zh">想像你要教機器人認識一個馬克杯。文字描述告訴它「陶瓷杯」、多視角照片給出顏色光影、深度圖和法線標出表面起伏，而體素與網格決定手該怎麼握。</p>
+    <p data-lang="en">Imagine teaching a robot what a mug is. Text tells it "ceramic mug," multi-view photos show color, depth and normals trace surface bends, and voxels or meshes define how a hand can hold it.</p>
+
+    <p data-lang="zh">問題是，主流 3D 模型往往只專精「單圖生網格」或「單一格式輸入」。一旦任務換成「給文字＋色票＋粗略方框生 3D」或「估計物體 6D 姿態」，就得重練一套新架構。</p>
+    <p data-lang="en">Yet mainstream 3D models specialize in one narrow direction, like single-image-to-mesh. Switch to "text + color palette + rough box to 3D" or 6D pose estimation, and you need a brand-new model.</p>
+
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th data-lang="zh">研究典範</th>
+          <th data-lang="en">Paradigm</th>
+          <th data-lang="zh">輸入／輸出彈性</th>
+          <th data-lang="en">I/O Flexibility</th>
+          <th data-lang="zh">3D 幾何內化</th>
+          <th data-lang="en">3D Native?</th>
+          <th data-lang="zh">主要死穴</th>
+          <th data-lang="en">Key Bottleneck</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td data-lang="zh">單任務專精 3D（Trellis / Zero123）</td>
+          <td data-lang="en">Specialist 3D (Trellis / Zero123)</td>
+          <td data-lang="zh">單向固定</td>
+          <td data-lang="en">Fixed 1-way</td>
+          <td data-lang="zh">僅 1 種 3D 格式</td>
+          <td data-lang="en">1 3D format</td>
+          <td data-lang="zh">換任務就重練</td>
+          <td data-lang="en">No cross-task transfer</td>
+        </tr>
+        <tr>
+          <td data-lang="zh">2D 多模態大一統（4M-21）</td>
+          <td data-lang="en">2D Multimodal (4M-21)</td>
+          <td data-lang="zh">2D 任意互轉</td>
+          <td data-lang="en">2D Any-to-Any</td>
+          <td data-lang="zh">缺完整 3D 表示</td>
+          <td data-lang="en">No native 3D</td>
+          <td data-lang="zh">難直接輸出立體網格</td>
+          <td data-lang="en">No native 3D geometry</td>
+        </tr>
+        <tr class="ref">
+          <td data-lang="zh">1D+2D+3D 大一統（OmniDiMM）</td>
+          <td data-lang="en">1D+2D+3D Unified (OmniDiMM)</td>
+          <td data-lang="zh">20 模態任意互轉</td>
+          <td data-lang="en">20-Modality Any-to-Any</td>
+          <td data-lang="zh">9 種 3D（7 套自研）</td>
+          <td data-lang="en">9 3D (7 custom)</td>
+          <td data-lang="zh">限單一合成物件</td>
+          <td data-lang="en">Single synthetic objects</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout amber">
+      <div class="callout-title" data-lang="zh">🔎 三角查核卡（Fact-Check Triad）</div>
+      <div class="callout-title" data-lang="en">🔎 Fact-Check Triad</div>
+      <ul data-lang="zh" style="margin-bottom:0;">
+        <li><strong>作者宣稱</strong>：在 100 萬物件與 1 兆代號上訓練出 1B 通用 1D/2D/3D 基礎模型，開箱支援任意模態生成、部件拆解、跨模態檢索，並大幅刷新 6D 姿態與靈巧抓取。</li>
+        <li><strong>實驗實證</strong>：附錄實際規模為 <strong>972k 物件</strong>（其中 3DGS 僅 500k）與 <strong>900B 訓練代號</strong>（256×H200 跑 7 天）。GSO 單圖 NVS 確實大勝 Zero123（PSNR 20.97 vs 15.26），但 3D 生成的高階分布指標 <code>FD_Incep</code>（45.65）明顯落後 Trellis（16.14）與 SAM3D（19.32）。</li>
+        <li><strong>工程解讀</strong>：這是目前最乾淨可跑的 Apache-2.0「物件級」跨維度預訓練底座（8.16 GB 單卡可載入推論），但別把 IsaacGym 的 83.3% 抓取分數直接當真機能力——拿掉點雲物理引導後，純模型擴散 <code>Suc.6</code> 會直接摔到 <strong>3.6%</strong>。</li>
+      </ul>
+      <ul data-lang="en" style="margin-bottom:0;">
+        <li><strong>Authors' Claims</strong>: A 1B foundation model trained on 1T tokens across 1M objects unifying 20 1D/2D/3D modalities, boosting 3D generation, 6D pose, and dexterous grasping.</li>
+        <li><strong>Direct Evidence</strong>: Appendices show <strong>972k objects</strong> (500k w/ 3DGS) and <strong>900B tokens</strong> (256 H200s for 7 days). GSO NVS beats Zero123 cleanly (20.97 vs 15.26 PSNR), but 3D generation trails Trellis (16.14) and SAM3D (19.32) badly on <code>FD_Incep</code> (45.65).</li>
+        <li><strong>Engineering Take</strong>: A clean, runnable Apache-2.0 object-centric 1B backbone (8.16 GB checkpoint), yet IsaacGym's 83.3% grasp rate depends heavily on point-cloud physics guidance—unguided diffusion drops to <strong>3.6%</strong>.</li>
+      </ul>
+    </div>
+
+    <div class="breath" data-lang="zh">20 種完全不同維度的資料，怎麼塞進同一張神經網路？</div>
+    <div class="breath" data-lang="en">How do you pack 20 wildly different dimensions into one neural net?</div>
+
+    <h2 id="a-method">
+      <span class="track" data-lang="zh">02 · 核心工程管線</span>
+      <span class="track" data-lang="en">02 · END-TO-END PIPELINE</span>
+      <span data-lang="zh">四步把 1D 文字、2D 多視角與 3D 幾何翻譯成同一套語言</span>
+      <span data-lang="en">Four steps translating 1D text, 2D views, and 3D geometry into one language</span>
+      <span class="read-time">4 min</span>
+    </h2>
+
+    <div class="figure-card">
+      <div class="fig-title" data-lang="zh">圖 1｜OmniDiMM 20 模態任意對任意（Any-to-Any）編解碼總覽</div>
+      <div class="fig-title" data-lang="en">Fig 1 | OmniDiMM 20-Modality Any-to-Any Encoder-Decoder Overview</div>
+      <div class="fig-sub" data-lang="zh">點擊圖片可放大檢視；左右三欄對應「分詞壓縮 → 3% 遮罩學習 → 下游應用」</div>
+      <div class="fig-sub" data-lang="en">Tap to zoom; left-to-right shows Tokenization, 3% Masked Learning, and Downstream Tasks</div>
+      <div class="svg-scroll">
+<svg viewBox="0 0 740 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OmniDiMM 1D 2D 3D Any-to-Any Architecture">
+  <defs>
+    <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <rect class="svg-bg" x="0" y="0" width="740" height="315" rx="10"/>
+  <text class="svg-text" x="18" y="26" font-size="13" font-weight="700">OmniDiMM：20 種 1D / 2D / 3D 模態如何擠進同一個 1B 編解碼大腦</text>
+  <text class="svg-muted" x="18" y="44" font-size="10.5">每物件最多 17,160 代號 → 每次隨機抽 512 輸入（約 3%）預測 512 目標，學會任意模態互轉</text>
+
+  <!-- Left: 3 Modality Stacks -->
+  <rect class="svg-box" x="18" y="60" width="170" height="66" rx="8"/>
+  <text class="svg-accent" x="28" y="79" font-size="11" font-weight="700">1D 語意層（3 種）</text>
+  <text class="svg-text" x="28" y="96" font-size="10">描述文字 · 中繼資料 · 色票</text>
+  <text class="svg-muted" x="28" y="113" font-size="9.5">Llama-2 BPE＋1D 位置編碼</text>
+
+  <rect class="svg-box-accent" x="18" y="138" width="170" height="72" rx="8"/>
+  <text class="svg-accent" x="28" y="157" font-size="11" font-weight="700">2D 多視角層（8 種）</text>
+  <text class="svg-text" x="28" y="174" font-size="10">RGB · 深度 · 法線 · 遮罩 · 邊緣</text>
+  <text class="svg-text" x="28" y="189" font-size="10">DINOv2 (全/密) · CLIP 特徵圖</text>
+  <text class="svg-muted" x="28" y="203" font-size="9.5">COSMOS / 4M-21＋6D Plücker 光線</text>
+
+  <rect class="svg-box-caution" x="18" y="222" width="170" height="76" rx="8"/>
+  <text class="svg-text" x="28" y="241" font-size="11" font-weight="700">3D 立體層（9 種｜7 套自研）</text>
+  <text class="svg-text" x="28" y="258" font-size="10">3DGS (4096) · NeRF 權重 (3072)</text>
+  <text class="svg-text" x="28" y="273" font-size="10">PartField · UDF · 體素 · Mesh · ULIP</text>
+  <text class="svg-muted" x="28" y="288" font-size="9.5">VQ-VAE / Memcodes＋3D 座標編碼</text>
+
+  <!-- Arrows to Token Mixer -->
+  <line class="svg-arrow" x1="188" y1="93" x2="232" y2="150" marker-end="url(#arr1)"/>
+  <line class="svg-arrow-accent" x1="188" y1="174" x2="232" y2="174" marker-end="url(#arr1)"/>
+  <line class="svg-arrow" x1="188" y1="260" x2="232" y2="198" marker-end="url(#arr1)"/>
+
+  <!-- Middle: Encoder-Decoder 1B -->
+  <rect class="svg-box-accent" x="236" y="86" width="244" height="176" rx="10"/>
+  <text class="svg-accent" x="250" y="110" font-size="12" font-weight="700">1B DeepNarrow Transformer</text>
+  <text class="svg-muted" x="250" y="126" font-size="10">36 層編碼器 ＋ 36 層解碼器｜dim=1024</text>
+
+  <rect class="svg-box" x="250" y="138" width="216" height="46" rx="6"/>
+  <text class="svg-text" x="260" y="156" font-size="10.5" font-weight="700">Dirichlet α-Mix 隨機抽樣（約 3%）</text>
+  <text class="svg-muted" x="260" y="173" font-size="9.5">512 輸入代號 → 交叉熵預測 512 目標代號</text>
+
+  <rect class="svg-box" x="250" y="196" width="216" height="52" rx="6"/>
+  <text class="svg-text" x="260" y="214" font-size="10.5" font-weight="700">規模：972k 物件｜900B 訓練代號</text>
+  <text class="svg-muted" x="260" y="230" font-size="9.5">256×H200 訓練 7 天｜無須手工調模態權重</text>
+  <text class="svg-muted" x="260" y="242" font-size="9">（摘要稱 1M/1T；附錄實測為 972k/900B）</text>
+
+  <!-- Arrow to Outputs -->
+  <line class="svg-arrow-accent" x1="480" y1="174" x2="520" y2="174" marker-end="url(#arr1)"/>
+
+  <!-- Right: Downstream Capabilities -->
+  <rect class="svg-box" x="524" y="64" width="198" height="62" rx="8"/>
+  <text class="svg-accent" x="534" y="83" font-size="11" font-weight="700">① 零樣本跨模態生成</text>
+  <text class="svg-text" x="534" y="100" font-size="10">單圖視角合成（GSO 20.97 dB）</text>
+  <text class="svg-muted" x="534" y="115" font-size="9.5">草圖/色票可控生成 · 部件拆解</text>
+
+  <rect class="svg-box" x="524" y="140" width="198" height="68" rx="8"/>
+  <text class="svg-accent" x="534" y="159" font-size="11" font-weight="700">② 串聯推論（Chained）</text>
+  <text class="svg-text" x="534" y="176" font-size="10">先猜 5 視角 RGB / 法線 / DINO</text>
+  <text class="svg-text" x="534" y="191" font-size="10">再餵回生成 3DGS（+0.76 dB）</text>
+  <text class="svg-muted" x="534" y="203" font-size="9">把多模態當中繼草稿紙</text>
+
+  <rect class="svg-box-caution" x="524" y="222" width="198" height="72" rx="8"/>
+  <text class="svg-text" x="534" y="241" font-size="11" font-weight="700">③ 機器人下游微調遷移</text>
+  <text class="svg-text" x="534" y="258" font-size="10">6D 姿態 NOCS MAE 0.018</text>
+  <text class="svg-text" x="534" y="273" font-size="10">靈巧抓取 Suc.6 83.3%（純模擬）</text>
+  <text class="svg-muted" x="534" y="287" font-size="9">※ 須搭物理引導，無引導掉至 3.6%</text>
+</svg>
+</div>
+      <div class="svg-hint" data-lang="zh">👆 點擊放大檢視架構圖</div>
+      <div class="svg-hint" data-lang="en">👆 Tap to zoom diagram</div>
+      <div class="fig-guide" data-lang="zh">
+        <strong>看圖 3 步導覽：</strong>
+        <ol>
+          <li>先看左側三疊方塊：1D 走文字代號、2D 貼上相機光線座標、3D 靠 7 套自研 <button class="term" data-term="vq-vae">VQ-VAE</button> 壓縮成離散代號。</li>
+          <li>再看中間核心：每個物件最多 17,160 個代號，每次只抽 512 輸入預測 512 目標，逼出跨維度互轉能力。</li>
+          <li>最後看右側三項輸出：同一顆權重不改架構就能做視角合成、串聯腦補 3D，或掛上 LoRA 遷移到機器人姿態與抓取。</li>
+        </ol>
+      </div>
+      <div class="fig-guide" data-lang="en">
+        <strong>3-Step Figure Guide:</strong>
+        <ol>
+          <li>Left stack: 1D uses text BPE, 2D attaches camera rays, and 3D uses 7 custom <button class="term" data-term="vq-vae">VQ-VAE</button> tokenizers.</li>
+          <li>Center core: Out of up to 17,160 tokens per object, each step samples 512 inputs to predict 512 targets.</li>
+          <li>Right outputs: One weight file handles zero-shot NVS, chained 3D generation, and LoRA transfer to 6D pose &amp; grasping.</li>
+        </ol>
+      </div>
+      <div class="figure-caption" data-lang="zh">資料來源：依據 OmniDiMM NeurIPS 2026 原文 Appendix B–F 繪製（因 arXiv HTML 連線受限，以莫蘭迪雙色架構圖重繪）。</div>
+      <div class="figure-caption" data-lang="en">Source: Redrawn from OmniDiMM NeurIPS 2026 Appendices B–F (custom dual-theme Morandi SVG).</div>
+    </div>
+
+    <ul class="step-list">
+      <li>
+        <span class="step-num">1</span>
+        <span data-lang="zh"><strong>痛點→機制→效果｜把 9 種立體形狀全部壓成標準色票（7 套自研 3D <button class="term" data-term="tokenizer">分詞器</button>）</strong>：3D 資料動輒數十萬點，直接進注意力層會爆顯存。團隊針對體素（64 格）、UDF（512 格）、NeRF 權重（3,072 格）、部件特徵（768 格）與 3DGS（4,096 格）各自打造離散分詞器。特別是 3DGS 加入「先判有無物體、再還原外觀」的雙頭設計後，渲染誤差一口氣砍掉近三分之二（0.149 → 0.051）。</span>
+        <span data-lang="en"><strong>Bottleneck → Mechanism → Effect | Compressing 9 3D formats with 7 custom <button class="term" data-term="tokenizer">tokenizers</button></strong>: Raw 3D assets blow up attention memory. The team builds discrete tokenizers for voxels (64 tokens), UDFs (512), NeRF triplanes (3,072), part features (768), and 3DGS (4,096). Splitting 3DGS into an occupancy head plus latent head slashes rendering loss nearly 3x (0.149 → 0.051).</span>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <span data-lang="zh"><strong>給每顆像素綁上雷射筆（6D <button class="term" data-term="plucker-ray">Plücker 光線</button>位置編碼）</strong>：多張 2D 照片若沒告訴模型相機從哪裡拍，根本對不齊 3D 網格。OmniDiMM 把每顆 2D 代號綁上 6 維 Plücker 光線加上 2 維螢幕座標，3D 網格綁上立體正弦座標，讓平面像素與立體體素真正站在同一個空間座標系裡對話。</span>
+        <span data-lang="en"><strong>Attaching laser pointers to pixels (6D <button class="term" data-term="plucker-ray">Plücker ray</button> encoding)</strong>: Without camera geometry, multi-view 2D patches cannot align with 3D grids. OmniDiMM tags every 2D token with 6D Plücker rays plus 2D screen coords and 3D grids with 3D sin-cos coords so 2D and 3D share one spatial frame.</span>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <span data-lang="zh"><strong>3% 殘缺拼圖特訓（1B DeepNarrow ＋ <button class="term" data-term="masked-modeling">遮罩建模</button>）</strong>：把所有模態塞滿一次算太貴（單物件最高 17,160 代號）。團隊改用深窄型 1B 編解碼 Transformer（36 層編碼＋36 層解碼，寬度 1,024），每步用 Dirichlet 分布只抽 512 個輸入去猜 512 個目標，且完全不手工調各模態損失權重，省算力又學會任意互轉。</span>
+        <span data-lang="en"><strong>Training on 3% puzzle pieces (1B DeepNarrow + <button class="term" data-term="masked-modeling">masked modeling</button>)</strong>: Attending to all 17,160 tokens per object is too costly. A DeepNarrow 1B encoder-decoder (36+36 layers, dim 1024) samples just 512 inputs to predict 512 targets via Dirichlet mixes with uniform cross-entropy—learning any-to-any translation cheaply.</span>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <span data-lang="zh"><strong>把多模態當中繼草稿紙（串聯推論 Chained Inference）</strong>：從一張正面照直接硬猜背面 3D 容易糊掉。OmniDiMM 可以在推論時先請自己生成「5 個視角的 RGB 或法線＋DINOv2 特徵」，再把這份草稿餵回同一顆模型生出 3DGS，不用額外訓練就把單圖 3D 生成品質推到幾乎追平 6 張真實多視角輸入。</span>
+        <span data-lang="en"><strong>Using modalities as a scratchpad (Chained Inference)</strong>: Jumping straight from one photo to full 3D is ambiguous. At test time, OmniDiMM first predicts 5 RGB views (or normals + DINOv2) and feeds them back into itself to generate 3DGS—nearly matching 6 real input views without retraining.</span>
+      </li>
+    </ul>
+
+    <div class="figure-card">
+      <div class="fig-title" data-lang="zh">圖 2｜3DGS 雙頭分詞器消融躍升與「串聯推論」草稿紙效應</div>
+      <div class="fig-title" data-lang="en">Fig 2 | 3DGS Dual-Head Tokenizer Gain &amp; Chained Inference Scratchpad</div>
+      <div class="svg-scroll">
+<svg viewBox="0 0 740 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3DGS Dual-Head Tokenizer and Chained Inference">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <rect class="svg-bg" x="0" y="0" width="740" height="250" rx="10"/>
+  <text class="svg-text" x="18" y="26" font-size="13" font-weight="700">關鍵細節：3DGS 雙頭分詞器升級 ＋ 串聯推論怎麼把單圖「腦補」變立體</text>
+
+  <!-- Top Row: 3DGS Tokenizer Ablation -->
+  <rect class="svg-box" x="18" y="44" width="210" height="78" rx="8"/>
+  <text class="svg-muted" x="28" y="63" font-size="10" font-weight="700">舊版 3DGS 分詞（8³ = 512 格）</text>
+  <text class="svg-text" x="28" y="82" font-size="10.5">單頭硬壓稀疏特徵</text>
+  <text class="svg-text" x="28" y="100" font-size="10.5">渲染誤差 <tspan font-weight="700">0.149</tspan>｜重建 <tspan font-weight="700">0.037</tspan></text>
+
+  <line class="svg-arrow" x1="228" y1="83" x2="262" y2="83" marker-end="url(#arr2)"/>
+
+  <rect class="svg-box-caution" x="266" y="44" width="210" height="78" rx="8"/>
+  <text class="svg-text" x="276" y="63" font-size="10" font-weight="700">＋獨立佔據頭（512 格 + Occ）</text>
+  <text class="svg-text" x="276" y="82" font-size="10.5">先分「空／有物體」再學外觀</text>
+  <text class="svg-text" x="276" y="100" font-size="10.5">渲染誤差驟降 <tspan font-weight="700">0.051（省 66%）</tspan></text>
+
+  <line class="svg-arrow-accent" x1="476" y1="83" x2="510" y2="83" marker-end="url(#arr2)"/>
+
+  <rect class="svg-box-accent" x="514" y="44" width="208" height="78" rx="8"/>
+  <text class="svg-accent" x="524" y="63" font-size="10" font-weight="700">最終版（16³ = 4,096 格 + Occ）</text>
+  <text class="svg-text" x="524" y="82" font-size="10.5">空間解析度放大 8 倍</text>
+  <text class="svg-text" x="524" y="100" font-size="10.5">渲染 <tspan font-weight="700">0.035</tspan>｜重建 <tspan font-weight="700">0.009</tspan></text>
+
+  <!-- Bottom Row: Chained Inference -->
+  <rect class="svg-box" x="18" y="144" width="145" height="86" rx="8"/>
+  <text class="svg-accent" x="28" y="164" font-size="10.5" font-weight="700">步驟 1：單張輸入圖</text>
+  <text class="svg-text" x="28" y="183" font-size="10">224×224 RGB</text>
+  <text class="svg-muted" x="28" y="199" font-size="9.5">＋Plücker 光線姿態</text>
+  <text class="svg-muted" x="28" y="215" font-size="9.5">（或 pose-flow 估算）</text>
+
+  <line class="svg-arrow-accent" x1="163" y1="187" x2="195" y2="187" marker-end="url(#arr2)"/>
+
+  <rect class="svg-box-accent" x="199" y="144" width="236" height="86" rx="8"/>
+  <text class="svg-accent" x="209" y="164" font-size="10.5" font-weight="700">步驟 2：先生成「多模態草稿」</text>
+  <text class="svg-text" x="209" y="183" font-size="10">NVS：先預測 DINOv2 ＋ 表面法線</text>
+  <text class="svg-text" x="209" y="199" font-size="10">3D 生成：先預測 5 個不同視角 RGB</text>
+  <text class="svg-muted" x="209" y="216" font-size="9.5">Objaverse-XL NVS 從 16.98 → 20.01 dB</text>
+
+  <line class="svg-arrow-accent" x1="435" y1="187" x2="467" y2="187" marker-end="url(#arr2)"/>
+
+  <rect class="svg-box-caution" x="471" y="144" width="251" height="86" rx="8"/>
+  <text class="svg-text" x="481" y="164" font-size="10.5" font-weight="700">步驟 3：草稿餵回同一模型出成品</text>
+  <text class="svg-text" x="481" y="183" font-size="10">GSO 3D 生成：16.29 → 17.05 dB</text>
+  <text class="svg-text" x="481" y="199" font-size="10">幾乎追平 6 張真多視角（17.054 dB）</text>
+  <text class="svg-muted" x="481" y="216" font-size="9.5">※ 但高階特徵分布 FD_Incep 仍落後 Trellis</text>
+</svg>
+</div>
+      <div class="svg-hint" data-lang="zh">👆 點擊放大檢視</div>
+      <div class="svg-hint" data-lang="en">👆 Tap to zoom</div>
+    </div>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">⚠️ 但等等，這招有個死穴</span>
+      <span class="cb-lbl" data-lang="en">⚠️ WAIT — HERE IS THE CATCH</span>
+      <span data-lang="zh">它全靠 <strong>972k 個「去背單一合成物件」</strong>（Objaverse-XL、224×224 黑底）練出來，既不會處理雜亂多物場景，推論時還高度依賴準確相機姿態——一旦輸入隨手拍的任意翻滾角照片，GSO 視角合成 PSNR 會從 <strong>21.95 dB 摔到 18.51 dB</strong>，SSIM 更從 0.683 暴跌至 0.487。</span>
+      <span data-lang="en">It is trained strictly on <strong>972k isolated synthetic objects</strong> (Objaverse-XL, 224×224 black background), not cluttered scenes, and relies on accurate camera poses—under arbitrary roll on unposed GSO photos, NVS PSNR drops from <strong>21.95 to 18.51 dB</strong> and SSIM falls from 0.683 to 0.487.</span>
+    </div>
+
+    <div class="breath" data-lang="zh">數據攤開看：它到底贏在哪裡，又輸在哪裡？</div>
+    <div class="breath" data-lang="en">Let's inspect the numbers: where does it win, and where does it lag?</div>
+
+    <h2 id="a-exp">
+      <span class="track" data-lang="zh">03 · 實驗實證與多基線對照</span>
+      <span class="track" data-lang="en">03 · BENCHMARKS &amp; ABLATION AUDIT</span>
+      <span data-lang="zh">像素對齊與下游姿態大勝，但高階分布品質與純抓取仍有落差</span>
+      <span data-lang="en">Wins pixel alignment and 6D pose, but trails on feature FID and unguided grasps</span>
+      <span class="read-time">3 min</span>
+    </h2>
+
+    <div class="chart">
+      <div class="fig-title" data-lang="zh">單圖新視角合成（GSO 基準，PSNR ↑ 越高越貼近原圖）</div>
+      <div class="fig-title" data-lang="en">Single-Image Novel View Synthesis (GSO, PSNR ↑)</div>
+      <div class="fig-sub" data-lang="zh">6 隨機條件／目標視角；同為單圖輸入對照</div>
+      <div class="fig-sub" data-lang="en">6 random conditioning/target views; matched single-image setup</div>
+      <div class="hbar" data-max="24" data-unit=" dB" data-decimals="2">
+        <div class="hb-row em" data-label="OmniDiMM" data-value="20.97"></div>
+        <div class="hb-row em" data-label="OmniDiMM (C)" data-value="20.67"></div>
+        <div class="hb-row" data-label="Zero123" data-value="15.26"></div>
+        <div class="hb-row" data-label="Ouroboros" data-value="13.66"></div>
+      </div>
+      <div class="src-line" data-lang="zh">來源：OmniDiMM Table 1A（GSO）。Objaverse-XL 上串聯版 OmniDiMM (C) 達 20.01 dB，遠勝 Zero123（14.72 dB）。</div>
+      <div class="src-line" data-lang="en">Source: OmniDiMM Table 1A (GSO). On Objaverse-XL, chained OmniDiMM (C) reaches 20.01 dB vs. Zero123's 14.72 dB.</div>
+    </div>
+
+    <table class="cmp">
+      <thead>
+        <tr>
+          <th data-lang="zh">基準與模型（禁止跨基準混比）</th>
+          <th data-lang="en">Benchmark &amp; Model (Never Spliced)</th>
+          <th>主要指標 1</th>
+          <th>主要指標 2</th>
+          <th>關鍵短板／前提</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>GSO 單圖 3D 生成</strong>｜Trellis</td>
+          <td>PSNR 15.55</td>
+          <td>LPIPS 0.254</td>
+          <td>FD_Incep <strong>16.14</strong> (最優)</td>
+        </tr>
+        <tr>
+          <td><strong>GSO 單圖 3D 生成</strong>｜SAM3D</td>
+          <td>PSNR 15.17</td>
+          <td>LPIPS 0.232</td>
+          <td>FD_DINO <strong>17.67</strong> (最優)</td>
+        </tr>
+        <tr class="ref">
+          <td><strong>GSO 單圖 3D 生成</strong>｜OmniDiMM (C)</td>
+          <td>PSNR <strong>17.05</strong></td>
+          <td>LPIPS <strong>0.207</strong></td>
+          <td>FD_Incep 43.53 (偏高)</td>
+        </tr>
+        <tr>
+          <td><strong>NOCS-Real275 6D 姿態</strong>｜OmniNOCS (0-shot)</td>
+          <td>MAE 0.107</td>
+          <td>Mask IoU 89.0%</td>
+          <td>跨 4 公開集比較</td>
+        </tr>
+        <tr class="ref">
+          <td><strong>NOCS-Real275 6D 姿態</strong>｜OmniDiMM (LoRA)</td>
+          <td>MAE <strong>0.018</strong></td>
+          <td>Mask IoU <strong>94.4%</strong></td>
+          <td>GT 框 3D IoU50 95.7%</td>
+        </tr>
+        <tr>
+          <td><strong>MultiDex 靈巧抓取</strong>｜DGA (點雲基線)</td>
+          <td>Suc.6 54.8%</td>
+          <td>Suc.1 90.8%</td>
+          <td>Div <strong>0.25</strong>｜純 IsaacGym</td>
+        </tr>
+        <tr class="ref">
+          <td><strong>MultiDex 靈巧抓取</strong>｜OmniDiMM (物理引導)</td>
+          <td>Suc.6 <strong>83.3%</strong></td>
+          <td>Suc.1 <strong>96.7%</strong></td>
+          <td>無引導掉至 <strong>3.6%</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <p data-lang="zh">看懂這張表就能避開論文常見陷阱：OmniDiMM 在像素對齊指標（PSNR、LPIPS）與下游 <button class="term" data-term="nocs">NOCS</button> 6D 姿態上表現極強；但做 3D 生成時，衡量高階真實感的 <code>FD_Incep</code> 與 <code>FD_DINOv2</code> 反而不如 Trellis 與 SAM3D，顯示離散 3D 分詞器仍略損微觀紋理銳利度。</p>
+    <p data-lang="en">This table reveals the real trade-off: OmniDiMM excels at pixel alignment (PSNR/LPIPS) and <button class="term" data-term="nocs">NOCS</button> 6D pose, yet trails Trellis and SAM3D on feature-distribution metrics (<code>FD_Incep</code>, <code>FD_DINOv2</code>)—showing discrete 3D tokenizers still soften fine textures.</p>
+
+    <div class="figure-card">
+      <div class="fig-title" data-lang="zh">圖 3｜IsaacGym 靈巧抓取對照：為什麼物理引導才是幕後功臣？</div>
+      <div class="fig-title" data-lang="en">Fig 3 | IsaacGym Grasping Audit: Why Physics Guidance Does Heavy Lifting</div>
+      <div class="svg-scroll">
+<svg viewBox="0 0 740 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reality Check: Dexterous Grasping and VLA Stopping">
+  <defs>
+    <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <rect class="svg-bg" x="0" y="0" width="740" height="225" rx="10"/>
+  <text class="svg-text" x="18" y="26" font-size="13" font-weight="700">工程體檢：別只看 83.3% 標題數字！拆開 IsaacGym 靈巧抓取的真相</text>
+
+  <!-- Left box: Standard Diffusion -->
+  <rect class="svg-box-alarm" x="18" y="46" width="338" height="160" rx="10"/>
+  <text class="svg-text" x="30" y="68" font-size="11.5" font-weight="700">❌ 純標準擴散取樣（無物理引導）</text>
+  <text class="svg-muted" x="30" y="86" font-size="10">僅靠 OmniDiMM 特徵直接吐出五指手勢</text>
+  <text class="svg-text" x="30" y="114" font-size="11">單方向抗擾動（Suc.1）：<tspan font-weight="700">83.9%</tspan></text>
+  <text class="svg-text" x="30" y="136" font-size="11">六方向全穩住（Suc.6）：<tspan font-weight="700">3.6%</tspan>（低於 DINOv2 4.4%）</text>
+  <text class="svg-text" x="30" y="158" font-size="11">姿態多樣性（Div）：<tspan font-weight="700">0.11</tspan>（較 DGA 0.25 偏窄）</text>
+  <text class="svg-muted" x="30" y="186" font-size="9.5">結論：純表徵只抓得到大概形狀，還撐不住六軸外力。</text>
+
+  <!-- Right box: Physics-Guided -->
+  <rect class="svg-box-accent" x="384" y="46" width="338" height="160" rx="10"/>
+  <text class="svg-accent" x="396" y="68" font-size="11.5" font-weight="700">✅ 加上點雲碰撞與接觸物理引導</text>
+  <text class="svg-muted" x="396" y="86" font-size="10">多視角 RGB 特徵 ＋ 輸入點雲接觸啟發式精修</text>
+  <text class="svg-text" x="396" y="114" font-size="11">單方向抗擾動（Suc.1）：<tspan font-weight="700">96.7%</tspan>（vs DGA 90.8%）</text>
+  <text class="svg-text" x="396" y="136" font-size="11">六方向全穩住（Suc.6）：<tspan font-weight="700">83.3%</tspan>（vs DGA 54.8%）</text>
+  <text class="svg-text" x="396" y="158" font-size="11">穿模深度（Pen. ↓）：<tspan font-weight="700">15.9</tspan>（優於 DGA 18.9）</text>
+  <text class="svg-muted" x="396" y="186" font-size="9.5">提醒：純模擬評測，且與純點雲基線存在輸入模態不對稱。</text>
+</svg>
+</div>
+      <div class="svg-hint" data-lang="zh">👆 點擊放大檢視</div>
+      <div class="svg-hint" data-lang="en">👆 Tap to zoom</div>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">🔬 展開完整工程細節：20 模態分詞表、1B 訓練配方、4 組消融數據與開源部署指令</summary>
+      <summary data-lang="en">🔬 Expand Deep Dive: 20-Modality Tokenizer Specs, 1B Training Recipe, 4 Ablations &amp; CLI</summary>
+      <p><strong>1. 完整 20 模態與分詞規格（Appendix B.2 &amp; C）</strong></p>
+      <ul>
+        <li><strong>1D（3 種）</strong>：Captions（Cap3D ＋ MARVEL-40M+ 五層級）、Metadata、Colour Palettes（20 視角 K-Means++，k=1..7），均採 Llama-2 BPE。</li>
+        <li><strong>2D（8 種，224² 多視角）</strong>：RGB 與 Depth（COSMOS，196 tokens/view，深度取 log-log 視差）、Normals 與 Masks（微調 4M-21）、Canny Edges（196）、Global DINOv2-B14（16，Memcodes）、Dense DINOv2-B14（256）、Dense CLIP-B16（196）；另加未分詞 Raw RGB（混合 DTD 背景與 0.5–1.0 隨機裁切）。</li>
+        <li><strong>3D（9 種，7 套自研）</strong>：NeRF 權重（3×64² 三平面 ViT-B VQ-VAE，3,072 tokens，codebook 8,192）、PartField 部件特徵（3×128² VQ-VAE＋擴散解碼器，768 tokens，8,192）、體素（32³ 3D-CNN VQ-VAE，64 tokens，8,192）、UDF（64³，512 tokens，8,192）、NeRF 網格（64³，512 tokens，8,192）、3DGS/Trellis SLAT（64³→16³ 雙頭 3D-CNN VQ-VAE，4,096 tokens，codebook 未明載）、ULIP-2（MLP+Memcodes，codebook 256）；既有 Cube Mesh（512 tokens，16,384）與 3D BBox（1,000-bin 標量量化＋Llama-2，6 tokens）。</li>
+      </ul>
+      <p><strong>2. 1B DeepNarrow 訓練配方與算力（Appendix D–H）</strong></p>
+      <ul>
+        <li>36 層編碼＋36 層解碼、dim=1024、16 heads、SwiGLU、QK-norm、μP 參數化；Batch 4,080、bf16、AdamW（max LR 0.002、WSD 平方根冷卻）。</li>
+        <li>實際資料與算力：50/50 混合 972k Raw-RGB 與 500k 3DGS，總計 900B tokens；於 <strong>256 顆 H200 (120GB)</strong> 訓練 7 天（3DGS 分詞器另耗 128×H200 12 小時）。</li>
+        <li><strong>未驗證項目</strong>：推論延遲 / FPS / 峰值顯存佔用，以及 EPFL S3 資料集獨立授權條款（上游源於 Objaverse-XL / Cap3D / MARVEL-40M+）皆為 <code>UNVERIFIED</code>。</li>
+      </ul>
+      <p><strong>3. 四組關鍵消融表（Tables 3–6）</strong></p>
+      <ul>
+        <li><strong>3D 模態正遷移（NVS）</strong>：同等 500B tokens 下，純 2D PSNR <code>22.911</code> / LPIPS <code>0.152</code> → 加入 1D+3D 升至 <code>23.739</code> / <code>0.126</code>（<strong>+0.828 dB</strong>）；拉滿訓練（標註 1T）再升至 <code>24.151</code> / <code>0.121</code>。</li>
+        <li><strong>3DGS 分詞器（Table 5）</strong>：512 tokens（0.037 / 0.149）→ 加佔據頭（0.024 / 0.051）→ 4,096 tokens＋佔據頭（<strong>0.009 / 0.035</strong>）。</li>
+        <li><strong>體素損失（Table 4）</strong>：BCE F1 0.872 → L2 0.875 → 無 sigmoid L2 <strong>0.880</strong>（準確率 99.12%）。</li>
+        <li><strong>ULIP-2 Memcodes 字典（Table 6）</strong>：8→256 格餘弦相似度從 0.93 升至 <strong>0.98</strong>、LVIS BLEU 從 0.71 升至 <strong>0.87</strong>；擴到 1024 反而退步至 0.81。</li>
+        <li><strong>NOCS 框依賴提醒（Table 9）</strong>：改用 Mask R-CNN 偵測框而非 GT 框時，3D IoU@50 由 95.7% 降至 73.9%，3D IoU@75 由 53.2% 驟降至 10.2%。</li>
+      </ul>
+      <p><strong>4. 開源與單卡上手路徑（GitHub 實測確認）</strong></p>
+      <ul>
+        <li><code>EPFL-VILAB/omnidimm</code>（Apache-2.0）提供完整 <code>Dockerfile</code>、<code>omnidimm-generate</code> CLI 與 3 份 Jupyter Notebooks；HF 主推論權重 <code>a2a_jul14_1B_last_0126.pth</code> 僅 <strong>8.16 GB</strong>，單張 24GB 消費卡即可載入測試。</li>
+      </ul>
+    </details>
+
+    <h3 data-lang="zh">雙軌未來新主題靈感（從 OmniDiMM 延伸）</h3>
+    <h3 data-lang="en">Dual-Track Future Research Ideas (From OmniDiMM)</h3>
+    <div class="two">
+      <div class="card rec">
+        <h4 data-lang="zh">🟢 單卡／小實驗室可切入</h4>
+        <h4 data-lang="en">🟢 Single-GPU / Small-Lab Track</h4>
+        <p data-lang="zh">下載 8.16 GB <code>Apache-2.0</code> 權重，針對「無相機姿態（Unposed）實拍物件」微調輕量姿態回歸頭或結合 VGGT-μ（12/17 主讀）取代 pose-flow，修補翻滾角下 PSNR 掉 3.4 dB 的痛點；或在 IsaacGym / ManiSkill 測試以 OmniDiMM NOCS 特徵驅動開源夾爪策略。</p>
+        <p data-lang="en">Download the 8.16 GB <code>Apache-2.0</code> checkpoint and pair it with VGGT-μ (Dec 17 Deep Read) to replace fragile pose-flow under arbitrary roll (-3.4 dB gap), or test OmniDiMM's NOCS features for open-source ManiSkill/IsaacGym grasping.</p>
+      </div>
+      <div class="card">
+        <h4 data-lang="zh">🟡 大廠／多卡算力路線</h4>
+        <h4 data-lang="en">🟡 Big-Lab / Multi-GPU Track</h4>
+        <p data-lang="zh">將 20 模態詞彙庫從「單一去背合成物件」擴展至「多物雜亂實景（ScanNet++ / ARKitScenes）」，並用連續流匹配解碼器（如專案頁預告的 3DGS-Flow）取代離散 VQ-VAE，拉齊高階分布指標 <code>FD_Incep</code> 與物理接觸力學。</p>
+        <p data-lang="en">Scale the 20-modality vocabulary from isolated Objaverse objects to cluttered real scenes (ScanNet++ / ARKitScenes), and replace discrete VQ-VAE bottlenecks with continuous flow decoders to close the <code>FD_Incep</code> fidelity gap.</p>
+      </div>
+    </div>
+
+    <div class="triad">
+      <div class="triad-head" data-lang="zh">三行帶走卡 · PAPER A TAKEAWAY TRIAD</div>
+      <div class="triad-head" data-lang="en">3-LINE TAKEAWAY TRIAD · PAPER A</div>
+      <dl data-lang="zh">
+        <dt>核心觀念</dt><dd>用 7 套離散 3D 分詞器＋6D Plücker 光線，把 20 種 1D/2D/3D 模態拉進同一個 1B 遮罩編解碼大腦。</dd>
+        <dt>關鍵對照</dt><dd>同等 500B 代號下加入 3D 讓純 2D 視角合成多賺 <strong>+0.83 dB</strong>；6D 姿態 NOCS 誤差從 <strong>0.107 → 0.018</strong>，但靈巧抓取拿掉物理引導會從 <strong>83.3% → 3.6%</strong>。</dd>
+        <dt>單卡行動</dt><dd>拉下 8.16 GB 權重跑 <code>local_demo</code>，實測「單圖＋文字色票」串聯生成 3DGS 並對比無 GT 姿態時的退化幅度。</dd>
+      </dl>
+      <dl data-lang="en">
+        <dt>Concept</dt><dd>7 discrete 3D tokenizers + 6D Plücker rays unify 20 1D/2D/3D modalities inside one 1B masked encoder-decoder.</dd>
+        <dt>Contrast</dt><dd>At 500B tokens, adding 3D lifts 2D NVS by <strong>+0.83 dB</strong>; NOCS MAE drops <strong>0.107 → 0.018</strong>, yet grasping falls <strong>83.3% → 3.6%</strong> without physics guidance.</dd>
+        <dt>1-GPU Test</dt><dd>Load the 8.16 GB checkpoint via <code>local_demo</code> to test chained image+palette 3DGS generation and measure unposed degradation.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ==================== PAPER B: QUICK READ 1 ==================== -->
+  <section id="paper-b" class="quick-read-card">
+    <div class="kicker" data-lang="zh">前沿快讀 1 · 3 分鐘 · 總分 82/100 · VLA 評測與即時安全</div>
+    <div class="kicker" data-lang="en">FRONTIER QUICK READ 1 · 3 MIN · SCORE 82/100 · VLA SAFETY &amp; EVAL</div>
+
+    <h3 class="qr-title" data-lang="zh">Knowing When to Stop：治好機器人做完任務卻停不下來的病</h3>
+    <h3 class="qr-title" data-lang="en">Knowing When to Stop: Fixing VLAs That Undo Their Own Work</h3>
+
+    <p class="qr-hook" data-lang="zh">機器人其實早做完了，只因沒人喊停就繼續亂動把成品打翻——加一顆 0.1 毫秒止步頭就能止血</p>
+    <p class="qr-hook" data-lang="en">VLAs finish tasks and then ruin them—a sub-0.1 ms CPU head stops the arm safely with 5% risk control</p>
+
+    <div class="meta-badges">
+      <span class="badge teal">arXiv:2612.19947</span>
+      <span class="badge">Huawei Theory Lab</span>
+      <span class="badge">2026-12-12 (HF Dec 17)</span>
+      <span class="badge amber">No Code Yet · MuJoCo Only</span>
+    </div>
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.19947" target="_blank" rel="noopener">arXiv</a>
+      <a href="https://arxiv.org/html/2612.19947" target="_blank" rel="noopener">arXiv HTML</a>
+      <a href="https://huggingface.co/papers/2612.19947" target="_blank" rel="noopener">HF Paper</a>
+    </div>
+
+    <p data-lang="zh">你以為開源 <button class="term" data-term="vla">VLA</button> 已經很穩了？標準模擬基準其實都在「作弊」：只要物體一碰到目標點，模擬器就立刻切斷回合算過關，掩蓋了機器人停不下來的致命傷。</p>
+    <p data-lang="en">Think open-source <button class="term" data-term="vla">VLAs</button> are reliable? Standard benchmarks cheat by ending episodes the millisecond success triggers—hiding how policies keep moving and ruin finished work.</p>
+
+    <p data-lang="zh">作者關掉自動停機、改用「停手靜止 30 步」的真實 <button class="term" data-term="closed-loop">閉環評測</button> 後，SmolVLA 在 Meta-World MT50 上原本 <strong>52.6%</strong> 曾達標，跑滿回合卻掉到 <strong>26.8%（跌 25.8 pp）</strong>；LIBERO 三大主力模型在兩倍時長下也退步 <strong>12.0–15.1 pp</strong>。</p>
+    <p data-lang="en">Disabling auto-termination under a 30-step freeze-and-hold <button class="term" data-term="closed-loop">closed-loop</button> test exposes huge drops: SmolVLA on Meta-World MT50 attains <strong>52.6%</strong> but retains only <strong>26.8% (-25.8 pp)</strong>; three LIBERO VLAs regress <strong>12.0–15.1 pp</strong> at 2× horizon.</p>
+
+    <p data-lang="zh">解法極其輕量：直接複用凍結 VLA 算完動作後的內部特徵加上關節狀態，接一顆不到 <strong>0.1 毫秒（純 CPU、零額外 Transformer 算力）</strong> 的止步頭預測「現在停手 30 步後還穩不穩」，再用 <button class="term" data-term="conformal-ltt">Learn-then-Test（α=5%）</button> 校準門檻。結果在 MT50 把成功率從 <strong>26.5% 拉到 35.6%</strong>（救回 92 局只誤殺 1 局、省時 20.3%），在 LIBERO 更省下 <strong>29.9–35.8%</strong> 推論時間。</p>
+    <p data-lang="en">The fix is tiny: tap frozen VLA hidden states plus proprioception into a <strong>&lt;0.1 ms CPU head</strong> (zero extra Transformer FLOPs) trained to predict whether a 30-step hold stays successful, then calibrate with <button class="term" data-term="conformal-ltt">Learn-then-Test (α=5%)</button>. On MT50 it lifts retention <strong>26.5% → 35.6%</strong> (92 rescues, 1 harm, -20.3% time) and cuts LIBERO rollout time <strong>29.9–35.8%</strong>.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">⚠️ 誠實缺點與邊界</span>
+      <span class="cb-lbl" data-lang="en">⚠️ HONEST LIMITATIONS</span>
+      <span data-lang="zh">全實驗僅限 MuJoCo（零真機驗證），真實機械臂停手還會受重力下垂與柔順阻抗影響；在 Meta-World 彈簧回彈任務中，把測試靜止步數從 30 拉長到 60 步而不重訓，漲幅會從 +9.1 pp 縮水到 +5.8 pp；此外目前尚未開源程式碼。</span>
+      <span data-lang="en">MuJoCo simulation only (no real robot), where gravity sag and impedance matter; doubling Meta-World hold from 30 to 60 steps without retraining shrinks gains (+9.1 → +5.8 pp); and code is not yet released.</span>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">🔬 展開進階實證：27B 蒸餾、LoRA 對照、盲目重抽反例與雙軌研究靈感</summary>
+      <summary data-lang="en">🔬 Expand Details: 27B Distillation, LoRA Control, Resampling Boundary &amp; Research Ideas</summary>
+      <ul>
+        <li><strong>嚴格分基準對照</strong>：Meta-World MT50 僅測 SmolVLA（1H：+9.10 pp 保守 / +13.30 pp 危害風險省時 32.2%）；LIBERO 測 π0.5（+0.88 pp / -31.7% 時長）、π0（+3.50 pp / -29.9%）、OpenVLA-OFT（+3.50 pp / -35.8%），3H 壓力測試下三者大漲 +11.5 至 +14.0 pp 並省時 65–75%。</li>
+        <li><strong>離線 27B VLM <button class="term" data-term="distillation">蒸餾</button></strong>：在 LIBERO 上不用模擬器分支標籤，改將離線 Qwen-27B 裁判蒸餾進 &lt;0.1 ms 止步頭，即可追回 <strong>60–83%</strong> 的閉環漲幅（+5.50 至 +6.50 pp），完勝線上呼叫 27B VLM（每局跑 34–43 次卻落後 5.8–7.6 pp）。</li>
+        <li><strong>凍結止步頭 vs. LoRA 停機微調</strong>：在 LIBERO 28 組配對檢定中兩者無顯著差異（min p=0.10），且把基礎止步頭零樣本疊加到 LoRA 權重上反而還能再賺 +3 至 +15 pp。</li>
+        <li><strong>負向邊界（盲目重抽無效）</strong>：3,320 局實測證明，在回合中段盲目重抽動作的救回／誤傷比僅約 1:1（AUROC 0.382–0.431 &lt; 0.5），遠不如純止步頭的 &gt;10:1。</li>
+        <li><strong>🟢 單卡可切入</strong>：用腕部相機光流靜止度＋關節速度作為「免模擬器分支」的物理穩定代理標籤，在開源 SmolVLA 上複現 &lt;0.1 ms 止步頭。｜<strong>🟡 大廠路線</strong>：在真機軟物／液體操作上建立線上序貫檢定（anytime-valid e-value）風險停機。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ==================== PAPER C: QUICK READ 2 ==================== -->
+  <section id="paper-c" class="quick-read-card trend">
+    <div class="kicker" data-lang="zh">前沿快讀 2 · 3 分鐘 · 總分 82/100 · 多域具身世界模型模擬器</div>
+    <div class="kicker" data-lang="en">FRONTIER QUICK READ 2 · 3 MIN · SCORE 82/100 · UNIFIED WORLD SIMULATOR</div>
+
+    <h3 class="qr-title" data-lang="zh">Pelican-Sim 2.0：把導航、自駕與機械臂塞進同一個世界模擬器</h3>
+    <h3 class="qr-title" data-lang="en">Pelican-Sim 2.0: One 3-Stream World Simulator Across 4 Embodied Domains</h3>
+
+    <p class="qr-hook" data-lang="zh">用三流 DiT 統一四種機器人動作，但拆開基準才發現「一統江湖」還差最後一哩路</p>
+    <p class="qr-hook" data-lang="en">A 3-stream DiT unites navigation, driving, and manipulation—yet benchmark wins still need per-suite fine-tuning</p>
+
+    <div class="meta-badges">
+      <span class="badge teal">arXiv:2612.28983</span>
+      <span class="badge">X-Humanoid</span>
+      <span class="badge">2026-12-17 (13 HF Upvotes)</span>
+      <span class="badge amber">Code Coming Soon · Per-Suite FT</span>
+    </div>
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.28983" target="_blank" rel="noopener">arXiv</a>
+      <a href="https://arxiv.org/html/2612.28983v1" target="_blank" rel="noopener">arXiv HTML</a>
+      <a href="https://zoushilong1024.github.io/Pelican-Sim2.0/" target="_blank" rel="noopener">Project Page</a>
+      <a href="https://huggingface.co/papers/2612.28983" target="_blank" rel="noopener">HF Paper</a>
+    </div>
+
+    <p data-lang="zh">過去的具身 <button class="term" data-term="world-model">世界模型</button> 像各管一攤的電玩引擎：會模擬機械臂抓積木的，碰上底盤移動導航就當機。X-Humanoid 提出的 Pelican-Sim 2.0 試圖把導航、自駕、桌面操作與移動操作融進單一架構。</p>
+    <p data-lang="en">Prior embodied <button class="term" data-term="world-model">world models</button> act like siloed game engines: manipulation simulators break on navigation. X-Humanoid's Pelican-Sim 2.0 merges navigation, driving, tabletop, and mobile manipulation in one framework.</p>
+
+    <p data-lang="zh">核心巧思是把所有動作畫成「視覺動作影片」：地面路線變路點圖（W），手臂關節投影成白底 3D 骨架與夾爪顏色（M）。接著在 Cosmos-Predict2.5 上建出<strong>三流 <button class="term" data-term="dit">DiT</button></strong>，規定兩個動作專家只能透過 RGB 主流溝通，再疊加三階段漸進訓練與<strong>代理關鍵幀記憶（AKM）</strong>，回顧多達 4 張歷史關鍵幀來維持長時程物體一致性。</p>
+    <p data-lang="en">It renders every action as visual video—ground paths as waypoint maps (W) and arms as color-coded 3D skeletons (M)—inside a <strong>3-stream <button class="term" data-term="dit">DiT</button></strong> (on Cosmos-Predict2.5) where action streams communicate only through RGB, paired with 3-stage training and <strong>Agentic Keyframe Memory (AKM)</strong> retrieving up to 4 historical frames.</p>
+
+    <p data-lang="zh">在四大評測中，它在 <strong>WorldOracle</strong> 全面登頂（比次佳基線高 <strong>+5.53 至 +10.53 SV</strong>）、在 <strong>HTEWorld</strong> 以 <strong>64.50</strong> 領先 15/16 項指標，並在 <strong>TriWorldBench</strong> 拿下三視角一致（<strong>87.68</strong>）與任務對齊（<strong>87.65</strong>）雙料第一（79 隊參賽）。</p>
+    <p data-lang="en">Across four benchmarks, it ranks #1 on <strong>WorldOracle</strong> (<strong>+5.53 to +10.53 SV</strong> over runners-up), leads 15/16 metrics on <strong>HTEWorld</strong> (<strong>64.50</strong>), and tops <strong>TriWorldBench</strong> in tri-view consistency (<strong>87.68</strong>) and task alignment (<strong>87.65</strong>) out of 79 submissions.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">⚠️ 誠實缺點與邊界</span>
+      <span class="cb-lbl" data-lang="en">⚠️ HONEST LIMITATIONS</span>
+      <span data-lang="zh">三大關鍵保留務必看清：① 亮眼榜單成績皆在各基準資料上<strong>個別微調</strong>，並非一顆零樣本權重通吃；② TriWorldBench 總分僅排<strong>第 14 名（69.66）</strong>，時間一致度（64.25）落後 LinearEWM（73.10），WorldSimProbe 精細控制校準 T1 僅 <strong>36.90</strong>（輸 Ctrl-World 52.40）；③ 算力、FPS 與程式碼權重皆尚未公開。</span>
+      <span data-lang="en">Three critical caveats: (1) benchmark scores are <strong>fine-tuned separately per suite</strong>, not one zero-shot checkpoint; (2) TriWorldBench overall rank is <strong>#14 (69.66)</strong> and WorldSimProbe T1 calibration lags at <strong>36.90</strong> (vs. Ctrl-World 52.40); (3) compute, FPS, code, and weights remain unreleased.</span>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">🔬 展開完整榜單拆解：AKM 記憶細節、WorldSimProbe 四維對照與雙軌研究靈感</summary>
+      <summary data-lang="en">🔬 Expand Details: AKM Specs, WorldSimProbe Breakdown &amp; Research Ideas</summary>
+      <ul>
+        <li><strong>WorldOracle 細分</strong>：AgiBot G2 Core 78.73（vs GE-Sim 2.0 73.20）、Policy 73.14（vs 62.61）、Long 69.74（vs 62.57）；YAM Core 78.45（vs HWM-AC 69.21）、Long 63.74（vs BWM 54.73）。消融顯示三階段訓練貢獻 +3.66 SV、AKM 貢獻 +1.81 SV。</li>
+        <li><strong>WorldSimProbe（RoboTwin）</strong>：總分 <strong>62.38</strong>（勝 LingBot-VA 57.00、Ctrl-World 55.58），靠覆蓋率 T2（79.30）與來源行為 T3（76.67）拉開差距，但 T1 校準（36.90 vs 52.40）與 T4 交互定位（56.63 vs 70.00）明顯輸給 Ctrl-World。</li>
+        <li><strong>AKM 檢索機制</strong>：每段抽 3 張 TF-IDF 語意關鍵幀＋1 張 10 秒前 <code>40×30</code> 縮圖正規化互相關視角幀，經凍結 RGB DiT 第 4–28 層編碼後以 rank-128 門控並行注意力注入——縮圖比對在光影劇變或重複走廊下容易誤匹配。</li>
+        <li><strong>🟢 單卡可切入</strong>：用凍結 DINOv2/SigLIP 特徵取代脆弱的 <code>40×30</code> 縮圖互相關，並在開源 RoboTwin 診斷骨架畫布線寬／顏色編碼是否導致 T1 細微位移失真。｜<strong>🟡 大廠路線</strong>：驗證「不逐基準微調」的真零樣本跨域組合遷移，並把世界模型閉環接入真機 VLA 強化學習評測。</li>
+      </ul>
+    </details>
+  </section>
+
+  <!-- ==================== ACTIVE RECALL ==================== -->
+  <section id="recall">
+    <h2>
+      <span class="track" data-lang="zh">04 · 主動回憶與工程判斷</span>
+      <span class="track" data-lang="en">04 · ACTIVE RECALL &amp; ENGINEERING JUDGMENT</span>
+      <span data-lang="zh">3 題工程取捨快測（不考背定義，專考實戰踩雷點）</span>
+      <span data-lang="en">3 Engineering Trade-Off Checks (No Rote Definitions)</span>
+      <span class="read-time">2 min</span>
+    </h2>
+
+    <div class="quiz-box">
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q1｜你用 OmniDiMM 的 1B 權重做靈巧手抓取，直接拿標準擴散取樣卻發現六方向抗擾動（Suc.6）只有 3.6%。最該先檢查哪個環節？</span>
+          <span data-lang="en">Q1 | You run OmniDiMM's 1B weights for dexterous grasping with standard diffusion sampling and get only 3.6% Suc.6. What is the real culprit?</span>
+        </summary>
+        <div class="quiz-ans" data-lang="zh"><strong>解答：少了推論期的點雲物理碰撞／接觸引導。</strong>OmniDiMM 論文 Table 10 實證顯示，純表徵標準擴散的 <code>Suc.1</code> 雖有 83.9%，但 <code>Suc.6</code> 僅 3.6%（甚至低於 DINOv2 的 4.4%）；掛上基於輸入點雲的物理引導精修後，<code>Suc.6</code> 才躍升至 83.3%。別把物理求解器的功勞全算在基礎模型頭上。</div>
+        <div class="quiz-ans" data-lang="en"><strong>Answer: Missing test-time point-cloud physics guidance.</strong> Table 10 shows standard diffusion hits 83.9% Suc.1 but only 3.6% Suc.6 (below DINOv2's 4.4%); adding collision/contact physics guidance lifts Suc.6 to 83.3%.</div>
+      </details>
+
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q2｜想幫凍結 VLA 加上止步機制，A 方案訓練「當下是否已達標」分類器，B 方案訓練「此刻停手並靜止 30 步後是否仍成功」分類器。哪個在動態任務（如 Meta-World）明顯勝出，為什麼？</span>
+          <span data-lang="en">Q2 | For a frozen VLA stop head, Option A predicts instantaneous success while Option B predicts whether a 30-step freeze-and-hold stays successful. Which wins on Meta-World and why?</span>
+        </summary>
+        <div class="quiz-ans" data-lang="zh"><strong>解答：B 方案（停手後果監督 T_con）明顯勝出（+2.9 至 +4.9 pp）。</strong>因為「當下看起來成功」往往處於物體還在滑動或彈簧回彈的半空中不穩定瞬間（論文量測這類不穩定檢查點的末端位移中位數高出 10.1 倍）；唯有監督「停手 30 步後的物理結果」才能避開早停掉落。</div>
+        <div class="quiz-ans" data-lang="en"><strong>Answer: Option B (hold-consequence supervision) wins by +2.9 to +4.9 pp.</strong> Instantaneous success catches unstable mid-motion states (10.1x higher median EEF displacement) that fail once the arm freezes and objects settle or spring back.</div>
+      </details>
+
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q3｜團隊想選 Pelican-Sim 2.0 當作高精度機械臂微距對準（亞公分級）的零樣本模擬器。你會直接點頭，還是先亮紅燈？</span>
+          <span data-lang="en">Q3 | Your team wants Pelican-Sim 2.0 as a zero-shot simulator for sub-centimeter precision arm calibration. Green light or red flag?</span>
+        </summary>
+        <div class="quiz-ans" data-lang="zh"><strong>解答：立刻亮雙重紅燈。</strong>第一，Pelican-Sim 2.0 的四大榜單皆經過「各基準個別微調」，尚未證明零樣本單一權重通吃；第二，它在 WorldSimProbe 的精細控制校準 <code>T1</code> 僅 36.90（遠輸 Ctrl-World 的 52.40），且不保證物理無碰撞與可執行性，不適合直接做亞公分級高精度驗證。</div>
+        <div class="quiz-ans" data-lang="en"><strong>Answer: Double red flag.</strong> First, its leaderboard scores rely on per-benchmark fine-tuning rather than one zero-shot checkpoint. Second, its WorldSimProbe T1 fine calibration is 36.90 (vs. Ctrl-World's 52.40) and it does not enforce collision-free physics.</div>
+      </details>
+    </div>
+
+    <details class="fold">
+      <summary data-lang="zh">📚 今日 6 個高頻英文工程詞彙（CEFR B1–B2 實用短語）</summary>
+      <summary data-lang="en">📚 6 Core Engineering Phrases From Today's Papers (CEFR B1–B2)</summary>
+      <dl class="gloss">
+        <dt>any-to-any modeling（任意對任意建模）</dt>
+        <dd data-lang="zh">不限定固定輸入與輸出方向，任何子集模態都能互相預測的統一建模方式。</dd>
+        <dd data-lang="en">A unified setup where any subset of modalities can serve as input to predict any other subset.</dd>
+        <dt>post-success regression（成功後退步）</dt>
+        <dd data-lang="zh">機器人明明已完成任務，卻因沒有及時停手而繼續動作把成果破壞掉的現象。</dd>
+        <dd data-lang="en">When a policy completes a task and then undoes its own work because it keeps moving.</dd>
+        <dt>zero-extra-FLOP tap（零額外算力特徵抽取）</dt>
+        <dd data-lang="zh">不重跑主幹網路，直接順手讀出推論途中早已算好的隱藏層張量。</dd>
+        <dd data-lang="en">Reusing hidden states already computed during normal inference without another forward pass.</dd>
+        <dt>chained inference（串聯推論）</dt>
+        <dd data-lang="zh">推論時先生成中繼模態（如多視角 RGB 或法線），再餵回同一模型產生最終 3D 輸出。</dd>
+        <dd data-lang="en">Generating intermediate modalities first and feeding them back into the same model for better final output.</dd>
+        <dt>object-centric bias（單物件中心偏差）</dt>
+        <dd data-lang="zh">模型只在去背、置中的單一物體資料上訓練，導致遇到多物遮擋實景時效能下滑。</dd>
+        <dd data-lang="en">Training only on isolated, centered objects so performance drops on cluttered multi-object real scenes.</dd>
+        <dt>per-benchmark fine-tuning（逐基準個別微調）</dt>
+        <dd data-lang="zh">針對每個評測資料集各別微調出一組專屬權重，而非以單一凍結權重零樣本評測。</dd>
+        <dd data-lang="en">Tuning a separate checkpoint on each benchmark's training split instead of evaluating one zero-shot model.</dd>
+      </dl>
+    </details>
+
+    <div class="conclusion">
+      <div class="qa">
+        <span class="q" data-lang="zh">#1 今日最值得帶走的架構原則</span>
+        <span class="q" data-lang="en">#1 Architectural Principle to Keep</span>
+        <span class="a" data-lang="zh"><strong>表徵統一靠對齊座標，實戰落地靠風險閉環</strong>：OmniDiMM 證明把 2D 光線與 3D 分詞放進同一個離散空間能產生跨維度正遷移；而 Knowing When to Stop 提醒我們，再強的策略沒配「停手與風險校準」照樣會在最後一秒翻車。</span>
+        <span class="a" data-lang="en"><strong>Unify representations by aligning geometry; ship safely with risk-calibrated stopping</strong>: OmniDiMM shows shared 2D-ray + 3D-token spaces yield positive transfer, while Knowing When to Stop proves even strong VLAs fail without calibrated termination.</span>
+      </div>
+      <div class="qa">
+        <span class="q" data-lang="zh">#2 今日最容易踩的部署盲點</span>
+        <span class="q" data-lang="en">#2 Deployment Caveat to Watch</span>
+        <span class="a" data-lang="zh"><strong>拆穿「標題總分」背後的輔助條件</strong>：今天三篇都在模擬器創高分，但 OmniDiMM 的 83.3% 抓取仰賴點雲物理引導、Pelican-Sim 2.0 仰賴逐基準微調、Knowing When to Stop 尚未過真機柔順與重力測試——把前置條件寫清楚，才算真正讀懂論文。</span>
+        <span class="a" data-lang="en"><strong>Audit the hidden scaffolding behind headline scores</strong>: OmniDiMM's 83.3% grasp relies on point-cloud physics guidance, Pelican-Sim 2.0 relies on per-benchmark fine-tuning, and Knowing When to Stop awaits real-hardware compliance tests.</span>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Daily Paper Digest · 2026-12-21 · @thing v3 Morandi Bilingual</span>
+    <span>Papers: 2612.09231 (OmniDiMM) · 2612.19947 · 2612.28983</span>
+  </footer>
+
+  <script type="application/json" id="digest-metadata">
+{
+  "date": "2026-12-21",
+  "term_db_count": 12,
+  "papers": [
+    {
+      "arxiv_id": "2612.09231",
+      "short_name": "OmniDiMM",
+      "role": "deep_read",
+      "score": 94,
+      "milestone_candidate": true,
+      "branch_id": "2.1",
+      "one_line_breakthrough": "以 7 套自研 3D 分詞器與 1B DeepNarrow 編解碼 Transformer 統一 20 種 1D/2D/3D 模態（Apache-2.0），在單圖視角合成、6D 姿態 NOCS（MAE 0.018）與物理引導靈巧抓取（Suc.6 83.3%）創下亮眼遷移表現。",
+      "one_line_limitation": "僅針對單一合成物體訓練（972k Objaverse-XL，非完整多物場景），3D 生成的分布指標 FD_Incep（45.65）落後 Trellis（16.14），且無物理引導時靈巧抓取 Suc.6 會從 83.3% 驟降至 3.6%。",
+      "glossary_keys": [
+        "tokenizer",
+        "vq-vae",
+        "plucker-ray",
+        "masked-modeling",
+        "3dgs",
+        "nocs"
+      ]
+    },
+    {
+      "arxiv_id": "2612.19947",
+      "short_name": "Knowing When to Stop",
+      "role": "quick_read_1",
+      "score": 82,
+      "milestone_candidate": false,
+      "branch_id": "5.1",
+      "one_line_breakthrough": "揭露模擬器自動停機掩蓋高達 12–28.7 pp 的 VLA「做完又搞砸」退步，以複用凍結特徵的 <0.1 ms CPU 止步頭＋LTT 5% 風險校準在 MT50 救回 92 局只誤殺 1 局並省時 20–36%。",
+      "one_line_limitation": "全實驗限 MuJoCo 模擬器且無真機驗證，Meta-World 彈簧回彈場景拉長停等步數（30→60）會讓漲幅縮水，且尚未釋出程式碼。",
+      "glossary_keys": [
+        "vla",
+        "closed-loop",
+        "conformal-ltt",
+        "distillation"
+      ]
+    },
+    {
+      "arxiv_id": "2612.28983",
+      "short_name": "Pelican-Sim 2.0",
+      "role": "quick_read_2",
+      "score": 82,
+      "milestone_candidate": false,
+      "branch_id": "1.4",
+      "one_line_breakthrough": "以視覺動作畫布＋三流 DiT＋代理關鍵幀記憶（AKM）整合導航、自駕、機械臂與移動操作，在 WorldOracle、HTEWorld（64.50）與 TriWorldBench 視角/任務雙指標奪冠。",
+      "one_line_limitation": "各基準亮眼成績皆須「個別微調」而非單一零樣本權重，TriWorldBench 總分僅排第 14（69.66），精細校準 T1 落後 Ctrl-World，且程式碼與權重尚未釋出。",
+      "glossary_keys": [
+        "world-model",
+        "dit"
+      ]
+    }
+  ]
+}
+  </script>
+
+</article>
+
+<div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+  <div class="svg-modal-inner">
+    <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+    <div class="svg-modal-content" id="svg-modal-content"></div>
+  </div>
+</div>
+
+<div class="term-backdrop" id="term-backdrop" onclick="if(event.target===this) closeTermSheet()">
+  <div class="term-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="term-sheet-head">
+      <div>
+        <div class="term-sheet-cat" id="ts-cat"></div>
+        <div class="term-sheet-title" id="ts-title"></div>
+      </div>
+      <button class="term-sheet-close" type="button" onclick="closeTermSheet()">✕</button>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-def"></span>
+      <p id="ts-def"></p>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-int"></span>
+      <p id="ts-int"></p>
+    </div>
+    <div class="term-row paper-role">
+      <span class="term-row-lbl" id="ts-lbl-paper"></span>
+      <p id="ts-paper"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TERM_DB = {"tokenizer": {"cat_zh": "表徵壓縮 · 模型架構", "cat_en": "Representation · Architecture", "title_zh": "分詞器（Tokenizer）", "title_en": "Tokenizer", "def_zh": "把文字、圖片或 3D 幾何壓縮成離散代號或緊湊向量的編解碼器，讓 Transformer 能用同一套語言讀寫不同資料。", "def_en": "An encoder-decoder that compresses text, images, or 3D geometry into discrete IDs or compact vectors so a Transformer can process diverse data in one shared language.", "int_zh": "就像把五花八門的樂器聲全部翻譯成同一套五線譜音符，大腦就能跨樂器即興合奏。", "int_en": "Like translating every instrument into one sheet-music notation so the brain can compose across all of them.", "paper_zh": "OmniDiMM 自研 7 套 3D 分詞器（體素、UDF、3DGS、NeRF 權重等），把 20 種 1D/2D/3D 模態全部轉成統一離散代號。", "paper_en": "OmniDiMM builds 7 custom 3D tokenizers (voxels, UDFs, 3DGS, NeRF weights, etc.) to turn 20 1D/2D/3D modalities into one discrete vocabulary."}, "vq-vae": {"cat_zh": "離散編碼 · 生成模型", "cat_en": "Discrete Coding · Generative", "title_zh": "向量量化自編碼器（VQ-VAE）", "title_en": "Vector-Quantized VAE (VQ-VAE)", "def_zh": "將連續特徵對映到一本有限字典（Codebook）中最近似的整數編號，再由解碼器還原原始訊號的自編碼器。", "def_en": "An autoencoder that snaps continuous features to the nearest discrete entry in a finite codebook, then decodes those IDs back into data.", "int_zh": "像用 8,192 種標準色票來記錄一幅油畫，省空間又方便大模型像寫字一樣預測下一格色票。", "int_en": "Like recording a painting with 8,192 standard paint swatches—compact and easy for a Transformer to predict like words.", "paper_zh": "OmniDiMM 的體素、UDF、NeRF 網格與 3DGS 分詞器皆採 VQ-VAE（多數字典 8,192 格），是 3D 畫質上限的關鍵瓶頸。", "paper_en": "OmniDiMM's voxel, UDF, NeRF grid, and 3DGS tokenizers use VQ-VAE (mostly 8,192-entry codebooks), which also sets the 3D fidelity ceiling."}, "plucker-ray": {"cat_zh": "3D 幾何 · 相機定位", "cat_en": "3D Geometry · Camera Pose", "title_zh": "普呂克光線（Plücker Rays）", "title_en": "Plücker Ray Coordinates", "def_zh": "用 6 維向量（光線方向 d 與原點力矩 o×d）精確表達 3D 空間中每一條相機射線位置的幾何表示法。", "def_en": "A 6D vector (ray direction d and moment o×d) that uniquely represents every camera pixel ray in 3D space.", "int_zh": "給每一個 2D 像素綁上一支雷射筆，標明它從空間哪裡射出、指向何方，模型不用猜就能對齊多視角。", "int_en": "Like attaching a laser pointer to every 2D pixel showing where it starts and points in 3D, so multi-view geometry aligns cleanly.", "paper_zh": "OmniDiMM 把 6 維 Plücker 光線加上 2 維螢幕座標塞進位置編碼，讓 2D 圖片能跟 3D 網格在同一個座標系對話。", "paper_en": "OmniDiMM feeds 6D Plücker rays plus 2D screen coordinates into positional encodings so 2D views align directly with 3D grids."}, "masked-modeling": {"cat_zh": "預訓練範式 · 多模態", "cat_en": "Pretraining · Multimodal", "title_zh": "遮罩建模（Masked Modeling）", "title_en": "Multimodal Masked Modeling", "def_zh": "隨機遮住輸入資料的一大部分，強迫模型根據剩下的片段把被遮住的代號全部猜回來的自監督訓練法。", "def_en": "A self-supervised objective that masks out most tokens and trains the model to predict the missing tokens from visible context.", "int_zh": "像撕掉拼圖的 97%，卻要求你從剩下的 3% 碎片反推整張圖的顏色、深度與立體形狀。", "int_en": "Like hiding 97% of a multimodal puzzle and forcing the model to reconstruct missing views, depth, and 3D shape from the visible 3%.", "paper_zh": "OmniDiMM 每個樣本多達 17,160 個代號，每次只抽 512 個當輸入、預測 512 個目標（約 3%），靠任意對任意抽樣學會跨模態翻譯。", "paper_en": "Out of up to 17,160 tokens per object, OmniDiMM samples 512 input and 512 target tokens (~3%) per step to learn any-to-any translation."}, "3dgs": {"cat_zh": "3D 重建 · 渲染", "cat_en": "3D Reconstruction · Rendering", "title_zh": "3D 高斯潑濺（3DGS）", "title_en": "3D Gaussian Splatting (3DGS)", "def_zh": "用大量帶顏色、透明度與旋轉角度的 3D 半透明橢球表達立體物體或場景，可即時可微渲染。", "def_en": "Representing 3D objects or scenes as thousands of colored, semi-transparent 3D ellipsoids that render in real time.", "int_zh": "不像傳統網格拼三角形，而是用一大把半透明彩色棉球堆出逼真的立體模型。", "int_en": "Instead of stitching flat triangles, it builds realistic 3D objects out of soft, semi-transparent colored puffs.", "paper_zh": "OmniDiMM 針對 Trellis SLAT 設計雙頭 3DGS 分詞器（4,096 代號＋獨立佔據損失），將渲染誤差大降近三倍。", "paper_en": "OmniDiMM designs a dual-head 3DGS tokenizer (4,096 tokens + occupancy loss) on Trellis SLATs, cutting rendering loss nearly 3x."}, "nocs": {"cat_zh": "6D 姿態 · 機器人視覺", "cat_en": "6D Pose · Robot Vision", "title_zh": "正規化物件座標空間（NOCS）", "title_en": "Normalized Object Coordinate Space (NOCS)", "def_zh": "將同類物體統一縮放並對齊到 [-1, 1] 標準立方體內的 3D 表面座標圖，用來從單張照片反推物體 6D 姿態與尺寸。", "def_en": "A canonical [-1, 1] 3D coordinate map per object category used to recover 6D pose and scale from a single image.", "int_zh": "像幫每個馬克杯表面塗上標準經緯度彩虹色，只要看一眼照片顏色就能算出杯子怎麼擺、有多大。", "int_en": "Like painting standard latitude-longitude colors on every mug so one glance reveals its exact 3D tilt and size.", "paper_zh": "OmniDiMM 用 LoRA 微調後在未見測試集 NOCS-Real275 把座標誤差壓到 0.018，比零樣本 OmniNOCS（0.107）低近六倍。", "paper_en": "LoRA-tuned OmniDiMM cuts NOCS-Real275 error to 0.018—nearly 6x lower than zero-shot OmniNOCS (0.107)."}, "vla": {"cat_zh": "具身大腦 · 機器人控制", "cat_en": "Embodied Brain · Control", "title_zh": "視覺—語言—動作模型（VLA）", "title_en": "Vision-Language-Action Model (VLA)", "def_zh": "直接輸入相機畫面與自然語言指令、端到端輸出機器人關節或末端連續動作的具身基礎模型。", "def_en": "An end-to-end embodied model that takes camera images and language instructions and directly outputs continuous robot actions.", "int_zh": "把眼睛、語言大腦與手腳反射接成一條龍，聽懂「把杯子放上盤子」就直接動手。", "int_en": "Wiring eyes, language understanding, and motor reflexes into one pipeline that acts directly on instructions.", "paper_zh": "Knowing When to Stop 實測 SmolVLA、π0、π0.5 與 OpenVLA-OFT 四大 VLA，揭露它們做完任務卻不知道該停手的盲點。", "paper_en": "Knowing When to Stop audits SmolVLA, pi0, pi0.5, and OpenVLA-OFT, exposing how they undo finished tasks without a stop rule."}, "closed-loop": {"cat_zh": "系統評測 · 控制迴路", "cat_en": "Evaluation · Control Loop", "title_zh": "閉環評測（Closed-Loop Evaluation）", "title_en": "Closed-Loop Evaluation", "def_zh": "每執行一步動作後真實更新環境狀態並把新畫面回傳給模型，連續互動直到回合結束的實戰測試。", "def_en": "Continuous execution where every robot action changes the environment and feeds back a new observation for the next step.", "int_zh": "不是對著靜態考卷填答案，而是真的上場開車或抓東西，錯一步就會連鎖影響下一步。", "int_en": "Not answering a static exam, but actually acting in the world where one mistake cascades into the next step.", "paper_zh": "Knowing When to Stop 關掉模擬器偷幫停機的開關後，在真實閉環下抓出高達 12–28.7 個百分點的「做完又搞砸」落差。", "paper_en": "Once simulator auto-termination is disabled, live closed-loop trials expose 12 to 28.7 pp of post-success regression."}, "conformal-ltt": {"cat_zh": "統計安全 · 風險校正", "cat_en": "Statistical Safety · Calibration", "title_zh": "先學後測風險控制（Learn-then-Test, LTT）", "title_en": "Learn-then-Test (LTT) Risk Control", "def_zh": "利用獨立校準資料集進行嚴格假設檢定，只放行能以高信心保證錯誤率低於預算 α 的決策門檻，不達標就拒絕啟用。", "def_en": "A finite-sample statistical calibration method that tests candidate thresholds on held-out data and only certifies rules within a target risk budget.", "int_zh": "像幫煞車系統做統計品管：只有通過「誤煞率低於 5%」檢驗的門檻才准上路，沒把握寧可不亂煞。", "int_en": "Like statistical QA for brakes: only a threshold proven to stay under a 5% false-stop budget gets certified.", "paper_zh": "Knowing When to Stop 用 α=0.05 的 LTT 校準 <0.1 ms 止步頭，在 Meta-World 救回 92 局同時只誤殺 1 局。", "paper_en": "Knowing When to Stop calibrates its <0.1 ms CPU stop head with alpha=0.05 LTT, rescuing 92 Meta-World episodes at the cost of 1 premature stop."}, "world-model": {"cat_zh": "具身模擬 · 未來預測", "cat_en": "Embodied Sim · Foresight", "title_zh": "世界模型（World Model）", "def_zh": "根據當下畫面與給定動作，預測未來環境畫面或 3D 狀態演變的神經模擬器。", "def_en": "A neural simulator that predicts how future visual scenes or 3D states evolve given the current observation and robot actions.", "int_zh": "機器人腦中的物理沙盤，先預演「我這樣推、杯子會不會倒」，也能當免費虛擬訓練場。", "int_en": "A mental physics sandbox that previews what happens after an action and serves as a virtual training ground.", "paper_zh": "Pelican-Sim 2.0 試圖把導航、自駕、機械臂與移動操作整合進單一三流 DiT 世界模型模擬器。", "paper_en": "Pelican-Sim 2.0 unifies navigation, driving, manipulation, and mobile manipulation inside one 3-stream DiT world simulator."}, "dit": {"cat_zh": "生成骨幹 · 模型架構", "cat_en": "Generative Backbone · Architecture", "title_zh": "擴散 Transformer（DiT）", "title_en": "Diffusion Transformer (DiT)", "def_zh": "以純 Transformer 區塊取代傳統 U-Net，在壓縮潛空間執行擴散或流匹配去噪的現代視覺生成骨幹。", "def_en": "A modern generative backbone that replaces U-Net with Transformer blocks to denoise latent tokens via diffusion or flow matching.", "int_zh": "把處理語言的超強 Transformer 搬來畫影片，算力放大時畫質與物理連貫度更容易跟著擴張。", "int_en": "Bringing scalable Transformer blocks to video generation so quality and consistency scale cleanly with compute.", "paper_zh": "Pelican-Sim 2.0 基於 Cosmos-Predict2.5 打造三流 DiT（RGB、路點、機械臂專家），規定兩大動作流只能透過 RGB 流溝通。", "paper_en": "Pelican-Sim 2.0 builds a 3-stream DiT (RGB, Waypoint, Manipulation experts) on Cosmos-Predict2.5 where action streams communicate only via RGB."}, "distillation": {"cat_zh": "模型壓縮 · 訓練範式", "cat_en": "Compression · Training", "title_zh": "知識蒸餾（Distillation）", "title_en": "Knowledge Distillation", "def_zh": "用昂貴大模型或教師系統產生的軟標籤來訓練輕量學生模型，保留大部分能力同時大幅壓低推論延遲。", "def_en": "Training a fast, compact student model from a large teacher's outputs to keep accuracy while slashing inference cost.", "int_zh": "先請 27B 專家離線批改考卷，再把精華教給不到 0.1 毫秒的小助教上場即時把關。", "int_en": "Having a 27B expert grade trials offline so a sub-0.1 ms student head can guard live rollouts in real time.", "paper_zh": "Knowing When to Stop 將離線 27B VLM 裁判蒸餾進 <0.1 ms CPU 止步頭，零模擬器標籤就能追回 60–83% 的閉環漲幅。", "paper_en": "Knowing When to Stop distills an offline 27B VLM judge into its <0.1 ms CPU head, recovering 60–83% of sim-labeled gains with zero simulator labels."}};
+  const visitedTerms = new Set();
+
+  function updateTermProgress() {
+    var total = Object.keys(TERM_DB || {}).length;
+    var el = document.getElementById("term-progress");
+    if (!el || !total) return;
+    var lang = document.documentElement.getAttribute("data-active-lang") || "zh";
+    el.textContent = lang === "en"
+      ? "Checked " + visitedTerms.size + " / " + total + " terms"
+      : "已點閱 " + visitedTerms.size + " / " + total + " 個術語";
+  }
+
+  function openTermSheet(key) {
+    var item = TERM_DB && TERM_DB[key];
+    if (!item) return;
+    var isEn = (document.documentElement.getAttribute("data-active-lang") || "zh") === "en";
+    document.getElementById("ts-cat").textContent = isEn ? item.cat_en : item.cat_zh;
+    document.getElementById("ts-title").textContent = isEn ? item.title_en : item.title_zh;
+    document.getElementById("ts-lbl-def").textContent = isEn ? "1. General Definition (Reusable)" : "1. 通用定義（帶得走）";
+    document.getElementById("ts-def").textContent = isEn ? item.def_en : item.def_zh;
+    document.getElementById("ts-lbl-int").textContent = isEn ? "2. Core Intuition" : "2. 核心直覺（好記憶）";
+    document.getElementById("ts-int").textContent = isEn ? item.int_en : item.int_zh;
+    document.getElementById("ts-lbl-paper").textContent = isEn ? "3. Role in This Paper" : "3. 本篇用法（對號入座）";
+    document.getElementById("ts-paper").textContent = isEn ? item.paper_en : item.paper_zh;
+    document.getElementById("term-backdrop").classList.add("open");
+    visitedTerms.add(key);
+    document.querySelectorAll('button.term[data-term="' + key + '"]').forEach(function (b) { b.classList.add("visited"); });
+    updateTermProgress();
+  }
+
+  function closeTermSheet() {
+    var el = document.getElementById("term-backdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-active-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-Hant-TW" : "en");
+    var bz = document.getElementById("btn-zh"), be = document.getElementById("btn-en");
+    if (bz) bz.classList.toggle("active", lang === "zh");
+    if (be) be.classList.toggle("active", lang === "en");
+    try { localStorage.setItem("daily_paper_lang", lang); } catch (e) {}
+    updateTermProgress();
+  }
+  function openMediaModal(el) {
+    var media = el.querySelector("svg, img");
+    if (!media) return;
+    document.getElementById("svg-modal-content").innerHTML = media.outerHTML;
+    document.getElementById("svg-modal").classList.add("open");
+  }
+  function closeSvgModal() {
+    document.getElementById("svg-modal").classList.remove("open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSvgModal(); closeTermSheet(); }
+  });
+
+  (function init() {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    function syncTheme() { if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "淺色模式" : "深色模式"; }
+    syncTheme();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("thing-theme", next); } catch (e) {}
+        syncTheme();
+      });
+    }
+    try {
+      var savedLang = localStorage.getItem("daily_paper_lang");
+      if (savedLang === "en" || savedLang === "zh") setLang(savedLang);
+    } catch (e) {}
+    document.querySelectorAll(".svg-scroll, .fig-img-wrap").forEach(function (el) {
+      el.addEventListener("click", function () { openMediaModal(el); });
+    });
+    document.querySelectorAll("button.term").forEach(function (b) {
+      b.addEventListener("click", function () { openTermSheet(b.dataset.term); });
+    });
+    updateTermProgress();
+
+    /* ---------- @thing v3 純 CSS 數據圖表渲染器 (.hbar / .dv) ---------- */
+    function n(x) { return parseFloat(x); }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function fmt(v, unit, sign, dec) { var s = isNaN(dec) ? (Math.round(v * 100) / 100).toString() : v.toFixed(dec); if (sign && v > 0) s = "+" + s; return s + (unit || ""); }
+
+    document.querySelectorAll(".hbar").forEach(function (box) {
+      var max = n(box.dataset.max), unit = box.dataset.unit || "", dec = parseInt(box.dataset.decimals, 10);
+      box.querySelectorAll(".hb-row").forEach(function (r) {
+        var v = n(r.dataset.value); r.textContent = "";
+        r.appendChild(mk("span", null, r.dataset.label));
+        var t = mk("span", "t"), i = mk("i"); i.style.width = Math.min(v / max * 100, 100) + "%"; t.appendChild(i); r.appendChild(t);
+        r.appendChild(mk("span", "v", r.dataset.text || fmt(v, unit, false, dec)));
+      });
+    });
+
+    document.querySelectorAll(".dv").forEach(function (box) {
+      var min = n(box.dataset.min), max = n(box.dataset.max), span = max - min, unit = box.dataset.unit || "";
+      var zero = (0 - min) / span * 100;
+      box.querySelectorAll(".dv-row").forEach(function (r) {
+        var v = n(r.dataset.value), w = Math.abs(v) / span * 100, dir = v >= 0 ? "up" : "down";
+        var track = mk("span", "dv-track"), bar = mk("i", "dv-bar " + (r.dataset.tone === "ref" ? "ref" : dir)), z = mk("i", "dv-zero");
+        bar.style.width = w + "%"; bar.style.left = (v >= 0 ? zero : zero - w) + "%"; z.style.left = zero + "%";
+        track.appendChild(bar); track.appendChild(z);
+        r.textContent = ""; r.appendChild(mk("span", "dv-label", r.dataset.label)); r.appendChild(track);
+        r.appendChild(mk("span", "dv-val " + (r.dataset.tone === "ref" ? "" : dir), r.dataset.text || fmt(v, unit, true, parseInt(box.dataset.decimals, 10))));
+      });
+    });
+
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    });
+  })();
+</script>
+</body>
+</html>
