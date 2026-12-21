@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-active-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>TouchWAM (2026-12-22) - Daily Paper Digest</title>
+  <script>
+    (function () {
+      var t = null;
+      var q = /[?&]theme=(light|dark)/.exec(location.search);
+      if (q) t = q[1]; else try { t = localStorage.getItem("thing-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    /* ---------- @thing v3 Tokens（低飽和莫蘭迪配色；淺色＝暖紙白底＋近黑字，深色＝純黑底＋白字） ---------- */
+    :root {
+      --bg: #faf8f5; --paper: #ffffff; --ink: #24211e; --ink-2: #45413c; --ink-3: #6f6962;
+      --line: rgba(36, 33, 30, 0.13); --track: #ebe8e3; --shadow: rgba(36, 33, 30, 0.16);
+      --accent: #4d6b80; --accent-soft: #edf1f4;
+      --alarm: #a14a41; --alarm-soft: #f6eae7;
+      --caution: #87652f; --caution-soft: #f5efe3;
+      --up: #a8534a; --down: #45705a; --neutral: #a7a29b;
+      --sA: #5f7f94; --sB: #977850; --sC: #7d6d8c; --sD: #6a785f;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000; --paper: #0f0f0f; --ink: #ffffff; --ink-2: #f4f2ee; --ink-3: #aca69d;
+      --line: rgba(243, 240, 234, 0.18); --track: #1f1f1f; --shadow: rgba(243, 240, 234, 0.14);
+      --accent: #a3bccd; --accent-soft: #141c22;
+      --alarm: #e0958c; --alarm-soft: #2a1715;
+      --caution: #d7b487; --caution-soft: #261e14;
+      --up: #e2968d; --down: #97c3a3; --neutral: #8f8a84;
+      --sA: #9fb5c4; --sB: #d3b58f; --sC: #b9a8c5; --sD: #adb99f;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.75; overflow-wrap: anywhere;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    article { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    @media (min-width: 640px) { article { padding: 44px 32px 80px; } body { font-size: 17px; } }
+
+    h1, h1.paper-title { font-size: 1.375rem; line-height: 1.45; margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+    @media (min-width: 640px) { h1, h1.paper-title { font-size: 1.9rem; } h2 { font-size: 1.3rem; } }
+    h2 {
+      font-size: 1.125rem; line-height: 1.45; margin: 52px 0 12px; padding-top: 20px;
+      border-top: 2px solid var(--ink); scroll-margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    }
+    h2 .track { display: block; width: 100%; font-size: 0.74rem; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 700; }
+    .read-time { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    h3 { font-size: 1rem; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    strong { font-weight: 700; }
+    .up { color: var(--up); } .down { color: var(--down); } .alarm { color: var(--alarm); } .hl { color: var(--accent); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-3); font-size: 0.86rem; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.82em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+    /* ---------- Topbar（日期｜語言切換｜深淺色切換） ---------- */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+    .topbar .meta { font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
+    .topbar-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 11px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .theme-btn { flex: none; font: inherit; font-size: 0.78rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+    /* ---------- Header & Meta ---------- */
+    .kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .deck, .paper-subtitle { font-size: 1.02rem; color: var(--ink-2); line-height: 1.7; margin: 0 0 12px; }
+    .byline, .authors { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 14px; }
+    .byline b { color: var(--ink-2); font-weight: 600; }
+    .meta-badges, .resource-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip, .badge { display: inline-block; font-size: 0.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+    .chip.ok, .badge.teal { color: var(--accent); border-color: var(--accent); }
+    .chip.warn, .badge.amber { color: var(--caution); border-color: var(--caution); }
+    .chip.bad { color: var(--alarm); border-color: var(--alarm); }
+    .resource-links a { font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 版面原則（v3）：只有 .lead 與 .conclusion 加框；其餘細線區隔 ---------- */
+    .lead { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px 16px 4px; margin-bottom: 14px; }
+    .lead .lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .lead .headline { font-size: 1.12rem; font-weight: 400; line-height: 1.65; margin-bottom: 10px; }
+
+    .conclusion { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 4px; margin-top: 14px; }
+    .conclusion .qa { margin-bottom: 12px; }
+    .conclusion .qa .q { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+    .conclusion .qa .a { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.65; margin: 2px 0 4px; }
+
+    .takeaway { font-size: 1.05rem; font-weight: 400; line-height: 1.7; margin: 4px 0 18px; }
+    @media (min-width: 640px) { .takeaway { font-size: 1.14rem; } }
+    .takeaway::before { content: "重點"; display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+    html[data-active-lang="en"] .takeaway::before { content: "TAKEAWAY"; }
+    :is(.takeaway, .headline, .qa .a) strong { font-weight: 700; }
+    :is(.takeaway, .headline, .qa .a) .n { font-size: 1.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-bottom: 6px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { border-top: 1px solid var(--line); padding: 12px 0; }
+    .kpi .k { font-size: 0.78rem; color: var(--ink-2); line-height: 1.45; }
+    .kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 4px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi .v.acc { color: var(--accent); }
+    .kpi .s { font-size: 0.76rem; color: var(--ink-3); line-height: 1.5; }
+
+    /* ---------- 行內三段式術語卡（中上方懸浮，避開底部握持與頂部系統按鈕） ---------- */
+    .term-banner {
+      background: var(--paper); border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin: 12px 0 6px; font-size: 0.85rem; color: var(--ink-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-banner strong { color: var(--accent); }
+    .term-progress { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+    button.term {
+      display: inline; font: inherit; color: var(--ink); background: transparent;
+      border: none; border-bottom: 1.8px dotted var(--accent); padding: 0 2px; margin: 0 1px;
+      cursor: pointer; border-radius: 3px; transition: background 0.15s, color 0.15s;
+      font-weight: 600;
+    }
+    button.term:hover, button.term:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+    button.term.visited { border-bottom-style: solid; border-bottom-color: var(--down); }
+
+    .term-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px);
+      align-items: flex-start; justify-content: center;
+      padding: max(76px, 11vh) 14px 24px;
+    }
+    @media (min-width: 640px) { .term-backdrop { padding-top: 14vh; } }
+    .term-backdrop.open { display: flex; }
+    .term-sheet {
+      width: 100%; max-width: 540px; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 40px var(--shadow); max-height: 68vh; overflow-y: auto;
+    }
+    .term-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .term-sheet-cat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .term-sheet-title { font-size: 1.12rem; font-weight: 700; margin: 2px 0 0; line-height: 1.35; }
+    .term-sheet-close {
+      flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .term-row { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .term-row-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .term-row p { margin: 0 0 6px; font-size: 0.93rem; line-height: 1.65; color: var(--ink-2); }
+    .term-row.paper-role .term-row-lbl { color: var(--caution); }
+
+    /* ---------- 步驟拆解清單、進階細節折疊、看圖導覽、讀後 3 題檢核 ---------- */
+    .step-list { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .step-list li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--line); margin: 0; }
+    .step-list li:last-child { border-bottom: 1px solid var(--line); }
+    .step-num {
+      position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    details.deep-dive {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+      padding: 10px 14px; margin: 12px 0 18px;
+    }
+    details.deep-dive summary { cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    details.deep-dive[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+    .fig-guide {
+      margin: 10px 0 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+      font-size: 0.86rem; color: var(--ink-2);
+    }
+    .fig-guide strong { color: var(--accent); }
+    .fig-guide ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .fig-guide li { margin-bottom: 4px; }
+
+    .quiz-box { margin: 14px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+    details.quiz-card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+      padding: 12px 15px;
+    }
+    details.quiz-card[open] { border-color: var(--accent); }
+    details.quiz-card summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    details.quiz-card summary::-webkit-details-marker { display: none; }
+    details.quiz-card summary::after {
+      content: "看解答"; flex: none; font-size: 0.74rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+    }
+    html[data-active-lang="en"] details.quiz-card summary::after { content: "Answer"; }
+    details.quiz-card[open] summary::after { content: "收起"; }
+    html[data-active-lang="en"] details.quiz-card[open] summary::after { content: "Hide"; }
+    .quiz-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--ink-2); line-height: 1.68;
+    }
+    .quiz-ans strong { color: var(--accent); }
+
+    /* ---------- Selection Note / Audit & Jump Nav ---------- */
+    details.audit, .selection-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-2); }
+    details.audit summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .nav, .toc-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 6px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar, .toc-bar::-webkit-scrollbar { display: none; }
+    .nav a, .toc-bar a { flex: 0 0 auto; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .nav a.primary, .toc-bar a.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .card { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .card.steel { border-top: 1.5px dashed var(--ink-3); border-bottom: 1.5px dashed var(--ink-3); }
+    .callout { border-top: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 0 12px 14px; margin: 18px 0; }
+    .callout.amber { border-left-color: var(--caution); }
+    .callout.alarm { border-left-color: var(--alarm); }
+    .callout-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .callout.amber .callout-title { color: var(--caution); }
+    .callout.alarm .callout-title { color: var(--alarm); }
+
+    .two { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @media (min-width: 600px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two .card h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .two .card.rec h4 { color: var(--accent); }
+
+    .quick-read-card { border-top: 2px solid var(--ink); padding: 20px 0 8px; margin-top: 36px; }
+    .quick-read-card.trend { border-top-color: var(--caution); }
+    .quick-read-card h3.qr-title { font-size: 1.15rem; margin: 8px 0 8px; color: var(--ink); }
+    .quick-read-card p.qr-hook { font-size: 0.98rem; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6; }
+
+    /* ---------- SVG 機制圖與原文截圖（與 @thing 莫蘭迪色系及深淺色同步） ---------- */
+    .figure-card, .chart { border-top: 1px solid var(--line); padding: 16px 0 14px; margin: 18px 0; }
+    .fig-title { font-weight: 700; line-height: 1.5; margin-bottom: 2px; }
+    .fig-sub { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 12px; }
+    .src-line, .figure-caption { font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); line-height: 1.6; }
+
+    .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; cursor: zoom-in; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .svg-scroll svg { width: 100%; height: auto; display: block; color: var(--ink); }
+    /* 原文圖片安全暖白相框：深色模式下不反白刺眼、不套 invert 避免彩圖色偏 */
+    .fig-img-wrap { width: 100%; cursor: zoom-in; background: #f7f5f0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .fig-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+    /* 給 SVG 內元素使用的莫蘭迪共用 class，確保淺/深色切換自動對齊 */
+    svg .svg-bg { fill: var(--paper); }
+    svg .svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.4; }
+    svg .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+    svg .svg-box-caution { fill: var(--caution-soft); stroke: var(--caution); stroke-width: 1.4; }
+    svg .svg-box-alarm { fill: var(--alarm-soft); stroke: var(--alarm); stroke-width: 1.4; }
+    svg .svg-text { fill: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-muted { fill: var(--ink-3); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-accent { fill: var(--accent); }
+    svg .svg-arrow { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+    svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+
+    .svg-hint { display: none; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .fig-img-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .svg-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); padding: 18px; align-items: center; justify-content: center; }
+    .svg-modal.open { display: flex; }
+    .svg-modal-inner { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 1080px; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px; position: relative; }
+    .svg-modal-close { position: sticky; top: 0; float: right; background: var(--ink); color: var(--bg); border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 2; }
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+    .svg-modal-content img { max-width: 100%; height: auto; display: block; margin: 10px auto 0; background: #f7f5f0; padding: 8px; border-radius: 8px; }
+
+    /* ---------- 數據圖表模組（@thing v3：.dv / .hbar / .dl / table.cmp / .xscroll） ---------- */
+    .dv-row, .dv-axis { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; font-size: 0.86rem; margin-bottom: 8px; }
+    .dv-label { font-weight: 600; line-height: 1.3; }
+    .dv-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .dv-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .dv-bar.up { background: var(--up); } .dv-bar.down { background: var(--down); } .dv-bar.ref { background: var(--neutral); }
+    .dv-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+    .dv-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+    .hb-row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; margin-bottom: 8px; }
+    .hb-row .t { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .hb-row .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--neutral); }
+    .hb-row.em { font-weight: 700; } .hb-row.em .t i { background: var(--accent); }
+    .hb-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .hb-row.em .v { color: var(--accent); }
+
+    .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    @media (min-width: 640px) { .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dlc { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .dlc .k { font-size: 0.78rem; color: var(--ink-2); }
+    .dlc .v { font-size: 1.4rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dlc .p { font-size: 0.78rem; color: var(--ink-2); }
+
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    table.cmp th { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-align: right; padding: 0 0 6px 6px; border-bottom: 2px solid var(--ink); }
+    table.cmp th:first-child { text-align: left; padding-left: 0; }
+    table.cmp td { padding: 9px 0 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.cmp td:first-child { text-align: left; white-space: normal; color: var(--ink-2); font-size: 0.86rem; padding-left: 0; padding-right: 8px; }
+    table.cmp tr.ref td:first-child, table.cmp tr.highlight-row td:first-child { color: var(--accent); font-weight: 700; }
+
+    .xscroll { position: relative; }
+    .xscroll > .xs-in { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.xt { border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+    table.xt th, table.xt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    table.xt th { font-size: 0.74rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    table.xt th:first-child, table.xt td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; font-weight: 700; padding-left: 0; }
+
+    /* ---------- 數學公式（極簡印刷風） ---------- */
+    .formula-box { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+    .formula-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .math-eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif; font-size: 1.12rem; line-height: 1.5; color: var(--ink); overflow-x: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
+    .math-var { font-style: italic; } .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; } .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    /* ---------- Glossary & Closing ---------- */
+    dl.gloss { margin: 0; }
+    dl.gloss dt { font-weight: 700; margin-top: 10px; color: var(--ink); }
+    dl.gloss dd { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+    details.fold { border-top: 1px solid var(--line); padding: 12px 0; }
+    details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+    details.fold summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+
+    /* ---------- v2 新增 3 個極簡結構槽（零外框，延續 @thing v3 莫蘭迪細線美學） ---------- */
+    .breath {
+      margin: 22px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--ink);
+      font-size: 1.04rem; font-weight: 700; line-height: 1.55; color: var(--ink);
+    }
+    .counter-beat {
+      margin: 18px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--alarm); background: var(--alarm-soft); border-radius: 0 8px 8px 0;
+      font-size: 0.93rem; color: var(--ink-2);
+    }
+    .counter-beat .cb-lbl {
+      display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--alarm); margin-bottom: 3px;
+    }
+    .triad { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 24px 0 16px; }
+    .triad-head { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .triad dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 0 0 8px; font-size: 0.93rem; }
+    .triad dt { font-weight: 700; color: var(--ink-2); }
+    .triad dd { margin: 0; color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.02rem; }
+    }
+    @media print {
+      .topbar-controls, .nav, .toc-bar, .svg-hint, .fig-img-hint, .svg-modal, .term-backdrop, .term-banner { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<article>
+  <div class="topbar">
+    <div class="meta">2026-12-22｜Daily Paper Digest · Robotics &amp; CV</div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </div>
+  </div>
+
+  
+<div class="kicker" data-lang="zh">2026-12-22｜機器人與電腦視覺前沿導讀｜約 18 分鐘閱讀</div>
+<div class="kicker" data-lang="en">2026-12-22 | Robotics &amp; Computer Vision Daily Digest | ~18 min read</div>
+
+<h1 class="paper-title" data-lang="zh">TouchWAM：用三套統一標準解鎖萬小時觸覺靈巧手世界動作模型</h1>
+<h1 class="paper-title" data-lang="en">TouchWAM: Unifying Touch &amp; Hands to Scale Dexterous World Action Models</h1>
+
+<p class="paper-subtitle" data-lang="zh">不靠單一感測器硬撐！把 17 種觸覺手套與 18 款靈巧手對齊成單一語言，實機成功率從 45.8% 拉升到 60.1%（+14.3 點）</p>
+<p class="paper-subtitle" data-lang="en">Stop training on siloed sensors: aligning 17 tactile sensors and 18 dexterous hands lifts real-world success from 45.8% to 60.1% (+14.3 pts).</p>
+
+<div class="byline" data-lang="zh">
+  <span><b>主讀機構</b> PHANES AI &amp; 哈工大（深圳）</span>
+  <span><b>arXiv</b> 2612.09653</span>
+  <span><b>開源授權</b> Apache-2.0（部分資料 CC BY-NC 4.0）</span>
+  <span><b>今日評分</b> 92 / 100</span>
+</div>
+<div class="byline" data-lang="en">
+  <span><b>Affiliation</b> PHANES AI &amp; HIT Shenzhen</span>
+  <span><b>arXiv</b> 2612.09653</span>
+  <span><b>License</b> Apache-2.0 (selected datasets CC BY-NC 4.0)</span>
+  <span><b>Score</b> 92 / 100</span>
+</div>
+
+<div class="resource-links">
+  <a href="https://arxiv.org/abs/2612.09653" target="_blank" rel="noopener">arXiv 2612.09653</a>
+  <a href="https://github.com/PhanesAI/TouchWAM" target="_blank" rel="noopener">GitHub: TouchWAM</a>
+  <a href="https://github.com/PhanesAI/TouchAnything_v2" target="_blank" rel="noopener">GitHub: TouchAnything_v2</a>
+  <a href="https://huggingface.co/collections/PHANES-AI/touchwam-models" target="_blank" rel="noopener">HF Models</a>
+  <a href="https://huggingface.co/collections/PHANES-AI/touchwam-datasets" target="_blank" rel="noopener">HF Datasets (1,229h)</a>
+</div>
+
+<div class="lead">
+  <span class="lbl" data-lang="zh">今日三層座標導覽（先把三篇放進機器人全棧）</span>
+  <span class="lbl" data-lang="en">TODAY'S 3-LAYER ROBOTICS MAP</span>
+  <p class="headline" data-lang="zh"><strong>底層雙手與反射</strong>看 <a href="#paper-a">TouchWAM</a>（統一視觸覺世界模型）；<strong>高層監督與救火</strong>看 <a href="#paper-b">PLAMI</a>（凍結 VLA 外掛代理）；<strong>閉環規劃與泛化</strong>看 <a href="#paper-c">Reins</a>（程式代理開自駕）。三篇合起來，正好回答「底層手感、中層身體規則、高層長程容錯」怎麼接成閉環。</p>
+  <p class="headline" data-lang="en"><strong>Hands &amp; Reflexes:</strong> <a href="#paper-a">TouchWAM</a> unifies visuo-tactile world action models. <strong>High-Level Supervision:</strong> <a href="#paper-b">PLAMI</a> wraps frozen VLAs with agentic recovery. <strong>Closed-Loop Planning:</strong> <a href="#paper-c">Reins</a> plugs coding agents into driving—showing body rules beat extra sensors.</p>
+</div>
+
+<div class="term-banner">
+  <span data-lang="zh">💡 正文中有虛線底線的<strong>12 個跨論文通用術語</strong>都可點擊，彈出「通用定義＋直覺＋本篇用法」三段卡。</span>
+  <span data-lang="en">💡 Tap any of the <strong>12 dotted reusable terms</strong> below to open a 3-part card (Definition, Intuition, Paper Role).</span>
+  <span class="term-progress" id="term-progress">已點閱 0 / 12 個術語</span>
+</div>
+
+<nav class="nav" aria-label="Section navigation">
+  <a class="primary" href="#paper-a">主讀：TouchWAM</a>
+  <a href="#method">三套標準＋12B 三流</a>
+  <a href="#exp">實測與消融</a>
+  <a href="#ideas">未來題目靈感</a>
+  <a href="#paper-b">快讀 1：PLAMI</a>
+  <a href="#paper-c">快讀 2：Reins</a>
+  <a href="#quiz">3 題直覺檢核</a>
+</nav>
+
+<details class="audit">
+  <summary data-lang="zh">🔎 今日初篩與決選紀錄（雙時間窗＋HF Daily Papers＋paper_pool 合併評分）</summary>
+  <summary data-lang="en">🔎 Screening &amp; Selection Audit (Dual-Window + HF Daily Papers + Backlog Pool)</summary>
+  <div style="margin-top:8px;" data-lang="zh">
+    <p>今日比對 <code>reading_history</code>（已讀 41 篇）並結合 Hugging Face Daily Papers、arXiv 近期前沿與 <code>paper_pool</code> 庫存，依 100 分制錨定量表評選 10 篇候選：</p>
+    <ul>
+      <li><strong>入選主讀 A（92 分）</strong>：<code>2612.09653</code> TouchWAM — 觸覺與靈巧手統一表徵＋12B 三流 WAM＋真實 Apache-2.0 程式碼與 1,229 h 公開資料集。</li>
+      <li><strong>入選快讀 B（83 分）</strong>：<code>2612.19034</code> PLAMI — 凍結 VLA 外掛代理監督與 3D 救火，實機 UR5 與成本對比紮實。</li>
+      <li><strong>入選快讀 C（87 分）</strong>：<code>2612.22840</code> Reins — MCP 驅動程式代理自駕，Fail2Drive OOD 89.4 HM 奪全感測器第一，揭示「懂身體」關鍵洞見。</li>
+      <li><strong>退居 paper_pool 遺珠（≥75 分）</strong>：UNITAS（88 分，1.7B 開源，效期剩 15 天排下次優先）、Xiaomi-Robotics-U1（84 分，34B 需 96GB+ 顯卡）、MobileRUA（81 分）、GigaWorld-Policy-0.6（80 分，權重待釋出）、PersistWorld（79 分）、PolicyIK（77 分）。</li>
+    </ul>
+  </div>
+  <div style="margin-top:8px;" data-lang="en">
+    <p>Filtered against 41 read papers in <code>reading_history</code>, combining HF Daily Papers, recent arXiv frontiers, and <code>paper_pool</code> using the 100-point anchored rubric:</p>
+    <ul>
+      <li><strong>Selected Deep Read A (92/100):</strong> <code>2612.09653</code> TouchWAM — unified touch/hand representation, 12B three-stream WAM, runnable Apache-2.0 code &amp; 1,229 h live datasets.</li>
+      <li><strong>Selected Quick Read B (83/100):</strong> <code>2612.19034</code> PLAMI — frozen VLA + agentic monitoring &amp; 3D direct-control recovery, strong real UR5 and cost ablations.</li>
+      <li><strong>Selected Quick Read C (87/100):</strong> <code>2612.22840</code> Reins — MCP coding-agent driving harness, all-sensor SOTA on Fail2Drive OOD (89.4 HM).</li>
+      <li><strong>Saved to paper_pool (&ge;75):</strong> UNITAS (88), Xiaomi-Robotics-U1 (84), MobileRUA (81), GigaWorld-Policy-0.6 (80), PersistWorld (79), PolicyIK (77).</li>
+    </ul>
+  </div>
+</details>
+
+<figure class="figure-card">
+  <div class="fig-title" data-lang="zh">圖 0｜今日三篇論文在機器人全棧的互補地圖</div>
+  <div class="fig-title" data-lang="en">Fig 0 | Complementary Roles of Today's 3 Papers Across the Robotics Stack</div>
+  <div class="svg-scroll">
+<svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Today's 3-Paper Robotics Stack Map">
+  <rect class="svg-bg" x="0" y="0" width="760" height="220" rx="10"/>
+  <text class="svg-text" x="20" y="26" font-size="13" font-weight="700">今日三篇在機器人全棧中的互補定位（從大腦決策到指尖反射）</text>
+
+  <!-- Layer 1 -->
+  <rect class="svg-box" x="20" y="42" width="720" height="48" rx="8"/>
+  <text class="svg-accent" x="34" y="63" font-size="11" font-weight="700">高層大腦 / 代理監督</text>
+  <text class="svg-text" x="180" y="63" font-size="12" font-weight="700">PLAMI（快讀 1）：凍結 VLA 外掛「監工＋3D 救火」，長程操作 12% → 94%</text>
+  <text class="svg-muted" x="180" y="81" font-size="10.5">不改底層權重，靠結構化報告與 8 欄關鍵幀抓卡關，換 3D 直接控制收尾</text>
+
+  <!-- Layer 2 -->
+  <rect class="svg-box-caution" x="20" y="100" width="720" height="48" rx="8"/>
+  <text class="svg-text" x="34" y="121" font-size="11" font-weight="700">閉環規劃 / 身體規則</text>
+  <text class="svg-text" x="180" y="121" font-size="12" font-weight="700">Reins（快讀 2）：MCP 接原生程式代理開自駕，Fail2Drive OOD 89.4 HM 奪冠</text>
+  <text class="svg-muted" x="180" y="139" font-size="10.5">證明教懂「PID 怎麼追 2–3 m 路徑點」比硬塞感知工具多出 +37.7 駕駛分</text>
+
+  <!-- Layer 3 -->
+  <rect class="svg-box-accent" x="20" y="158" width="720" height="48" rx="8"/>
+  <text class="svg-accent" x="34" y="179" font-size="11" font-weight="700">視觸覺底層 / 指尖反射</text>
+  <text class="svg-text" x="180" y="179" font-size="12" font-weight="700">TouchWAM（深度主讀）：統一 67 區觸覺＋24 槽靈巧手，實機 45.8% → 60.1%</text>
+  <text class="svg-muted" x="180" y="197" font-size="10.5">12B 三流世界動作模型＋67 ms 觸覺反射，直接補齊視覺被手指遮擋的最後一哩</text>
+</svg>
+</div>
+  <div class="svg-hint">點擊或左右滑動放大檢視</div>
+</figure>
+
+<!-- ==================== PAPER A ==================== -->
+<h2 id="paper-a">
+  <span class="track" data-lang="zh">PAPER A · 開源深度主讀｜視觸覺靈巧手世界動作模型</span>
+  <span class="track" data-lang="en">PAPER A · OPEN-SOURCE DEEP READ | VISUO-TACTILE DEXTEROUS WAM</span>
+  <span data-lang="zh">為什麼多數靈巧手一擋住視線就抓空？TouchWAM 怎麼打破觸覺孤島</span>
+  <span data-lang="en">Why Dexterous Hands Fail Under Occlusion—and How TouchWAM Breaks Sensor Silos</span>
+  <span class="read-time">9–10 min</span>
+</h2>
+
+<p class="takeaway" data-lang="zh">大家以為機器人缺「觸覺硬體」，其實卡住規模化的真兇是<strong>各廠硬體雞同鴨講</strong>。TouchWAM 先用三套標準把 17 種觸覺感測器與 18 款靈巧手翻譯成同一種語言，再用視覺模型替 4,500 小時人手影片補上觸覺，讓雙臂實機成功率從 <span class="n">45.8%</span> 跳升至 <span class="n">60.1%</span>（<span class="n">+14.3</span> 點）。</p>
+<p class="takeaway" data-lang="en">People assume robots lack tactile hardware, yet the real bottleneck is <strong>incompatible vendor conventions</strong>. TouchWAM translates 17 tactile sensors and 18 hands into one shared space and pseudo-labels 4,500 h of human video, lifting 10-task real-world success from <span class="n">45.8%</span> to <span class="n">60.1%</span> (<span class="n">+14.3</span> pts).</p>
+
+<div class="kpis">
+  <div class="kpi">
+    <div class="k" data-lang="zh">10 項雙臂實機成功率</div>
+    <div class="k" data-lang="en">10 Real Dual-Arm Tasks</div>
+    <div class="v acc">60.1%</div>
+    <div class="s" data-lang="zh">對比 OpenWAM 45.8%（+14.3 點）</div>
+    <div class="s" data-lang="en">vs OpenWAM 45.8% (+14.3 pts)</div>
+  </div>
+  <div class="kpi">
+    <div class="k" data-lang="zh">視觸覺總訓練語料</div>
+    <div class="k" data-lang="en">Total Visuo-Tactile Corpus</div>
+    <div class="v">8,048 h</div>
+    <div class="s" data-lang="zh">529 h 實測＋4,500 h 偽觸覺</div>
+    <div class="s" data-lang="en">529 h real + 4,500 h pseudo</div>
+  </div>
+  <div class="kpi">
+    <div class="k" data-lang="zh">HandsOn Core-50</div>
+    <div class="k" data-lang="en">HandsOn Core-50 (Sim)</div>
+    <div class="v acc">43.0%</div>
+    <div class="s" data-lang="zh">勝最強 VLA/WAM 29.1%（+13.9）</div>
+    <div class="s" data-lang="en">vs best VLA/WAM 29.1% (+13.9)</div>
+  </div>
+  <div class="kpi">
+    <div class="k" data-lang="zh">觸覺反射中位延遲</div>
+    <div class="k" data-lang="en">Tactile Reflex Latency</div>
+    <div class="v">67 ms</div>
+    <div class="s" data-lang="zh">4× 重物推撞救回 +8.9 點</div>
+    <div class="s" data-lang="en">+8.9 pts under 4x weight push</div>
+  </div>
+</div>
+
+<h3 data-lang="zh">一、痛點直擊：為什麼「摸得到的資料」一直長不大？</h3>
+<h3 data-lang="en">1. The Real Bottleneck: Why Tactile Data Never Scaled</h3>
+
+<p data-lang="zh">做精細抓握時，手掌一靠過去就會把物體擋死。單靠相機根本分不清「剛碰到」還是「已經捏碎」，所以機器人急需結合視覺與壓覺的 <button class="term" data-term="visuo-tactile">視觸覺感知</button>。</p>
+<p data-lang="en">During fine grasping, the palm blocks the camera view. Vision alone cannot tell a light touch from a crush, making <button class="term" data-term="visuo-tactile">visuo-tactile sensing</button> essential.</p>
+
+<p data-lang="zh">但把 18 款商用靈巧手拆開檢查後，作者發現一個荒謬的工程黑幕：光是最基本的關節正負號，就有 <strong>41%</strong> 的手指開合關節與 <strong>19%</strong> 的拇指根部方向在各廠商間完全相反。</p>
+<p data-lang="en">Auditing 18 commercial hands (398 active joints) revealed a hidden mess: <strong>41%</strong> of finger abduction joints and <strong>19%</strong> of thumb-base joints use opposite sign conventions across vendors.</p>
+
+<p data-lang="zh">觸覺端更混亂：光學陣列、壓阻貼片、力矩感測器輸出格式全不同，資料根本不能混訓。大家只好各自在單一硬體上錄幾十小時，永遠跨不過規模門檻。</p>
+<p data-lang="en">Tactile sensors are even more fragmented—optical pads, piezoresistive skins, and force sensors cannot be pooled directly, trapping labs in tiny single-hardware silos.</p>
+
+<table class="cmp">
+  <thead>
+    <tr>
+      <th data-lang="zh">範式路線</th>
+      <th data-lang="en">Paradigm</th>
+      <th data-lang="zh">硬體跨界</th>
+      <th data-lang="en">Cross-Hardware</th>
+      <th data-lang="zh">觸覺規模</th>
+      <th data-lang="en">Touch Scale</th>
+      <th data-lang="zh">防滑反應</th>
+      <th data-lang="en">Slip Recovery</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td data-lang="zh">純視覺 VLA（如 π0.5 / OpenVLA）</td>
+      <td data-lang="en">Vision-only VLA</td>
+      <td>中（跨臂）</td>
+      <td>無觸覺</td>
+      <td>慢（視覺幀）</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">單感測器觸覺策略（如 GelSight 專用）</td>
+      <td data-lang="en">Single-Sensor Tactile</td>
+      <td>極低（綁硬體）</td>
+      <td>&lt;100 h</td>
+      <td>中</td>
+    </tr>
+    <tr class="ref">
+      <td data-lang="zh">TouchWAM（統一視觸覺 WAM）</td>
+      <td data-lang="en">TouchWAM (Unified WAM)</td>
+      <td>高（17 感測 / 18 手）</td>
+      <td>5,029 h</td>
+      <td>快（67 ms 反射）</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="callout-title" data-lang="zh">三欄事實查核（作者宣稱 vs. 實驗實證 vs. 工程解讀）</div>
+  <div class="callout-title" data-lang="en">FACT-CHECK TRIAD (Claims vs. Evidence vs. Engineering Read)</div>
+  <ul data-lang="zh">
+    <li><strong>作者宣稱</strong>：統一表徵是解鎖視觸覺靈巧手規模化的關鍵，可跨 17 種感測器與 18 款靈巧手遷移，並超越純視覺模型。</li>
+    <li><strong>實驗實證</strong>：同用 8,048 h 語料時，統一表徵比原始格式在 10 項實機任務高出 <strong>+9.8 點（60.1% vs 50.3%）</strong>；未見靈巧手（Orca / RH5DG2）僅用 30 條示範（少 40% 資料）仍贏 50 條基線 <strong>+6.5 點（57.5% vs 51.0%）</strong>。</li>
+    <li><strong>工程解讀</strong>：統一空間的紅利極真實，但 5,029 h 觸覺中約 89%（4,500 h）是無單位的視覺偽標籤，且公開資料僅釋出 1,229 h，商用前須留意授權與 OOD 精度上限。</li>
+  </ul>
+  <ul data-lang="en">
+    <li><strong>Authors' Claim:</strong> Unified representations unlock scaling for tactile dexterous manipulation across 17 sensors and 18 hands.</li>
+    <li><strong>Direct Evidence:</strong> On identical 8,048 h data, unified vs raw encoding gains <strong>+9.8 pts</strong> on 10 real tasks (60.1% vs 50.3%); on unseen hands (Orca &amp; RH5DG2), 30 demos beat 50 raw demos by <strong>+6.5 pts</strong> (57.5% vs 51.0%).</li>
+    <li><strong>Engineering Read:</strong> The unification gain is real, but ~89% of touch hours (4,500 h) are unitless visual pseudo-labels, and only 1,229 h are publicly released so far.</li>
+  </ul>
+</div>
+
+<div class="breath" data-lang="zh">把 18 款手翻譯成同一種語言後，資料終於能匯流成海。</div>
+<div class="breath" data-lang="en">Once 18 hands speak one language, siloed data becomes an ocean.</div>
+
+<h3 id="method" data-lang="zh">二、核心拆解：三套統一標準 ＋ 12B 三流世界模型 ＋ 67 ms 反射</h3>
+<h3 data-lang="en">2. How It Works: 3 Protocols + 12B Three-Stream WAM + 67 ms Reflex</h3>
+
+<p data-lang="zh">TouchWAM 的工程管線可以拆成 4 個緊扣的齒輪：先解決「格式打架」，再解決「觸覺資料太少」，最後才讓慢大腦與快反射分工。</p>
+<p data-lang="en">TouchWAM's pipeline locks 4 gears together: unify formats first, scale touch labels via vision second, then pair a slow world model with a fast reflex.</p>
+
+<ol class="step-list">
+  <li>
+    <span class="step-num">1</span>
+    <span data-lang="zh"><strong>三套物理標準對齊（解決硬體雞同鴨講）</strong>：所有觸覺先投影到 <strong>67 個標準手部區域</strong>，沒裝感測器的區域就自動遮罩；18 款靈巧手映射到 <strong>24 個解剖關節槽</strong>並修好正負號；手臂統一用 <strong>FLU 座標</strong>（前左上相對增量）對齊 3,425 小時機器人軌跡。</span>
+    <span data-lang="en"><strong>Three Physical Protocols:</strong> Project 17 tactile sensors onto <strong>67 canonical hand regions</strong> (masking unmeasured areas); map 18 hands to <strong>24 anatomical joint slots</strong> with fixed signs; align 3,425 h of arm trajectories in a shared <strong>FLU delta frame</strong>.</span>
+  </li>
+  <li>
+    <span class="step-num">2</span>
+    <span data-lang="zh"><strong>用視覺反推觸覺的 <button class="term" data-term="pseudo-labeling">跨模態偽標籤</button>（解決真實手套太貴）</strong>：真實觸覺資料只有 529 小時（含 123 小時人類手套）。作者訓練 <code>TouchAnything_v2</code>，只看第一人稱人手影片就推估掌面 404 個頂點的接觸與相對強度，一口氣替 <strong>4,500 小時</strong>人手影片補上觸覺，讓觸覺語料暴增近 10 倍。</span>
+    <span data-lang="en"><strong>Visual <button class="term" data-term="pseudo-labeling">Pseudo-Labeling</button>:</strong> Real touch data totals only 529 h. Using <code>TouchAnything_v2</code> (DINOv3 + MANO decoder), they infer palmar contact and relative `[0,1]` intensity across <strong>4,500 h</strong> of egocentric human video, scaling touch data to 5,029 h.</span>
+  </li>
+  <li>
+    <span class="step-num">3</span>
+    <span data-lang="zh"><strong>12B 三流 <button class="term" data-term="flow-matching">流匹配</button> <button class="term" data-term="world-model">世界模型</button>（慢大腦同步預演）</strong>：把 5B 影片生成骨幹（<code>Wan2.2-TI2V-5B</code>）與 1B 動作網路在 30 層內緊密耦合，再外掛一條輕量寬度 256 的觸覺旁路每 5 層互動一次。每次推理同步吐出「未來 1 秒畫面＋32 步 <button class="term" data-term="action-chunking">動作分塊</button>＋8 幀預期觸覺」。</span>
+    <span data-lang="en"><strong>12B Three-Stream <button class="term" data-term="flow-matching">Flow-Matching</button> <button class="term" data-term="world-model">WAM</button>:</strong> Couples a 5B video backbone (<code>Wan2.2-TI2V-5B</code>) and ~1B Action DiT across 30 layers, plus a lightweight width-256 tactile stream interacting every 5 layers—jointly predicting ~1 s video, 32-step <button class="term" data-term="action-chunking">action chunks</button>, and 8 tactile frames.</span>
+  </li>
+  <li>
+    <span class="step-num">4</span>
+    <span data-lang="zh"><strong>67 ms <button class="term" data-term="tactile-reflex">觸覺反射迴路</button>（快手指防滑救火）</strong>：12B 模型跑得慢，等它重算完杯子早滑掉了。因此系統即時把「實測觸覺」拿來跟模型剛預測的「預期觸覺」相減：一旦偏差超標，模擬中位 <strong>67 ms</strong> 內先微調手指夾緊，同時提早喚醒慢大腦重算。</span>
+    <span data-lang="en"><strong>67 ms <button class="term" data-term="tactile-reflex">Tactile Reflex</button>:</strong> Comparing live touch against predicted touch lets the hand adjust grip and trigger early slow-WAM replanning at <strong>67 ms</strong> median latency in sim—plus 10% training dropout preserves vision-only fallback.</span>
+  </li>
+</ol>
+
+<figure class="figure-card">
+  <div class="fig-title" data-lang="zh">圖 1｜三套物理統一協議與 TouchAnything_v2 語料擴增管線</div>
+  <div class="fig-title" data-lang="en">Fig 1 | Three-Layer Unification Protocols &amp; TouchAnything_v2 Data Scaling</div>
+  <div class="svg-scroll">
+<svg viewBox="0 0 760 278" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TouchWAM Three-Layer Unification and TouchAnything_v2 Scaling">
+  <rect class="svg-bg" x="0" y="0" width="760" height="278" rx="10"/>
+  <text class="svg-text" x="20" y="26" font-size="13" font-weight="700">1. 三套統一協議（對齊異質硬體）</text>
+  <text class="svg-muted" x="255" y="26" font-size="11">→</text>
+  <text class="svg-text" x="275" y="26" font-size="13" font-weight="700">2. 視覺反推觸覺擴增（529 h → 5,029 h）</text>
+  <text class="svg-muted" x="548" y="26" font-size="11">→</text>
+  <text class="svg-text" x="568" y="26" font-size="13" font-weight="700">3. 8,048 h 統一語料</text>
+
+  <!-- Col 1: 3 Unification Boxes -->
+  <rect class="svg-box-accent" x="18" y="42" width="222" height="62" rx="8"/>
+  <text class="svg-text" x="30" y="63" font-size="12" font-weight="700">觸覺：67 區標準手部地圖</text>
+  <text class="svg-muted" x="30" y="81" font-size="10.5">17 種感測器 → 23.9M 共用編碼器</text>
+  <text class="svg-muted" x="30" y="96" font-size="10.5">未覆蓋區域自動遮罩（&gt;0.99 相關性）</text>
+
+  <rect class="svg-box" x="18" y="114" width="222" height="62" rx="8"/>
+  <text class="svg-text" x="30" y="135" font-size="12" font-weight="700">手部：24 槽解剖關節映射</text>
+  <text class="svg-muted" x="30" y="153" font-size="10.5">對齊 18 款靈巧手（398 個主動關節）</text>
+  <text class="svg-muted" x="30" y="168" font-size="10.5">修正 41% 外展 / 19% 拇指正負號反轉</text>
+
+  <rect class="svg-box" x="18" y="186" width="222" height="62" rx="8"/>
+  <text class="svg-text" x="30" y="207" font-size="12" font-weight="700">手臂：FLU 統一座標系</text>
+  <text class="svg-muted" x="30" y="225" font-size="10.5">X 前 / Y 左 / Z 上（eef_base_delta）</text>
+  <text class="svg-muted" x="30" y="240" font-size="10.5">統一 3,425 h 多廠商機器人軌跡</text>
+
+  <!-- Arrows Col 1 -> Col 2 -->
+  <path class="svg-arrow" d="M240 73 L272 115" marker-end="url(#arr1)"/>
+  <path class="svg-arrow" d="M240 145 L272 145" marker-end="url(#arr1)"/>
+  <path class="svg-arrow" d="M240 217 L272 178" marker-end="url(#arr1)"/>
+
+  <!-- Col 2: TouchAnything_v2 -->
+  <rect class="svg-box-caution" x="275" y="54" width="256" height="106" rx="8"/>
+  <text class="svg-text" x="289" y="76" font-size="12.5" font-weight="700">TouchAnything_v2（視覺估算器）</text>
+  <text class="svg-muted" x="289" y="95" font-size="10.5">DINOv3 ViT-B/16 + 2 層 MANO 778 頂點解碼</text>
+  <text class="svg-muted" x="289" y="112" font-size="10.5">輸出掌面 404 頂點：接觸機率 + [0,1] 相對強度</text>
+  <text class="svg-muted" x="289" y="129" font-size="10.5">50% 靜態防捷徑訓練（無接觸誤報 63%→25.7%）</text>
+  <text class="svg-accent" x="289" y="148" font-size="10.5" font-weight="700">幫 4,500 h 人手影片補齊偽觸覺標籤</text>
+
+  <rect class="svg-box-alarm" x="275" y="172" width="256" height="76" rx="8"/>
+  <text class="svg-text" x="289" y="193" font-size="11.5" font-weight="700">⚠ 實證查核提醒（OOD 落差）</text>
+  <text class="svg-muted" x="289" y="211" font-size="10.5">7 源同分佈 58.93% F1，但未見 H2O 僅 29.70% F1</text>
+  <text class="svg-muted" x="289" y="228" font-size="10.5">且為無單位相對力，非真實 kPa 絕對壓力</text>
+
+  <!-- Arrow Col 2 -> Col 3 -->
+  <path class="svg-arrow-accent" d="M531 118 L565 118" marker-end="url(#arr1a)"/>
+
+  <!-- Col 3: Corpus Breakdown -->
+  <rect class="svg-box-accent" x="568" y="42" width="174" height="206" rx="8"/>
+  <text class="svg-text" x="580" y="66" font-size="13" font-weight="700">8,048 h 總語料</text>
+  <text class="svg-muted" x="580" y="84" font-size="10.5">橫跨 29 個資料來源</text>
+  <line x1="580" y1="94" x2="730" y2="94" stroke="var(--line)" stroke-width="1"/>
+  <text class="svg-text" x="580" y="114" font-size="11" font-weight="700">實測觸覺：529 h</text>
+  <text class="svg-muted" x="580" y="130" font-size="10">含 123 h 人類觸覺手套</text>
+  <text class="svg-accent" x="580" y="152" font-size="11" font-weight="700">偽標籤觸覺：4,500 h</text>
+  <text class="svg-muted" x="580" y="168" font-size="10">總觸覺達 5,029 h (~62%)</text>
+  <line x1="580" y1="180" x2="730" y2="180" stroke="var(--line)" stroke-width="1"/>
+  <text class="svg-text" x="580" y="200" font-size="11" font-weight="700">HF 公開：1,229 h</text>
+  <text class="svg-muted" x="580" y="216" font-size="10">12 子集（約佔總語料 15%）</text>
+  <text class="svg-muted" x="580" y="232" font-size="10">含 3 個 CC BY-NC 非商用</text>
+
+  <defs>
+    <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="arr1a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+  <div class="svg-hint">點擊放大檢視</div>
+  <div class="fig-guide" data-lang="zh">
+    <strong>看圖三步驟：</strong>
+    <ol>
+      <li>先看左側三盒：觸覺（67 區）、手關節（24 槽修正正負號反轉）、手臂（FLU）把異質硬體壓成同一張表。</li>
+      <li>再看中間 <code>TouchAnything_v2</code>：如何用視覺反推掌面相對力，把 529 h 實測擴增成 5,029 h（注意紅框 OOD 提醒）。</li>
+      <li>最後看右側：8,048 h 總語料中，HF 目前實際公開 1,229 h（約 15%），適合先抓乾淨子集做小規模復現。</li>
+    </ol>
+  </div>
+  <div class="fig-guide" data-lang="en">
+    <strong>3-Step Reading Guide:</strong>
+    <ol>
+      <li>Left: 67 tactile regions, 24 anatomical joint slots (fixing sign flips), and FLU arm frames align 17 sensors and 18 hands.</li>
+      <li>Center: <code>TouchAnything_v2</code> scales touch from 529 h to 5,029 h via visual pseudo-labels (note the red OOD warning box).</li>
+      <li>Right: 1,229 h (~15%) of the 8,048 h corpus are live on Hugging Face today.</li>
+    </ol>
+  </div>
+</figure>
+
+<figure class="figure-card">
+  <div class="fig-title" data-lang="zh">圖 2｜12B 三流流匹配世界動作模型與 67 ms 觸覺反射雙速架構</div>
+  <div class="fig-title" data-lang="en">Fig 2 | 12B Three-Stream Flow-Matching WAM &amp; 67 ms Tactile Reflex Loop</div>
+  <div class="svg-scroll">
+<svg viewBox="0 0 760 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TouchWAM 12B Three-Stream Flow Matching and 67ms Tactile Reflex">
+  <rect class="svg-bg" x="0" y="0" width="760" height="264" rx="10"/>
+  <text class="svg-text" x="20" y="25" font-size="13" font-weight="700">慢大腦：12B 三流流匹配 WAM（同步預測未來 1 秒）</text>
+  <text class="svg-text" x="498" y="25" font-size="13" font-weight="700">快反射：67 ms 觸覺比對迴路</text>
+
+  <!-- Stream 1: Video -->
+  <rect class="svg-box" x="20" y="42" width="180" height="50" rx="8"/>
+  <text class="svg-text" x="32" y="63" font-size="11.5" font-weight="700">影片流（Wan2.2-TI2V-5B）</text>
+  <text class="svg-muted" x="32" y="80" font-size="10">預測未來 ~1 秒環境畫面</text>
+
+  <!-- Stream 2: Action -->
+  <rect class="svg-box-accent" x="20" y="106" width="180" height="50" rx="8"/>
+  <text class="svg-text" x="32" y="127" font-size="11.5" font-weight="700">動作流（Action DiT ~1B）</text>
+  <text class="svg-muted" x="32" y="144" font-size="10">輸出 32 步動作分塊（24+FLU）</text>
+
+  <!-- Stream 3: Tactile -->
+  <rect class="svg-box-caution" x="20" y="170" width="180" height="54" rx="8"/>
+  <text class="svg-text" x="32" y="191" font-size="11.5" font-weight="700">觸覺流（輕量寬度 256）</text>
+  <text class="svg-muted" x="32" y="208" font-size="10">輸出 8 幀預測觸覺（67 區）</text>
+  <text class="svg-muted" x="32" y="220" font-size="9.5">訓練 10% 隨機丟棄→支援純視覺回退</text>
+
+  <!-- Coupling Block -->
+  <rect class="svg-box-accent" x="234" y="42" width="212" height="182" rx="10"/>
+  <text class="svg-text" x="248" y="68" font-size="12.5" font-weight="700">30 層聯合流匹配耦合</text>
+  <text class="svg-muted" x="248" y="89" font-size="10.5">• 影片 ↔ 動作：全 30 層緊密雙向耦合</text>
+  <text class="svg-muted" x="248" y="108" font-size="10.5">• 觸覺旁路：每 5 層（共 6 次）注入互動</text>
+  <text class="svg-muted" x="248" y="127" font-size="10.5">• 避免觸覺雜訊破壞視覺預訓練表徵</text>
+  <line x1="248" y1="142" x2="432" y2="142" stroke="var(--line)" stroke-width="1"/>
+  <text class="svg-accent" x="248" y="162" font-size="11" font-weight="700">單次推理同步產出：</text>
+  <text class="svg-text" x="248" y="180" font-size="10.5">1 秒預演影片 ＋ 32 步手爪動作</text>
+  <text class="svg-text" x="248" y="197" font-size="10.5">＋ 8 幀「應該摸到的觸覺預期」</text>
+
+  <!-- Arrows into coupling -->
+  <path class="svg-arrow" d="M200 67 L232 67" marker-end="url(#arr2)"/>
+  <path class="svg-arrow-accent" d="M200 131 L232 131" marker-end="url(#arr2a)"/>
+  <path class="svg-arrow" d="M200 197 L232 197" marker-end="url(#arr2)"/>
+
+  <!-- Right: Reflex Loop -->
+  <rect class="svg-box-caution" x="498" y="42" width="242" height="86" rx="8"/>
+  <text class="svg-text" x="512" y="64" font-size="12" font-weight="700">預期觸覺 vs. 實測即時觸覺</text>
+  <text class="svg-muted" x="512" y="83" font-size="10.5">若出現滑移或 4× 重物推撞偏差：</text>
+  <text class="svg-text" x="512" y="101" font-size="10.5" font-weight="700">① 67 ms 內手指直接微調夾力</text>
+  <text class="svg-text" x="512" y="117" font-size="10.5" font-weight="700">② 提早喚醒慢大腦重算新動作塊</text>
+
+  <rect class="svg-box" x="498" y="144" width="242" height="80" rx="8"/>
+  <text class="svg-text" x="512" y="166" font-size="11.5" font-weight="700">實測防滑救火效益（DexJoCo）</text>
+  <text class="svg-muted" x="512" y="185" font-size="10.5">4× 重物推撞擾動（9 項任務）：</text>
+  <text class="svg-accent" x="512" y="205" font-size="12" font-weight="700">53.1% → 62.0%（+8.9 點，8/9 勝）</text>
+
+  <path class="svg-arrow-accent" d="M446 131 L495 86" marker-end="url(#arr2a)"/>
+  <path class="svg-arrow" d="M619 128 L619 142" marker-end="url(#arr2)"/>
+  <path class="svg-arrow" d="M498 112 Q472 246 340 246 Q250 246 250 226" stroke-dasharray="4 3" marker-end="url(#arr2)"/>
+  <text class="svg-muted" x="328" y="258" font-size="10">觸發提早重規劃（Early Replan）</text>
+
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="arr2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+  <div class="svg-hint">點擊放大檢視</div>
+  <div class="fig-guide" data-lang="zh">
+    <strong>看圖三步驟：</strong>
+    <ol>
+      <li>左側三條流中，觸覺流刻意做窄（寬度 256）且每 5 層才耦合一次，避免早期觸覺雜訊打壞預訓練影片骨幹。</li>
+      <li>單次推理同時預測「預期觸覺」，等於給右邊的反射迴路一張「標準手感答案卷」。</li>
+      <li>右側虛線回授就是防滑關鍵：實測跟預期對不上時，67 ms 內先微調手指並提早重規劃。</li>
+    </ol>
+  </div>
+  <div class="fig-guide" data-lang="en">
+    <strong>3-Step Reading Guide:</strong>
+    <ol>
+      <li>Left: the narrow width-256 tactile stream couples only every 5 layers to protect the pretrained video backbone.</li>
+      <li>Center: predicting future tactile frames gives the reflex loop an expected contact target.</li>
+      <li>Right: live-vs-predicted mismatch triggers a 67 ms grip fix and early WAM replanning.</li>
+    </ol>
+  </div>
+</figure>
+
+<div class="counter-beat">
+  <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴（反方視角）</span>
+  <span class="cb-lbl" data-lang="en">HOLD ON — THE HIDDEN CATCH</span>
+  <span data-lang="zh">5,029 小時觸覺資料裡，<strong>只有 529 小時是真感測器量出來的</strong>，其餘 89% 全是 <code>TouchAnything_v2</code> 靠眼睛猜出來的無單位相對強度（不是 kPa 絕對壓力）。一旦換到沒看過的 OOD 資料集 H2O，它的接觸 F1 會從 58.93% 掉到 <strong>29.70%</strong>。也就是說，這套方法很擅長教模型「手碰到了哪裡」，但距離精準控力（例如捏豆腐不破）仍有硬傷。</span>
+  <span data-lang="en">Only <strong>529 h</strong> of the 5,029 h touch corpus are real sensor measurements; ~89% are unitless relative intensities guessed by <code>TouchAnything_v2</code> (not kPa). On unseen OOD H2O, its F1 drops from 58.93% to <strong>29.70%</strong>—great for contact localization, still weak for exact force control.</span>
+</div>
+
+<div class="breath" data-lang="zh">數據會說話：拆掉任何一塊拼圖，成功率到底掉多少？</div>
+<div class="breath" data-lang="en">Let the numbers speak: what breaks when you remove each piece?</div>
+
+<h3 id="exp" data-lang="zh">三、實證成績單：五大基準全面領先，消融拆出每一塊真價值</h3>
+<h3 data-lang="en">3. Empirical Scorecard: Leading 5 Benchmarks &amp; Clean Ablations</h3>
+
+<p data-lang="zh">論文橫跨 4 套模擬器基準與 10 項雙臂雙靈巧手實機任務（每手 22 自由度），一律維持同基準對照、不跨榜拼接。下圖與下表直接看真實差距：</p>
+<p data-lang="en">TouchWAM evaluates across 4 simulators and 10 real dual-arm (dual 22-DoF hand) tasks without cross-benchmark splicing:</p>
+
+<div class="chart">
+  <div class="fig-title" data-lang="zh">圖表｜TouchWAM 在五大基準上與最強基線的成功率對比（%）</div>
+  <div class="fig-title" data-lang="en">Chart | TouchWAM vs. Strongest Baseline Across 5 Benchmarks (%)</div>
+  <div class="hbar" data-max="100" data-unit="%" data-decimals="1">
+    <div class="hb-row em" data-label="UniVTAC (TouchWAM)" data-value="93.0"></div>
+    <div class="hb-row" data-label="UniVTAC (最強基線)" data-value="90.3"></div>
+    <div class="hb-row em" data-label="DexJoCo (TouchWAM)" data-value="80.4"></div>
+    <div class="hb-row" data-label="DexJoCo (最強基線)" data-value="65.3"></div>
+    <div class="hb-row em" data-label="Bench2Dex (TouchWAM)" data-value="69.3"></div>
+    <div class="hb-row" data-label="Bench2Dex (最強基線)" data-value="65.4"></div>
+    <div class="hb-row em" data-label="10項實機 (TouchWAM)" data-value="60.1"></div>
+    <div class="hb-row" data-label="10項實機 (OpenWAM)" data-value="45.8"></div>
+    <div class="hb-row em" data-label="HandsOn-50 (TouchWAM)" data-value="43.0"></div>
+    <div class="hb-row" data-label="HandsOn-50 (最強基線)" data-value="29.1"></div>
+  </div>
+  <div class="src-line" data-lang="zh">來源：arXiv:2612.09653。各基準為獨立任務集（HandsOn Core-50 / Bench2Dex 26 題 / UniVTAC 8 題 / DexJoCo 11 題 / 10 項雙臂實機），不可跨基準混比。</div>
+  <div class="src-line" data-lang="en">Source: arXiv:2612.09653. Each benchmark is an independent task suite and must not be pooled across suites.</div>
+</div>
+
+<table class="cmp">
+  <thead>
+    <tr>
+      <th data-lang="zh">評測基準 / 消融項目</th>
+      <th data-lang="en">Benchmark / Ablation</th>
+      <th data-lang="zh">TouchWAM</th>
+      <th data-lang="en">TouchWAM</th>
+      <th data-lang="zh">主要對照組</th>
+      <th data-lang="en">Main Baseline</th>
+      <th data-lang="zh">淨差距</th>
+      <th data-lang="en">Delta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="ref">
+      <td data-lang="zh">10 項雙臂實機任務（22-DoF×2）</td>
+      <td data-lang="en">10 Real Dual-Arm Tasks</td>
+      <td>60.1%</td>
+      <td>45.8%（OpenWAM）</td>
+      <td class="down">+14.3</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">HandsOn Core-50（Isaac Lab）</td>
+      <td data-lang="en">HandsOn Core-50 (Isaac Lab)</td>
+      <td>43.0%</td>
+      <td>29.1%（最強 VLA/WAM）</td>
+      <td class="down">+13.9</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">DexJoCo（MuJoCo, 11 任務）</td>
+      <td data-lang="en">DexJoCo (MuJoCo, 11 tasks)</td>
+      <td>80.4%</td>
+      <td>65.3%（最強基線）</td>
+      <td class="down">+15.1</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">Bench2Dex（26 任務）</td>
+      <td data-lang="en">Bench2Dex (26 tasks)</td>
+      <td>69.3%</td>
+      <td>65.4%（純視覺 63.9%）</td>
+      <td class="down">+3.9</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">UniVTAC（8 任務）</td>
+      <td data-lang="en">UniVTAC (8 tasks)</td>
+      <td>93.0%</td>
+      <td>90.3%（最強基線）</td>
+      <td class="down">+2.7</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">消融：統一表徵 vs 原始格式（實機）</td>
+      <td data-lang="en">Ablation: Unified vs Raw (Real)</td>
+      <td>60.1%</td>
+      <td>50.3%（同 8,048 h）</td>
+      <td class="down">+9.8</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">消融：實機移除即時觸覺（4 題 80 次）</td>
+      <td data-lang="en">Ablation: Drop Live Touch (80 trials)</td>
+      <td>48.8%</td>
+      <td>37.5%（無即時觸覺）</td>
+      <td class="down">+11.3</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">消融：4× 重物推撞（開啟 67 ms 反射）</td>
+      <td data-lang="en">Ablation: 4x Push (w/ 67 ms Reflex)</td>
+      <td>62.0%</td>
+      <td>53.1%（無反射）</td>
+      <td class="down">+8.9</td>
+    </tr>
+  </tbody>
+</table>
+
+<details class="deep-dive">
+  <summary>🔬 進階細節折疊：架構參數、TouchAnything_v2 完整分數、授權與實作地雷</summary>
+  <ul>
+    <li><strong>模型與硬體規格</strong>：12B 三流 WAM（<code>Wan2.2-TI2V-5B</code> 影片流 ＋ ~1B Action DiT ＋ 寬度 256 觸覺流），每個 Hugging Face 公開 checkpoint（<code>TouchWAM-Pretrain</code>、<code>DexJoCo-VA</code>、<code>HandsOn</code>、<code>UniVTAC</code>）約 <strong>23 GiB</strong>。官方尚未公開完整 12B WAM 在單張 RTX 4090 上的實測推論 FPS 與各模擬榜單單獨基線名稱（標記 <code>UNVERIFIED</code>）。</li>
+    <li><strong><code>TouchAnything_v2</code> 實測精準度（HF Model Card 核實）</strong>：採用 DINOv3 ViT-B/16 ＋ 2 層 MANO 778 頂點解碼器（<code>T=8, stride=2</code>，FP32 權重 334 MB，程式碼 MIT、權重 <code>dinov3-license</code>，不含 <code>MANO_RIGHT.pkl</code> 須另行申請）。7 源同分佈測試 <strong>58.93% F1（60.68% AP）</strong>；未見資料集 OakInk2 <strong>46.18% F1</strong>、H2O <strong>29.70% F1</strong>；9 源宏平均 <strong>54.26% F1</strong>（對比 HOPE 40.42%）；加入 50% 靜態防捷徑訓練後，無接觸誤報率從 62.97% 降至 25.65%。</li>
+    <li><strong>未見靈巧手少樣本遷移</strong>：在 Orca 與 RH5DG2 兩款預訓練未見過的靈巧手（4 項模擬任務）上，TouchWAM 僅微調 30 條示範即達 <strong>57.5%</strong>，反超原始表徵 50 條示範的 <strong>51.0%</strong>（少 40% 資料還多贏 6.5 點）。</li>
+    <li><strong>資料集授權與公開分支地雷</strong>：HF <code>touchwam-datasets</code> 目前上線 12 個子集共 <strong>1,229 h</strong>（僅佔 8,048 h 總語料約 15%），屬混合授權——包含 Apache-2.0/MIT/CC BY 4.0，但 <code>SharpaDex</code>（296 h）、<code>TouchScale</code>（83 h, gated）與 <code>Xspark-HumanTouch</code>（39 h, gated）皆為 <strong>CC BY-NC 4.0 非商用授權</strong>；此外公開程式碼分支中的 <code>TouchScale</code> 適配器尚未接線完成。</li>
+  </ul>
+</details>
+
+<h3 id="ideas" data-lang="zh">四、雙軌未來新主題靈感（從這篇長出你的下一題）</h3>
+<h3 data-lang="en">4. Dual-Track Research Ideas</h3>
+
+<div class="two">
+  <div class="card rec">
+    <h4 data-lang="zh">🟢 單卡／小實驗室可切入（開源＋模擬器）</h4>
+    <h4 data-lang="en">🟢 Single-GPU / Small Lab Track</h4>
+    <p data-lang="zh"><strong>1. 用 <code>TouchAnything_v2</code> 當輕量觸覺輔助頭</strong>：不用跑 12B WAM，直接拿 334 MB 權重在 MuJoCo（DexJoCo）或 Isaac Lab 幫既有小模型（如 ACT / Diffusion Policy）加上掌面 67 區接觸特徵，專攻「手掌遮擋物體」的精細抓握。</p>
+    <p data-lang="en"><strong>1. Lightweight Tactile Head:</strong> Pair the 334 MB <code>TouchAnything_v2</code> encoder with small policies (ACT / Diffusion Policy) in MuJoCo to fix palm-occlusion grasps without a 12B WAM.</p>
+    <p data-lang="zh"><strong>2. 修正 OOD 偽觸覺漂移</strong>：針對 H2O 掉到 29.7% F1 的痛點，加入少量實測力矩校準（Test-Time Calibration），把無單位 `[0,1]` 轉成跨材質穩定的防滑門檻。</p>
+    <p data-lang="en"><strong>2. OOD Pseudo-Touch Calibration:</strong> Add few-shot force calibration on top of unitless `[0,1]` predictions to recover the 29.7% F1 OOD drop.</p>
+  </div>
+  <div class="card">
+    <h4 data-lang="zh">🟡 大廠／多卡算力路線</h4>
+    <h4 data-lang="en">🟡 Large-Scale / Multi-GPU Track</h4>
+    <p data-lang="zh"><strong>1. 蒸餾 12B 三流 WAM 到邊緣端</strong>：把 30 層流匹配教師蒸餾成 1–2 步 Consistency / Shortcut 模型，讓 67 ms 反射與慢大腦重規劃都能在單張機載 GPU 上跑出 ≥15 Hz 實機閉環。</p>
+    <p data-lang="en"><strong>1. Distill 12B WAM to Edge:</strong> Distill 30-layer flow matching into 1-2 step shortcut models for &ge;15 Hz onboard closed-loop control.</p>
+    <p data-lang="zh"><strong>2. 物理絕對力（kPa）世界模型</strong>：補齊萬小時級真實力覺手套採集，讓觸覺流直接預測三軸剪力與滑移臨界點，跨過 60.1% 到工業級 &gt;99% 的鴻溝。</p>
+    <p data-lang="en"><strong>2. Metric Force (kPa) World Models:</strong> Scale real 3-axis shear-force glove data to close the gap from 60.1% research SOTA to &gt;99% industrial reliability.</p>
+  </div>
+</div>
+
+<div class="triad">
+  <div class="triad-head" data-lang="zh">PAPER A 帶得走三行總結（1 觀念 ＋ 1 對比數字 ＋ 1 單卡可做測試）</div>
+  <div class="triad-head" data-lang="en">PAPER A 3-LINE TAKEAWAY TRIAD</div>
+  <dl data-lang="zh">
+    <dt>核心觀念</dt><dd>跨硬體視觸覺規模化的前提不是買更貴的感測器，而是先建立「67 區觸覺＋24 槽手關節＋FLU 手臂」的統一翻譯層，再用預期觸覺驅動 67 ms 快反射。</dd>
+    <dt>對比數字</dt><dd>10 項雙臂實機成功率 <strong>45.8% → 60.1%（+14.3 點）</strong>；同語料下光是統一表徵就貢獻 <strong>+9.8 點</strong>，移除即時觸覺則倒扣 <strong>-11.3 點</strong>。</dd>
+    <dt>單卡測試</dt><dd>下載 334 MB 的 <code>TouchAnything_v2</code>，在你手邊的單手操作影片上跑掌面接觸推論，先實測自己場景的誤報率是否比 H2O（29.7% F1）更穩。</dd>
+  </dl>
+  <dl data-lang="en">
+    <dt>Concept</dt><dd>Scaling visuo-tactile manipulation starts with a unified translation layer (67 touch regions + 24 joint slots + FLU arm frame) plus a 67 ms predicted-vs-live reflex.</dd>
+    <dt>Contrast</dt><dd>10 real dual-arm tasks jump <strong>45.8% &rarr; 60.1% (+14.3 pts)</strong>; unification alone adds <strong>+9.8 pts</strong>, while dropping live touch costs <strong>-11.3 pts</strong>.</dd>
+    <dt>1-GPU Test</dt><dd>Run the 334 MB <code>TouchAnything_v2</code> encoder on your own manipulation clips to check OOD false-positive rates before investing in tactile gloves.</dd>
+  </dl>
+</div>
+
+<!-- ==================== PAPER B ==================== -->
+<section class="quick-read-card" id="paper-b">
+  <span class="badge teal" data-lang="zh">PAPER B · 前沿快讀 1｜代理式長程操作（83/100）｜3 分鐘</span>
+  <span class="badge teal" data-lang="en">PAPER B · FRONTIER QUICK READ 1 | AGENTIC MANIPULATION (83/100) | 3 MIN</span>
+  <h3 class="qr-title" data-lang="zh">PLAMI：不重訓 VLA，用監督代理把實機長程操作從 12% 救到 94%</h3>
+  <h3 class="qr-title" data-lang="en">PLAMI: Wrapping Frozen VLAs with Agentic Recovery (12% &rarr; 94% Real UR5)</h3>
+  <p class="qr-hook" data-lang="zh">VLA 卡關就換 3D 直接控制接手！RoboCasa365 拉升 +17.6 點，成本比純代理省 3.6 倍。</p>
+  <p class="qr-hook" data-lang="en">When a frozen VLA stalls, hand off to 3D direct control: +17.6 pts on RoboCasa365 at 3.6x lower API cost than pure agents.</p>
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2612.19034" target="_blank" rel="noopener">arXiv 2612.19034</a>
+    <a href="https://arxiv.org/html/2612.19034v1" target="_blank" rel="noopener">arXiv HTML</a>
+    <a href="https://www.di.ens.fr/willow/research/plami/" target="_blank" rel="noopener">Project Page</a>
+    <a href="https://github.com/sarapieri/plami" target="_blank" rel="noopener">GitHub: plami</a>
+  </div>
+
+  <p data-lang="zh">多數團隊看到 <button class="term" data-term="vla">VLA</button> 在長步驟任務失敗，第一反應是花大錢收資料重訓；而另一派改用純 LLM 代理一步步寫動作，結果慢到發瘋又狂燒 API 費。</p>
+  <p data-lang="en">When a <button class="term" data-term="vla">VLA</button> fails on long-horizon tasks, teams either retrain expensively or let an LLM agent control every step—which is slow and pricey.</p>
+
+  <p data-lang="zh">Inria 與布拉格團隊（含 Cordelia Schmid）選擇把兩者各取所長：全程採用 <button class="term" data-term="frozen-backbone">凍結骨幹</button> VLA 負責日常技能，外層包一層「規劃 → 執行監控 → 選擇性介入」的代理監督器。</p>
+  <p data-lang="en">Inria &amp; CTU Prague keep a <button class="term" data-term="frozen-backbone">frozen backbone</button> VLA for routine skills and wrap it in a Plan &rarr; Execute &amp; Monitor &rarr; Selective Intervene supervisor.</p>
+
+  <p data-lang="zh">每次 VLA 執行完，系統只靠機器人原生視角打包「結構化執行報告＋8 欄關鍵幀拼圖」給監督代理判讀。若重試兩次仍卡關，代理立刻切換成 <strong>3D 感測器對齊的直接控制</strong>（精準移動夾爪）幫忙收尾。</p>
+  <p data-lang="en">After each VLA rollout, PLAMI packs a structured report and an 8-column keyframe grid (no privileged state). After 2 failed retries, the agent switches to <strong>3D sensor-grounded direct control</strong> to finish or recover.</p>
+
+  <p data-lang="zh">實測結果非常狠：在 RoboCasa365（50 任務 500 回合）搭配凍結 <code>Xiaomi-Robotics-1</code>，PLAMI 拿到 <strong>71.4%</strong>（VLA 單跑 53.8%，<strong>+17.6 點</strong>）；在實機 UR5（5 任務 50 次）更把 <code>π0.5</code> 從 <strong>12.0%</strong> 直接救到 <strong>94.0%</strong>（單回合 API 約 $1）。</p>
+  <p data-lang="en">On RoboCasa365 (50 tasks, 500 eps), PLAMI lifts frozen <code>Xiaomi-Robotics-1</code> from 53.8% to <strong>71.4% (+17.6 pts)</strong>; on real UR5 (50 trials), it rockets <code>&pi;0.5</code> from <strong>12.0% to 94.0%</strong> at ~$1/episode API cost.</p>
+
+  <div class="counter-beat">
+    <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴（反方視角）</span>
+    <span class="cb-lbl" data-lang="en">HOLD ON — THE HIDDEN CATCH</span>
+    <span data-lang="zh">消融表一攤開就露餡：只要拔掉「3D 直接控制」這把救火梯，15 任務成功率立刻從 <strong>80.0% 摔回 52.0%（-28.0 點）</strong>；而且標題主打的「省 3.6 倍成本」是跟極低效的純基礎工具代理（$7.75/回合）比，對比全工具代理（$3.35）其實沒更快（11.2 vs 10.9 分鐘），實機 951 次直接控制移動目前也還需要人工按鈕核准。</span>
+    <span data-lang="en">Remove 3D direct control and 15-task success plunges from <strong>80.0% to 52.0% (-28.0 pts)</strong>. The 3.6x cost cut compares against a slow basic-tools agent ($7.75 vs $2.16/ep), not a full-tool agent ($3.35, 10.9 vs 11.2 min), and real UR5 still requires human motion approval.</span>
+  </div>
+
+  <details class="deep-dive">
+    <summary>🔬 Paper B 進階細節：完整 15 任務成本表、RoboVoLo 數據與單卡研究靈感</summary>
+    <ul>
+      <li><strong>RoboCasa365 50 任務</strong>：PLAMI 71.4%（原子技能 88.9%）vs Harness VLA 57.2%（用特權神諭＋seed-0）vs VLA 單跑 53.8%。</li>
+      <li><strong>15 任務成本與速度消融（<code>Xiaomi-Robotics-1</code> + <code>Claude Opus 5.5</code>）</strong>：PLAMI <strong>80.0%</strong>（11.2 min, $2.16/ep）vs 全工具純代理 68.0%（10.9 min, $3.35）vs 基礎工具純代理 63.3%（24.6 min, $7.75）；移除視覺驗證 74.7%（$1.19）；若換成神諭成功訊號可達 <strong>93.3%</strong>（被救回的 27 題中有 24 題是被 PLAMI 誤判提早結束）。</li>
+      <li><strong>RoboVoLo（126 任務×3，<code>π0.5</code> + <code>Opus 4.6</code>）</strong>：PLAMI <strong>55.6%</strong> vs VoLoAgent 41.8%（+13.8）vs <code>π0.5</code> 單跑 12.6%。實機 UR5 未見任務「把襪子收進抽屜」達 80.0%（8/10）。</li>
+      <li><strong>🟢 單卡切入點</strong>：PLAMI 最大的失誤是「誤判提早結束（13.3 點神諭落差）」，小實驗室可以用開源 7B VLM 專訓一個極輕量的「子目標完成分類器」，取代每回合 $2.16 的閉源 API。</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ==================== PAPER C ==================== -->
+<section class="quick-read-card trend" id="paper-c">
+  <span class="badge amber" data-lang="zh">PAPER C · 趨勢快讀 2｜代理式自動駕駛（87/100）｜3 分鐘</span>
+  <span class="badge amber" data-lang="en">PAPER C · TREND QUICK READ 2 | AGENTIC DRIVING (87/100) | 3 MIN</span>
+  <h3 class="qr-title" data-lang="zh">Reins：讓寫程式代理開自駕車，OOD 失誤率逆勢奪全感測器第一</h3>
+  <h3 class="qr-title" data-lang="en">Reins: Coding Agents Drive Cars &amp; Win All-Sensor OOD SOTA (89.4 HM)</h3>
+  <p class="qr-hook" data-lang="zh">教懂「身體怎麼追路徑點」比狂塞感測器有效 +37.7 分，Fail2Drive 泛化 89.4 HM 奪冠。</p>
+  <p class="qr-hook" data-lang="en">Teaching how PID tracks lookahead waypoints adds +37.7 Driving Score—beating extra perception tools to win Fail2Drive at 89.4 HM.</p>
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2612.22840" target="_blank" rel="noopener">arXiv 2612.22840</a>
+    <a href="https://arxiv.org/html/2612.22840v1" target="_blank" rel="noopener">arXiv HTML</a>
+    <a href="https://github.com/valeoai/Reins" target="_blank" rel="noopener">GitHub: Reins (MIT)</a>
+    <a href="https://valeoai.github.io/Reins/" target="_blank" rel="noopener">Project Page</a>
+  </div>
+
+  <p data-lang="zh">大家直覺以為讓大語言模型開自駕車，瓶頸一定是「看不夠清楚」，所以拚命外掛深度、分割與 BEV 模組。valeo.ai 團隊用一套乾淨實驗直接打臉這個假設。</p>
+  <p data-lang="en">Most assume LLM drivers fail because they cannot see well enough, piling on depth, segmentation, and BEV modules. valeo.ai's clean ablation flips that intuition upside down.</p>
+
+  <p data-lang="zh">他們透過統一的 <button class="term" data-term="mcp">模型上下文協定 (MCP)</button>，直接把現成的寫程式代理（Claude Code、Codex、Antigravity）接進同步暫停的 CARLA <button class="term" data-term="closed-loop">閉環</button>模擬器，每一個決策點由代理寫出軌跡交給底層 <button class="term" data-term="pid-control">PID 低階控制器</button>執行。</p>
+  <p data-lang="en">Using a unified <button class="term" data-term="mcp">MCP</button> harness, they plug native coding agents into synchronously paused <button class="term" data-term="closed-loop">closed-loop</button> CARLA, where trajectories are tracked by a low-level <button class="term" data-term="pid-control">PID controller</button>.</p>
+
+  <p data-lang="zh">結果發現最暴力的提分開關叫「<strong>懂自己的身體</strong>」：在說明書（<code>AGENTS.md</code>）裡講清楚 PID 會追前方 2–3 公尺路徑點，<code>dev10</code> 駕駛分瞬間從 55.0 暴衝到 <strong>92.7（+37.7 分）</strong>，遠勝堆砌視覺工具。</p>
+  <p data-lang="en">The biggest lever is <strong>knowing your body</strong>: simply explaining in <code>AGENTS.md</code> that PID tracks 2-3 m lookahead waypoints rockets <code>dev10</code> score from 55.0 to <strong>92.7 (+37.7 pts)</strong>.</p>
+
+  <p data-lang="zh">憑著純相機設定，Reins＋Gemini 4 Neon 在 Bench2Drive 拿到 <strong>94.52 駕駛分 / 83.18% 成功率</strong>（純視覺第一）；更驚人的是在極端 <button class="term" data-term="ood">分佈外泛化</button>榜 Fail2Drive 拿下 <strong>89.4 HM（逆勢 +1.4%）</strong>，一舉擊敗 LiDAR 專家 BridgeDrive（78.3 HM，掉 -16.0%）。</p>
+  <p data-lang="en">With cameras only, Reins + Gemini 4 Neon hits <strong>94.52 DS / 83.18% SR</strong> on Bench2Drive and <strong>89.4 HM (+1.4% shift)</strong> on <button class="term" data-term="ood">OOD</button> Fail2Drive—beating LiDAR specialist BridgeDrive (78.3 HM, -16.0%).</p>
+
+  <div class="counter-beat">
+    <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴（反方視角）</span>
+    <span class="cb-lbl" data-lang="en">HOLD ON — THE HIDDEN CATCH</span>
+    <span data-lang="zh">這套分數是在「<strong>時間暫停的模擬器</strong>」裡跑出來的！每條路線要跑約 <strong>19.5 分鐘</strong>、吞掉 <strong>1,550 萬～1,840 萬 tokens</strong>（雖有 96.5%–98.2% 快取命中，仍遠離車載即時 10 Hz 控制）。此外，Reins 在 Bench2Drive 用了 8 鏡頭視角（對手 MCL-VLA 僅 1 鏡頭），它現在的真正價值是「離線生成 OOD 專家教材」，而非直接上車開。</span>
+    <span data-lang="en">These scores run in a <strong>paused simulator</strong>: ~<strong>19.5 min</strong> and <strong>15.5M-18.4M tokens</strong> per route (96.5%-98.2% cached)—nowhere near real-time onboard driving. It also uses 8 cameras vs 1-view MCL-VLA, making it an offline OOD teacher rather than an onboard driver.</span>
+  </div>
+
+  <details class="deep-dive">
+    <summary>🔬 Paper C 進階細節：Bench2Drive / Fail2Drive 全對比與單卡蒸餾靈感</summary>
+    <ul>
+      <li><strong>Bench2Drive（220 路線）</strong>：Reins + Gemini 4 Neon <strong>94.52 DS / 83.18% SR</strong>（8 視角純相機第一）vs GPT-6.2 Sol 87.10 / 69.55% vs Claude Opus 5.5 82.94 / 56.36% vs MCL-VLA 92.59 / 80.76%（1 視角）vs TransFuser v6 91.60 DS（6 視角）vs BridgeDrive LiDAR 96.34 DS。</li>
+      <li><strong>Fail2Drive（100 對同分佈＋OOD 孿生路線）</strong>：Reins + Gemini 4 Neon <strong>89.4 HM（Δ +1.4%）</strong>全感測器第一 vs Opus 5.5 73.3 HM（-4.2%）vs Sol 72.3 HM（-8.8%）vs BridgeDrive LiDAR 78.3 HM（-16.0%）vs MCL-VLA 72.3 HM（-14.6%）vs PDM-Lite 特權真值 94.6 HM。</li>
+      <li><strong><code>dev10</code> 說明書消融（GPT-6.2 Sol, n=10）</strong>：裸掛載 59.3 DS（CAM）/ 55.0 DS（GT）→ 加上路徑點身體規則 <strong>79.0（+19.7）/ 92.7（+37.7）</strong> → 完整指南 79.8 / 99.7。</li>
+      <li><strong>🟢 單卡切入點</strong>：拿開源 MIT 的 <code>valeoai/Reins</code> 專跑 100 條 OOD 怪異長尾場景，把代理在暫停模擬器裡想出來的安全軌跡存成離線資料集，再用單張 GPU 蒸餾進 100M 級輕量即時規劃器。</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ==================== ACTIVE RECALL ==================== -->
+<h2 id="quiz">
+  <span class="track" data-lang="zh">ACTIVE RECALL｜讀後 3 題工程權衡直覺檢核</span>
+  <span class="track" data-lang="en">ACTIVE RECALL | 3 ENGINEERING TRADE-OFF CHECKS</span>
+  <span data-lang="zh">先在腦中選 A 或 B，再點開看解答</span>
+  <span data-lang="en">Pick A or B in your head before opening each answer</span>
+</h2>
+
+<div class="quiz-box">
+  <details class="quiz-card">
+    <summary>
+      <span data-lang="zh">Q1｜你的實驗室要做「捏起極薄軟豆腐不壓碎」的靈巧手任務，該直接拿 TouchAnything_v2 的偽觸覺微調（A），還是優先補採真實三軸力覺手套資料（B）？</span>
+      <span data-lang="en">Q1 | For grasping ultra-soft tofu without crushing it, should you fine-tune directly on TouchAnything_v2 pseudo-touch (A) or collect real 3-axis force glove data first (B)?</span>
+    </summary>
+    <div class="quiz-ans" data-lang="zh"><strong>選 B。</strong>TouchAnything_v2 輸出的是無單位的 <code>[0,1]</code> 相對接觸強度而非 kPa 絕對壓力，且在未見 OOD 場景 F1 會掉到 29.70%。它很適合解決「手掌遮擋下有沒有碰到」，但精細控力仍必須靠真實力覺感測器校準。</div>
+    <div class="quiz-ans" data-lang="en"><strong>Pick B.</strong> TouchAnything_v2 outputs unitless <code>[0,1]</code> relative intensity rather than metric kPa and drops to 29.70% F1 on OOD H2O. Great for contact detection, insufficient for delicate force thresholds.</div>
+  </details>
+
+  <details class="quiz-card">
+    <summary>
+      <span data-lang="zh">Q2｜工廠產線有一個已部署好的凍結 VLA，在 5 步驟長程組裝中常於第 4 步卡死。若暫時沒時間重訓權重，應該只加「語言重規劃重試」（A），還是像 PLAMI 一樣加上「3D 感測直接控制接手」（B）？</span>
+      <span data-lang="en">Q2 | A deployed frozen VLA stalls on step 4 of a 5-step assembly. Without retraining weights, should you add language retries only (A) or add 3D sensor-grounded direct control like PLAMI (B)?</span>
+    </summary>
+    <div class="quiz-ans" data-lang="zh"><strong>選 B。</strong>PLAMI 的 15 任務消融直接證明：拿掉 3D 直接控制、只靠代理指揮與重試 VLA，成功率會從 80.0% 驟降至 52.0%（-28.0 點）。因為底層 VLA 若遇到分佈外微偏，重複下同一句指令還是會撞同一道牆。</div>
+    <div class="quiz-ans" data-lang="en"><strong>Pick B.</strong> PLAMI's ablation shows dropping 3D direct control crashes success from 80.0% to 52.0% (-28.0 pts). Repeating language retries cannot fix a frozen VLA stuck on an OOD geometric offset.</div>
+  </details>
+
+  <details class="quiz-card">
+    <summary>
+      <span data-lang="zh">Q3｜你要用寫程式代理透過 MCP 控制一台新底盤自駕車，預算只夠先改一件事：多接一套昂貴的 3D 分割視覺工具（A），還是先在 <code>AGENTS.md</code> 精準寫明底層 PID 追蹤前瞻距離與轉向限制（B）？</span>
+      <span data-lang="en">Q3 | You hook a coding agent via MCP to a new autonomous chassis and can only upgrade one thing first: add an expensive 3D segmentation tool (A) or document exact PID lookahead and steering limits in AGENTS.md (B)?</span>
+    </summary>
+    <div class="quiz-ans" data-lang="zh"><strong>選 B。</strong>Reins 在 <code>dev10</code> 證明「懂身體規則」是最大槓桿：單把 PID 追蹤前方 2–3 m 路徑點的規則寫進指南，就能帶來 +19.7（純相機）到 +37.7（GT）的駕駛分暴衝，遠比盲目疊加感知工具划算。</div>
+    <div class="quiz-ans" data-lang="en"><strong>Pick B.</strong> Reins's <code>dev10</code> ablation shows documenting the 2-3 m PID lookahead rule alone yields +19.7 (CAM) to +37.7 (GT) Driving Score—far higher leverage than stacking perception tools.</div>
+  </details>
+</div>
+
+<!-- ==================== VOCABULARY FOLDOUT ==================== -->
+<details class="fold">
+  <summary data-lang="zh">📖 論文英文精選 6 詞（CEFR B1–B2 工程閱讀必備）</summary>
+  <summary data-lang="en">📖 6 Essential Engineering Vocabulary Terms (CEFR B1–B2)</summary>
+  <dl class="gloss">
+    <dt>canonical space / 標準規範空間</dt>
+    <dd data-lang="zh">把不同廠商、不同尺寸的感測器或關節統一映射到的共同座標系（TouchWAM 用 67 區觸覺＋24 槽手關節）。</dd>
+    <dd data-lang="en">A shared standard coordinate space that aligns heterogeneous sensors or robot joints into one format.</dd>
+    <dt>sign convention / 正負號慣例</dt>
+    <dd data-lang="zh">規定關節往哪個方向轉算正值；TouchWAM 揭露 41% 靈巧手外展關節在各廠間正負號相反。</dd>
+    <dd data-lang="en">The rule defining which direction of joint rotation counts as positive; mismatched across 41% of hand abduction joints.</dd>
+    <dt>ablation study / 消融實驗</dt>
+    <dd data-lang="zh">刻意拿掉系統裡的某個模組（例如移除即時觸覺或 3D 直接控制），驗證它到底貢獻了多少分數。</dd>
+    <dd data-lang="en">Systematically removing one component (like live touch or 3D direct control) to measure its exact contribution.</dd>
+    <dt>privileged state / 特權真值狀態</dt>
+    <dd data-lang="zh">模擬器內部才能偷看的上帝視角座標或成功標籤；實機部署時拿不到，故 PLAMI 刻意禁用。</dd>
+    <dd data-lang="en">Simulator-only ground-truth coordinates or oracle flags unavailable on real robots.</dd>
+    <dt>lookahead distance / 前瞻追蹤距離</dt>
+    <dd data-lang="zh">路徑追蹤控制器（如 PID）鎖定車頭前方幾公尺的目標點來打方向盤（Reins 中為 2–3 公尺）。</dd>
+    <dd data-lang="en">How far ahead of the vehicle (2-3 m in Reins) a low-level PID controller aims when steering along waypoints.</dd>
+    <dt>non-commercial license (CC BY-NC) / 非商用授權</dt>
+    <dd data-lang="zh">允許學術研究與個人測試，但禁止用於商業產品訓練的授權條款（TouchWAM 公開資料含 3 個此類子集）。</dd>
+    <dd data-lang="en">A license permitting research use while prohibiting commercial training (applies to 3 TouchWAM dataset subsets).</dd>
+  </dl>
+</details>
+
+<!-- ==================== CLOSING CONCLUSION ==================== -->
+<div class="conclusion">
+  <div class="qa">
+    <span class="q" data-lang="zh">今日最該記住的 1 條架構原則</span>
+    <span class="q" data-lang="en">#1 ARCHITECTURAL PRINCIPLE TO KEEP</span>
+    <span class="a" data-lang="zh"><strong>先對齊「身體介面」，再談模型規模化</strong>：TouchWAM 統一 67 區觸覺與 24 槽關節就多拿 +9.8 點；PLAMI 給凍結 VLA 接上 3D 直接控制救回 +28.0 點；Reins 教懂代理 PID 怎麼追路徑點直接多 +37.7 分。三篇異口同聲指向同一個真相——實體 AI 往往不是大腦不夠聰明，而是大腦與身體之間的介面沒對齊。</span>
+    <span class="a" data-lang="en"><strong>Align the body interface before scaling the brain:</strong> TouchWAM's unified protocols add +9.8 pts, PLAMI's 3D direct handoff saves +28.0 pts, and Reins's PID body rule adds +37.7 DS. Across all three papers, embodiment mismatches—not raw intelligence—are the hidden bottleneck.</span>
+  </div>
+  <div class="qa">
+    <span class="q" data-lang="zh">今日最該警惕的 1 個落地限制</span>
+    <span class="q" data-lang="en">#1 DEPLOYMENT CAVEAT TO WATCH</span>
+    <span class="a" data-lang="zh"><strong>離線驚豔不等於即時上線</strong>：TouchWAM 實機 60.1% 仍離工業級 &gt;99% 很遠且 89% 觸覺為無單位偽標籤；PLAMI 實機需人工核准；Reins 靠暫停模擬器跑 19.5 分鐘。把它們當成「資料與蒸餾管線的起點」，而非直接上產線的成品，才不會踩坑。</span>
+    <span class="a" data-lang="en"><strong>Offline breakthroughs are not real-time products yet:</strong> TouchWAM's 60.1% relies on 89% pseudo-touch, PLAMI needs human approval on UR5, and Reins pauses CARLA for 19.5 min/route. Treat them as data/distillation engines first.</span>
+  </div>
+</div>
+
+<footer>
+  <span>Daily Paper Digest · 2026-12-22 · @thing v3 Morandi</span>
+  <span>arXiv: 2612.09653 · 2612.19034 · 2612.22840</span>
+</footer>
+
+<script type="application/json" id="digest-metadata">
+{
+  "date": "2026-12-22",
+  "term_db_count": 12,
+  "papers": [
+    {
+      "arxiv_id": "2612.09653",
+      "short_name": "TouchWAM",
+      "role": "deep_read",
+      "score": 92,
+      "milestone_candidate": true,
+      "branch_id": "4.1",
+      "one_line_breakthrough": "以 67 區觸覺標準空間、24 槽靈巧手解剖映射與 FLU 臂座標統一 8,048 h 視觸覺語料，並用 12B 三流流匹配 WAM 搭配 67 ms 觸覺反射，把 10 項雙臂靈巧手實機成功率從 45.8% 推升至 60.1%。",
+      "one_line_limitation": "約 89% 觸覺標籤來自無單位相對強度的視覺偽標籤（OOD H2O 僅 29.70% F1），且公開資料僅釋出 1,229 h（約 15%，含 3 個 CC BY-NC 非商用子集）。",
+      "glossary_keys": [
+        "visuo-tactile",
+        "world-model",
+        "flow-matching",
+        "action-chunking",
+        "tactile-reflex",
+        "pseudo-labeling"
+      ]
+    },
+    {
+      "arxiv_id": "2612.19034",
+      "short_name": "PLAMI",
+      "role": "quick_read_1",
+      "score": 83,
+      "milestone_candidate": false,
+      "branch_id": "1.2",
+      "one_line_breakthrough": "在不重訓凍結 VLA 的前提下，用「結構化執行報告＋8 欄關鍵幀視覺驗證＋3D 感測直接控制接手」在 RoboCasa365 提升 +17.6 點，並把 UR5 實機 π0.5 成功率從 12% 拉到 94%。",
+      "one_line_limitation": "移除 3D 直接控制後成功率會從 80.0% 驟降至 52.0%，與神諭終止訊號（93.3%）仍有 13.3 點落差，且實機仍需人工核准機械臂移動。",
+      "glossary_keys": [
+        "vla",
+        "frozen-backbone",
+        "closed-loop"
+      ]
+    },
+    {
+      "arxiv_id": "2612.22840",
+      "short_name": "Reins",
+      "role": "quick_read_2",
+      "score": 87,
+      "milestone_candidate": true,
+      "branch_id": "1.4",
+      "one_line_breakthrough": "以統一 MCP 介面讓原生寫程式代理在 CARLA 開自駕車，發現教懂 PID 身體追蹤規則（+37.7 DS）比狂加感知工具更關鍵，並在 Fail2Drive OOD 以 89.4 HM 奪全感測器第一。",
+      "one_line_limitation": "採同步暫停模擬器執行（單條路線 ~19.5 分鐘、15.5M–18.4M tokens），距離車載即時控制仍極遙遠，且 Bench2Drive 佔用 8 鏡頭視角優勢。",
+      "glossary_keys": [
+        "mcp",
+        "pid-control",
+        "closed-loop",
+        "ood"
+      ]
+    }
+  ]
+}
+</script>
+
+</article>
+
+<div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+  <div class="svg-modal-inner">
+    <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+    <div class="svg-modal-content" id="svg-modal-content"></div>
+  </div>
+</div>
+
+<div class="term-backdrop" id="term-backdrop" onclick="if(event.target===this) closeTermSheet()">
+  <div class="term-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="term-sheet-head">
+      <div>
+        <div class="term-sheet-cat" id="ts-cat"></div>
+        <div class="term-sheet-title" id="ts-title"></div>
+      </div>
+      <button class="term-sheet-close" type="button" onclick="closeTermSheet()">✕</button>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-def"></span>
+      <p id="ts-def"></p>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-int"></span>
+      <p id="ts-int"></p>
+    </div>
+    <div class="term-row paper-role">
+      <span class="term-row-lbl" id="ts-lbl-paper"></span>
+      <p id="ts-paper"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TERM_DB = {
+  "visuo-tactile": {
+    "cat_zh": "② 空間與多模態感知",
+    "cat_en": "2. Spatial & Multimodal Perception",
+    "title_zh": "視觸覺感知 (Visuo-Tactile Sensing)",
+    "title_en": "Visuo-Tactile Sensing",
+    "def_zh": "結合相機視覺與手部接觸力／壓覺訊號的多模態感知，彌補手指遮擋物體時「看得到卻摸不到」的盲區。",
+    "def_en": "Multimodal perception combining camera vision with finger contact and pressure signals to cover visual occlusion.",
+    "int_zh": "像在暗袋裡掏鑰匙：眼睛被手掌擋住時，指尖一碰到金屬邊緣就知道抓穩沒。",
+    "int_en": "Like grabbing keys in a pocket: when vision is blocked, fingertip contact tells you instantly if the grip is firm.",
+    "paper_zh": "TouchWAM 把 17 種觸覺感測器投影到 67 個手部標準分區，實機移除即時觸覺會讓成功率掉 11.3 個百分點。",
+    "paper_en": "TouchWAM maps 17 tactile sensors into 67 canonical hand regions; removing live touch drops real-world success by 11.3 pts."
+  },
+  "world-model": {
+    "cat_zh": "① 決策與控制範式",
+    "cat_en": "1. Decision & Control Paradigms",
+    "title_zh": "世界模型 (World Model / WAM)",
+    "title_en": "World Model / World Action Model (WAM)",
+    "def_zh": "在執行動作前，先在腦中預測「如果我這樣動，接下來幾秒畫面與物理狀態會怎麼變」的生成式模型；結合動作輸出即為世界動作模型（WAM）。",
+    "def_en": "A generative model that predicts how future visual and physical states evolve under candidate actions; when paired with action decoding, it forms a World Action Model (WAM).",
+    "int_zh": "像下棋前先在腦海預演三步棋，確認不會打翻杯子才真正伸手。",
+    "int_en": "Like mentally rehearsing three moves ahead before reaching out so you do not knock over a cup.",
+    "paper_zh": "TouchWAM 用 12B 三流模型同步預測未來約 1 秒影片、32 步動作與 8 幀觸覺，讓預想與手感對齊。",
+    "paper_en": "TouchWAM's 12B three-stream model jointly forecasts ~1 s of video, 32 action steps, and 8 tactile frames."
+  },
+  "flow-matching": {
+    "cat_zh": "③ 訓練與架構技巧",
+    "cat_en": "3. Training & Architecture",
+    "title_zh": "流匹配 (Flow Matching)",
+    "title_en": "Flow Matching",
+    "def_zh": "學習一個平滑速度場，把純雜訊沿著近似直線路徑一步步推向目標影片、動作或觸覺分布的連續生成訓練法。",
+    "def_en": "A continuous generative training method that learns a velocity field transporting random noise along near-straight paths to target video, action, or tactile distributions.",
+    "int_zh": "比起擴散模型繞彎路慢慢去噪，流匹配像拉一條高速公路，幾步就能把雜訊拉成平滑動作軌跡。",
+    "int_en": "Instead of noisy detours, flow matching builds a straight highway from noise to smooth action trajectories in fewer steps.",
+    "paper_zh": "TouchWAM 用流匹配同步去噪影片流、動作流與觸覺流，使三個模態在 30 層 DiT 中維持時序同步。",
+    "paper_en": "TouchWAM uses flow matching to jointly denoise video, action, and tactile streams across 30 DiT layers."
+  },
+  "action-chunking": {
+    "cat_zh": "① 決策與控制範式",
+    "cat_en": "1. Decision & Control Paradigms",
+    "title_zh": "動作分塊 (Action Chunking)",
+    "title_en": "Action Chunking",
+    "def_zh": "模型一次輸出未來連續多步的動作序列（chunk），而不是每一步只吐一個孤立關節指令，藉此降低累積誤差與抖動。",
+    "def_en": "Predicting a contiguous multi-step sequence (chunk) of future actions at once rather than one isolated step, reducing compounding error and jitter.",
+    "int_zh": "像寫字時一筆順手寫完「一個字」，而不是每畫 1 毫米就停下來重新抬頭看紙。",
+    "int_en": "Like writing a whole word in one fluid stroke instead of pausing every millimeter to re-aim.",
+    "paper_zh": "TouchWAM 每次推理預測 32 步靈巧手動作塊，再搭配觸覺反射在物體滑動時提前觸發重規劃。",
+    "paper_en": "TouchWAM predicts 32-step dexterous action chunks and lets its tactile reflex trigger early replanning upon slip."
+  },
+  "tactile-reflex": {
+    "cat_zh": "① 決策與控制範式",
+    "cat_en": "1. Decision & Control Paradigms",
+    "title_zh": "觸覺反射迴路 (Tactile Reflex)",
+    "title_en": "Tactile Reflex Loop",
+    "def_zh": "把模型預期的接觸訊號與當下實測觸覺即時比對，一旦出現滑移或碰撞偏差，不等慢速大模型就先微調手指並提早重算。",
+    "def_en": "Comparing predicted contact against live measured touch so fingers correct slip and trigger early slow-model replanning without waiting.",
+    "int_zh": "像端熱湯時碗突然滑了一下，手指反射先捏緊再叫大腦重新調整姿勢。",
+    "int_en": "Like instinctively tightening your grip when a hot bowl slips, before your conscious brain replans.",
+    "paper_zh": "TouchWAM 模擬中位延遲僅 67 ms；面對 4 倍重物推撞擾動時，將 DexJoCo 成功率從 53.1% 救回 62.0%。",
+    "paper_en": "TouchWAM's reflex runs at 67 ms median latency in sim, raising DexJoCo success under 4x weight pushes from 53.1% to 62.0%."
+  },
+  "pseudo-labeling": {
+    "cat_zh": "③ 訓練與架構技巧",
+    "cat_en": "3. Training & Architecture",
+    "title_zh": "跨模態偽標籤 (Pseudo-Labeling)",
+    "title_en": "Cross-Modal Pseudo-Labeling",
+    "def_zh": "先用少量真實標註資料訓練估算器，再替海量無標註影片或樣本自動補上近似標籤，用來突破硬體採集瓶頸。",
+    "def_en": "Training an estimator on limited real labeled data to auto-annotate massive unlabeled videos or samples, overcoming hardware collection bottlenecks.",
+    "int_zh": "像先請專業品酒師標好 500 瓶酒，再訓練學徒幫倉庫裡 4,500 瓶酒先貼上參考標籤。",
+    "int_en": "Like training an apprentice on 500 expert-graded bottles so they can label 4,500 more in the warehouse.",
+    "paper_zh": "TouchAnything_v2 幫 4,500 小時第一人稱人手影片補上掌面相對接觸強度，讓觸覺語料從 529 h 暴增到 5,029 h。",
+    "paper_en": "TouchAnything_v2 labels 4,500 h of egocentric human videos with palmar contact intensity, scaling touch data from 529 h to 5,029 h."
+  },
+  "vla": {
+    "cat_zh": "① 決策與控制範式",
+    "cat_en": "1. Decision & Control Paradigms",
+    "title_zh": "視覺-語言-動作模型 (VLA)",
+    "title_en": "Vision-Language-Action (VLA)",
+    "def_zh": "直接把相機畫面與自然語言指令輸入大型多模態網路，端對端輸出機械臂或靈巧手低階控制動作的模型。",
+    "def_en": "An end-to-end multimodal model that takes camera images and language instructions directly to output low-level robot control actions.",
+    "int_zh": "像一個「看圖直接動手」的直覺操作員，做單一短動作很快，但長步驟容易忘記剛才做到哪。",
+    "int_en": "An intuitive operator who acts straight from sight and words—fast on short skills, but prone to losing track on long tasks.",
+    "paper_zh": "PLAMI 不重訓任何 VLA，把凍結的 Xiaomi-Robotics-1 或 π0.5 當成「手腳技能庫」，外面包一層代理監督與救火。",
+    "paper_en": "PLAMI keeps frozen VLAs (Xiaomi-Robotics-1 or pi0.5) as low-level skills and wraps an agentic supervisor around them."
+  },
+  "frozen-backbone": {
+    "cat_zh": "③ 訓練與架構技巧",
+    "cat_en": "3. Training & Architecture",
+    "title_zh": "凍結骨幹 (Frozen Backbone)",
+    "title_en": "Frozen Backbone",
+    "def_zh": "鎖定預訓練模型的全部權重不更新梯度，只在外層透過提示、工具編排或輕量旁路模組來提升表現，避免災難性遺忘與高算力重訓。",
+    "def_en": "Keeping pretrained model weights fixed without gradient updates, improving capability via outer orchestration or lightweight adapters.",
+    "int_zh": "像不拆開引擎重新鑄造，而是在車外加裝導航員與防滑輔助系統。",
+    "int_en": "Like adding a co-pilot and traction control without rebuilding the car engine from scratch.",
+    "paper_zh": "PLAMI 全程凍結 VLA 權重，靠關鍵幀視覺檢核與 3D 直接控制，在實機 UR5 把 π0.5 從 12% 拉到 94%。",
+    "paper_en": "PLAMI leaves VLA weights untouched, lifting real UR5 pi0.5 success from 12% to 94% via keyframe checks and 3D direct control."
+  },
+  "closed-loop": {
+    "cat_zh": "① 決策與控制範式",
+    "cat_en": "1. Decision & Control Paradigms",
+    "title_zh": "閉環控制與評測 (Closed-Loop)",
+    "title_en": "Closed-Loop Control & Evaluation",
+    "def_zh": "模型的每一步動作都會真實改變環境狀態，下一步觀測來自「自己剛造成的後果」，無法像離線資料集那樣蒙混過關。",
+    "def_en": "A feedback loop where every action alters the real or simulated world, so the next observation reflects your own prior mistakes.",
+    "int_zh": "像真的開車上路而不是看駕訓考卷：方向盤偏一點，下一秒你得自己把車拉回車道。",
+    "int_en": "Like actually driving on a road instead of answering a quiz: if you drift slightly, you must recover on the next tick.",
+    "paper_zh": "Reins 在同步暫停的 CARLA 閉環模擬器中跑完 220 條 Bench2Drive 與 100 對 Fail2Drive 路線，驗證長程穩健度。",
+    "paper_en": "Reins runs closed-loop in synchronously paused CARLA across 220 Bench2Drive routes and 100 Fail2Drive twin pairs."
+  },
+  "mcp": {
+    "cat_zh": "③ 訓練與架構技巧",
+    "cat_en": "3. Training & Architecture",
+    "title_zh": "模型上下文協定 (MCP)",
+    "title_en": "Model Context Protocol (MCP)",
+    "def_zh": "讓大型語言／程式代理以標準化介面讀取外部感測資料、呼叫視覺工具與送出控制指令的開放協定。",
+    "def_en": "An open protocol allowing LLM or coding agents to read external sensors, call perception tools, and submit actions through a unified interface.",
+    "int_zh": "像代理世界的 USB-C 插槽：換不同家模型不用重寫整套車控程式，插上就能開。",
+    "int_en": "Like USB-C for agents: swap foundation models without rewriting the vehicle simulator harness.",
+    "paper_zh": "Reins 用單一 MCP 掛載層直接驅動 Claude Code、Codex 與 Antigravity 寫程式代理來開 CARLA 自駕車。",
+    "paper_en": "Reins uses one unified MCP harness to plug native coding agents (Claude Code, Codex, Antigravity) straight into CARLA."
+  },
+  "pid-control": {
+    "cat_zh": "① 決策與控制範式",
+    "cat_en": "1. Decision & Control Paradigms",
+    "title_zh": "PID 低階控制器 (PID Controller)",
+    "title_en": "PID Low-Level Controller",
+    "def_zh": "依據目前誤差（比例 P）、累積誤差（積分 I）與變化率（微分 D）計算油門、煞車與轉向角度的經典回授控制器。",
+    "def_en": "A classic feedback controller computing steering, throttle, and brake from current error (P), accumulated error (I), and rate of change (D).",
+    "int_zh": "像老司機的雙手與雙腳：大腦決定「2 公尺後右轉」，PID 負責把方向盤平順轉過去。",
+    "int_en": "Like a driver's hands and feet: the brain picks a point 2 m ahead, and PID smoothly turns the wheel to track it.",
+    "paper_zh": "Reins 發現教會代理「PID 只追前方 2–3 公尺路徑點」這條身體規則，比狂加感知工具多出 +37.7 駕駛分。",
+    "paper_en": "Reins shows teaching the agent how PID tracks 2-3 m lookahead waypoints adds +37.7 Driving Score—far more than extra perception tools."
+  },
+  "ood": {
+    "cat_zh": "④ 評測與落地指標",
+    "cat_en": "4. Evaluation & Deployment Metrics",
+    "title_zh": "分佈外泛化 (Out-of-Distribution / OOD)",
+    "title_en": "Out-of-Distribution (OOD) Generalization",
+    "def_zh": "模型遇到訓練集沒看過的新物體、新硬體、怪天氣或極端交通違規場景時，能否維持合理表現而不崩潰的能力。",
+    "def_en": "A model's ability to maintain reliable performance when facing unseen objects, hardware, weather, or rare edge cases absent from training data.",
+    "int_zh": "像平常只在晴天寬馬路練車，突然被丟去暴雨施工窄巷時會不會直接慌掉撞牆。",
+    "int_en": "Like training only on sunny wide roads and suddenly being tested in a flooded construction alley.",
+    "paper_zh": "Reins 在 Fail2Drive 的 OOD 場景逆勢 +1.4%（89.4 HM），而 LiDAR 專家模型 BridgeDrive 卻暴跌 -16.0%。",
+    "paper_en": "On Fail2Drive OOD shifts, Reins holds 89.4 HM (+1.4%), whereas LiDAR specialist BridgeDrive plunges -16.0%."
+  }
+};
+  const visitedTerms = new Set();
+
+  function updateTermProgress() {
+    var total = Object.keys(TERM_DB || {}).length;
+    var el = document.getElementById("term-progress");
+    if (!el || !total) return;
+    var lang = document.documentElement.getAttribute("data-active-lang") || "zh";
+    el.textContent = lang === "en"
+      ? "Checked " + visitedTerms.size + " / " + total + " terms"
+      : "已點閱 " + visitedTerms.size + " / " + total + " 個術語";
+  }
+
+  function openTermSheet(key) {
+    var item = TERM_DB && TERM_DB[key];
+    if (!item) return;
+    var isEn = (document.documentElement.getAttribute("data-active-lang") || "zh") === "en";
+    document.getElementById("ts-cat").textContent = isEn ? item.cat_en : item.cat_zh;
+    document.getElementById("ts-title").textContent = isEn ? item.title_en : item.title_zh;
+    document.getElementById("ts-lbl-def").textContent = isEn ? "1. General Definition (Reusable)" : "1. 通用定義（帶得走）";
+    document.getElementById("ts-def").textContent = isEn ? item.def_en : item.def_zh;
+    document.getElementById("ts-lbl-int").textContent = isEn ? "2. Core Intuition" : "2. 核心直覺（好記憶）";
+    document.getElementById("ts-int").textContent = isEn ? item.int_en : item.int_zh;
+    document.getElementById("ts-lbl-paper").textContent = isEn ? "3. Role in This Paper" : "3. 本篇用法（對號入座）";
+    document.getElementById("ts-paper").textContent = isEn ? item.paper_en : item.paper_zh;
+    document.getElementById("term-backdrop").classList.add("open");
+    visitedTerms.add(key);
+    document.querySelectorAll('button.term[data-term="' + key + '"]').forEach(function (b) { b.classList.add("visited"); });
+    updateTermProgress();
+  }
+
+  function closeTermSheet() {
+    var el = document.getElementById("term-backdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-active-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-Hant-TW" : "en");
+    var bz = document.getElementById("btn-zh"), be = document.getElementById("btn-en");
+    if (bz) bz.classList.toggle("active", lang === "zh");
+    if (be) be.classList.toggle("active", lang === "en");
+    try { localStorage.setItem("daily_paper_lang", lang); } catch (e) {}
+    updateTermProgress();
+  }
+  function openMediaModal(el) {
+    var media = el.querySelector("svg, img");
+    if (!media) return;
+    document.getElementById("svg-modal-content").innerHTML = media.outerHTML;
+    document.getElementById("svg-modal").classList.add("open");
+  }
+  function closeSvgModal() {
+    document.getElementById("svg-modal").classList.remove("open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSvgModal(); closeTermSheet(); }
+  });
+
+  (function init() {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    function syncTheme() { if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "淺色模式" : "深色模式"; }
+    syncTheme();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("thing-theme", next); } catch (e) {}
+        syncTheme();
+      });
+    }
+    try {
+      var savedLang = localStorage.getItem("daily_paper_lang");
+      if (savedLang === "en" || savedLang === "zh") setLang(savedLang);
+    } catch (e) {}
+    document.querySelectorAll(".svg-scroll, .fig-img-wrap").forEach(function (el) {
+      el.addEventListener("click", function () { openMediaModal(el); });
+    });
+    document.querySelectorAll("button.term").forEach(function (b) {
+      b.addEventListener("click", function () { openTermSheet(b.dataset.term); });
+    });
+    updateTermProgress();
+
+    /* ---------- @thing v3 純 CSS 數據圖表渲染器 (.hbar / .dv) ---------- */
+    function n(x) { return parseFloat(x); }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function fmt(v, unit, sign, dec) { var s = isNaN(dec) ? (Math.round(v * 100) / 100).toString() : v.toFixed(dec); if (sign && v > 0) s = "+" + s; return s + (unit || ""); }
+
+    document.querySelectorAll(".hbar").forEach(function (box) {
+      var max = n(box.dataset.max), unit = box.dataset.unit || "", dec = parseInt(box.dataset.decimals, 10);
+      box.querySelectorAll(".hb-row").forEach(function (r) {
+        var v = n(r.dataset.value); r.textContent = "";
+        r.appendChild(mk("span", null, r.dataset.label));
+        var t = mk("span", "t"), i = mk("i"); i.style.width = Math.min(v / max * 100, 100) + "%"; t.appendChild(i); r.appendChild(t);
+        r.appendChild(mk("span", "v", r.dataset.text || fmt(v, unit, false, dec)));
+      });
+    });
+
+    document.querySelectorAll(".dv").forEach(function (box) {
+      var min = n(box.dataset.min), max = n(box.dataset.max), span = max - min, unit = box.dataset.unit || "";
+      var zero = (0 - min) / span * 100;
+      box.querySelectorAll(".dv-row").forEach(function (r) {
+        var v = n(r.dataset.value), w = Math.abs(v) / span * 100, dir = v >= 0 ? "up" : "down";
+        var track = mk("span", "dv-track"), bar = mk("i", "dv-bar " + (r.dataset.tone === "ref" ? "ref" : dir)), z = mk("i", "dv-zero");
+        bar.style.width = w + "%"; bar.style.left = (v >= 0 ? zero : zero - w) + "%"; z.style.left = zero + "%";
+        track.appendChild(bar); track.appendChild(z);
+        r.textContent = ""; r.appendChild(mk("span", "dv-label", r.dataset.label)); r.appendChild(track);
+        r.appendChild(mk("span", "dv-val " + (r.dataset.tone === "ref" ? "" : dir), r.dataset.text || fmt(v, unit, true, parseInt(box.dataset.decimals, 10))));
+      });
+    });
+
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    });
+  })();
+</script>
+</body>
+</html>
