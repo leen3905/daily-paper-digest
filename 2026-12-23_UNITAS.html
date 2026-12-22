@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-active-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>UNITAS (2026-12-23) - Daily Paper Digest</title>
+  <script>
+    (function () {
+      var t = null;
+      var q = /[?&]theme=(light|dark)/.exec(location.search);
+      if (q) t = q[1]; else try { t = localStorage.getItem("thing-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    /* ---------- @thing v3 Tokens（低飽和莫蘭迪配色；淺色＝暖紙白底＋近黑字，深色＝純黑底＋白字） ---------- */
+    :root {
+      --bg: #faf8f5; --paper: #ffffff; --ink: #24211e; --ink-2: #45413c; --ink-3: #6f6962;
+      --line: rgba(36, 33, 30, 0.13); --track: #ebe8e3; --shadow: rgba(36, 33, 30, 0.16);
+      --accent: #4d6b80; --accent-soft: #edf1f4;
+      --alarm: #a14a41; --alarm-soft: #f6eae7;
+      --caution: #87652f; --caution-soft: #f5efe3;
+      --up: #a8534a; --down: #45705a; --neutral: #a7a29b;
+      --sA: #5f7f94; --sB: #977850; --sC: #7d6d8c; --sD: #6a785f;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000; --paper: #0f0f0f; --ink: #ffffff; --ink-2: #f4f2ee; --ink-3: #aca69d;
+      --line: rgba(243, 240, 234, 0.18); --track: #1f1f1f; --shadow: rgba(243, 240, 234, 0.14);
+      --accent: #a3bccd; --accent-soft: #141c22;
+      --alarm: #e0958c; --alarm-soft: #2a1715;
+      --caution: #d7b487; --caution-soft: #261e14;
+      --up: #e2968d; --down: #97c3a3; --neutral: #8f8a84;
+      --sA: #9fb5c4; --sB: #d3b58f; --sC: #b9a8c5; --sD: #adb99f;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.75; overflow-wrap: anywhere;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    article { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    @media (min-width: 640px) { article { padding: 44px 32px 80px; } body { font-size: 17px; } }
+
+    h1, h1.paper-title { font-size: 1.375rem; line-height: 1.45; margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+    @media (min-width: 640px) { h1, h1.paper-title { font-size: 1.9rem; } h2 { font-size: 1.3rem; } }
+    h2 {
+      font-size: 1.125rem; line-height: 1.45; margin: 52px 0 12px; padding-top: 20px;
+      border-top: 2px solid var(--ink); scroll-margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    }
+    h2 .track { display: block; width: 100%; font-size: 0.74rem; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 700; }
+    .read-time { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    h3 { font-size: 1rem; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    strong { font-weight: 700; }
+    .up { color: var(--up); } .down { color: var(--down); } .alarm { color: var(--alarm); } .hl { color: var(--accent); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-3); font-size: 0.86rem; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.82em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+    /* ---------- Topbar（日期｜語言切換｜深淺色切換） ---------- */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+    .topbar .meta { font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
+    .topbar-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 11px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .theme-btn { flex: none; font: inherit; font-size: 0.78rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+    /* ---------- Header & Meta ---------- */
+    .kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .deck, .paper-subtitle { font-size: 1.02rem; color: var(--ink-2); line-height: 1.7; margin: 0 0 12px; }
+    .byline, .authors { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 14px; }
+    .byline b { color: var(--ink-2); font-weight: 600; }
+    .meta-badges, .resource-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip, .badge { display: inline-block; font-size: 0.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+    .chip.ok, .badge.teal { color: var(--accent); border-color: var(--accent); }
+    .chip.warn, .badge.amber { color: var(--caution); border-color: var(--caution); }
+    .chip.bad { color: var(--alarm); border-color: var(--alarm); }
+    .resource-links a { font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 版面原則（v3）：只有 .lead 與 .conclusion 加框；其餘細線區隔 ---------- */
+    .lead { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px 16px 4px; margin-bottom: 14px; }
+    .lead .lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .lead .headline { font-size: 1.12rem; font-weight: 400; line-height: 1.65; margin-bottom: 10px; }
+
+    .conclusion { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 4px; margin-top: 14px; }
+    .conclusion .qa { margin-bottom: 12px; }
+    .conclusion .qa .q { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+    .conclusion .qa .a { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.65; margin: 2px 0 4px; }
+
+    .takeaway { font-size: 1.05rem; font-weight: 400; line-height: 1.7; margin: 4px 0 18px; }
+    @media (min-width: 640px) { .takeaway { font-size: 1.14rem; } }
+    .takeaway::before { content: "重點"; display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+    html[data-active-lang="en"] .takeaway::before { content: "TAKEAWAY"; }
+    :is(.takeaway, .headline, .qa .a) strong { font-weight: 700; }
+    :is(.takeaway, .headline, .qa .a) .n { font-size: 1.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-bottom: 6px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { border-top: 1px solid var(--line); padding: 12px 0; }
+    .kpi .k { font-size: 0.78rem; color: var(--ink-2); line-height: 1.45; }
+    .kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 4px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi .v.acc { color: var(--accent); }
+    .kpi .s { font-size: 0.76rem; color: var(--ink-3); line-height: 1.5; }
+
+    /* ---------- 行內三段式術語卡（中上方懸浮，避開底部握持與頂部系統按鈕） ---------- */
+    .term-banner {
+      background: var(--paper); border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin: 12px 0 6px; font-size: 0.85rem; color: var(--ink-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-banner strong { color: var(--accent); }
+    .term-progress { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+    button.term {
+      display: inline; font: inherit; color: var(--ink); background: transparent;
+      border: none; border-bottom: 1.8px dotted var(--accent); padding: 0 2px; margin: 0 1px;
+      cursor: pointer; border-radius: 3px; transition: background 0.15s, color 0.15s;
+      font-weight: 600;
+    }
+    button.term:hover, button.term:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+    button.term.visited { border-bottom-style: solid; border-bottom-color: var(--down); }
+
+    .term-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px);
+      align-items: flex-start; justify-content: center;
+      padding: max(76px, 11vh) 14px 24px;
+    }
+    @media (min-width: 640px) { .term-backdrop { padding-top: 14vh; } }
+    .term-backdrop.open { display: flex; }
+    .term-sheet {
+      width: 100%; max-width: 540px; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 40px var(--shadow); max-height: 68vh; overflow-y: auto;
+    }
+    .term-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .term-sheet-cat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .term-sheet-title { font-size: 1.12rem; font-weight: 700; margin: 2px 0 0; line-height: 1.35; }
+    .term-sheet-close {
+      flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .term-row { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .term-row-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .term-row p { margin: 0 0 6px; font-size: 0.93rem; line-height: 1.65; color: var(--ink-2); }
+    .term-row.paper-role .term-row-lbl { color: var(--caution); }
+
+    /* ---------- 步驟拆解清單、進階細節折疊、看圖導覽、讀後 3 題檢核 ---------- */
+    .step-list { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .step-list li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--line); margin: 0; }
+    .step-list li:last-child { border-bottom: 1px solid var(--line); }
+    .step-num {
+      position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    details.deep-dive {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+      padding: 10px 14px; margin: 12px 0 18px;
+    }
+    details.deep-dive summary { cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    details.deep-dive[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+    .fig-guide {
+      margin: 10px 0 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+      font-size: 0.86rem; color: var(--ink-2);
+    }
+    .fig-guide strong { color: var(--accent); }
+    .fig-guide ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .fig-guide li { margin-bottom: 4px; }
+
+    .quiz-box { margin: 14px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+    details.quiz-card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+      padding: 12px 15px;
+    }
+    details.quiz-card[open] { border-color: var(--accent); }
+    details.quiz-card summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    details.quiz-card summary::-webkit-details-marker { display: none; }
+    details.quiz-card summary::after {
+      content: "看解答"; flex: none; font-size: 0.74rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+    }
+    html[data-active-lang="en"] details.quiz-card summary::after { content: "Answer"; }
+    details.quiz-card[open] summary::after { content: "收起"; }
+    html[data-active-lang="en"] details.quiz-card[open] summary::after { content: "Hide"; }
+    .quiz-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--ink-2); line-height: 1.68;
+    }
+    .quiz-ans strong { color: var(--accent); }
+
+    /* ---------- Selection Note / Audit & Jump Nav ---------- */
+    details.audit, .selection-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-2); }
+    details.audit summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .nav, .toc-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 6px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar, .toc-bar::-webkit-scrollbar { display: none; }
+    .nav a, .toc-bar a { flex: 0 0 auto; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .nav a.primary, .toc-bar a.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .card { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .card.steel { border-top: 1.5px dashed var(--ink-3); border-bottom: 1.5px dashed var(--ink-3); }
+    .callout { border-top: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 0 12px 14px; margin: 18px 0; }
+    .callout.amber { border-left-color: var(--caution); }
+    .callout.alarm { border-left-color: var(--alarm); }
+    .callout-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .callout.amber .callout-title { color: var(--caution); }
+    .callout.alarm .callout-title { color: var(--alarm); }
+
+    .two { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @media (min-width: 600px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two .card h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .two .card.rec h4 { color: var(--accent); }
+
+    .quick-read-card { border-top: 2px solid var(--ink); padding: 20px 0 8px; margin-top: 36px; }
+    .quick-read-card.trend { border-top-color: var(--caution); }
+    .quick-read-card h3.qr-title { font-size: 1.15rem; margin: 8px 0 8px; color: var(--ink); }
+    .quick-read-card p.qr-hook { font-size: 0.98rem; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6; }
+
+    /* ---------- SVG 機制圖與原文截圖（與 @thing 莫蘭迪色系及深淺色同步） ---------- */
+    .figure-card, .chart { border-top: 1px solid var(--line); padding: 16px 0 14px; margin: 18px 0; }
+    .fig-title { font-weight: 700; line-height: 1.5; margin-bottom: 2px; }
+    .fig-sub { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 12px; }
+    .src-line, .figure-caption { font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); line-height: 1.6; }
+
+    .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; cursor: zoom-in; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .svg-scroll svg { width: 100%; height: auto; display: block; color: var(--ink); }
+    /* 原文圖片安全暖白相框：深色模式下不反白刺眼、不套 invert 避免彩圖色偏 */
+    .fig-img-wrap { width: 100%; cursor: zoom-in; background: #f7f5f0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .fig-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+    /* 給 SVG 內元素使用的莫蘭迪共用 class，確保淺/深色切換自動對齊 */
+    svg .svg-bg { fill: var(--paper); }
+    svg .svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.4; }
+    svg .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+    svg .svg-box-caution { fill: var(--caution-soft); stroke: var(--caution); stroke-width: 1.4; }
+    svg .svg-box-alarm { fill: var(--alarm-soft); stroke: var(--alarm); stroke-width: 1.4; }
+    svg .svg-text { fill: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-muted { fill: var(--ink-3); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-accent { fill: var(--accent); }
+    svg .svg-arrow { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+    svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+
+    .svg-hint { display: none; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .fig-img-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .svg-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); padding: 18px; align-items: center; justify-content: center; }
+    .svg-modal.open { display: flex; }
+    .svg-modal-inner { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 1080px; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px; position: relative; }
+    .svg-modal-close { position: sticky; top: 0; float: right; background: var(--ink); color: var(--bg); border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 2; }
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+    .svg-modal-content img { max-width: 100%; height: auto; display: block; margin: 10px auto 0; background: #f7f5f0; padding: 8px; border-radius: 8px; }
+
+    /* ---------- 數據圖表模組（@thing v3：.dv / .hbar / .dl / table.cmp / .xscroll） ---------- */
+    .dv-row, .dv-axis { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; font-size: 0.86rem; margin-bottom: 8px; }
+    .dv-label { font-weight: 600; line-height: 1.3; }
+    .dv-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .dv-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .dv-bar.up { background: var(--up); } .dv-bar.down { background: var(--down); } .dv-bar.ref { background: var(--neutral); }
+    .dv-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+    .dv-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+    .hb-row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; margin-bottom: 8px; }
+    .hb-row .t { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .hb-row .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--neutral); }
+    .hb-row.em { font-weight: 700; } .hb-row.em .t i { background: var(--accent); }
+    .hb-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .hb-row.em .v { color: var(--accent); }
+
+    .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    @media (min-width: 640px) { .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dlc { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .dlc .k { font-size: 0.78rem; color: var(--ink-2); }
+    .dlc .v { font-size: 1.4rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dlc .p { font-size: 0.78rem; color: var(--ink-2); }
+
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    table.cmp th { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-align: right; padding: 0 0 6px 6px; border-bottom: 2px solid var(--ink); }
+    table.cmp th:first-child { text-align: left; padding-left: 0; }
+    table.cmp td { padding: 9px 0 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.cmp td:first-child { text-align: left; white-space: normal; color: var(--ink-2); font-size: 0.86rem; padding-left: 0; padding-right: 8px; }
+    table.cmp tr.ref td:first-child, table.cmp tr.highlight-row td:first-child { color: var(--accent); font-weight: 700; }
+
+    .xscroll { position: relative; }
+    .xscroll > .xs-in { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.xt { border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+    table.xt th, table.xt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    table.xt th { font-size: 0.74rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    table.xt th:first-child, table.xt td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; font-weight: 700; padding-left: 0; }
+
+    /* ---------- 數學公式（極簡印刷風） ---------- */
+    .formula-box { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+    .formula-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .math-eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif; font-size: 1.12rem; line-height: 1.5; color: var(--ink); overflow-x: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
+    .math-var { font-style: italic; } .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; } .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    /* ---------- Glossary & Closing ---------- */
+    dl.gloss { margin: 0; }
+    dl.gloss dt { font-weight: 700; margin-top: 10px; color: var(--ink); }
+    dl.gloss dd { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+    details.fold { border-top: 1px solid var(--line); padding: 12px 0; }
+    details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+    details.fold summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+
+    /* ---------- v2 新增 3 個極簡結構槽（零外框，延續 @thing v3 莫蘭迪細線美學） ---------- */
+    .breath {
+      margin: 22px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--ink);
+      font-size: 1.04rem; font-weight: 700; line-height: 1.55; color: var(--ink);
+    }
+    .counter-beat {
+      margin: 18px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--alarm); background: var(--alarm-soft); border-radius: 0 8px 8px 0;
+      font-size: 0.93rem; color: var(--ink-2);
+    }
+    .counter-beat .cb-lbl {
+      display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--alarm); margin-bottom: 3px;
+    }
+    .triad { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 24px 0 16px; }
+    .triad-head { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .triad dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 0 0 8px; font-size: 0.93rem; }
+    .triad dt { font-weight: 700; color: var(--ink-2); }
+    .triad dd { margin: 0; color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.02rem; }
+    }
+    @media print {
+      .topbar-controls, .nav, .toc-bar, .svg-hint, .fig-img-hint, .svg-modal, .term-backdrop, .term-banner { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<article>
+  <div class="topbar">
+    <div class="meta">2026-12-23｜Daily Paper Digest · Robotics &amp; CV</div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </div>
+  </div>
+
+  
+<div class="kicker" data-lang="zh">2026-12-23｜機器人與電腦視覺前沿導讀｜約 18 分鐘閱讀</div>
+<div class="kicker" data-lang="en">2026-12-23 | Robotics &amp; Computer Vision Daily Digest | ~18 min read</div>
+
+<h1 class="paper-title" data-lang="zh">UNITAS：捨棄 2D 影片預測，用 1.7B 3D 原生世界模型反殺 8B 大廠</h1>
+<h1 class="paper-title" data-lang="en">UNITAS: Ditching 2D Video Rollouts—How a 1.7B 3D-Native WAM Beats 8B Giants</h1>
+
+<p class="paper-subtitle" data-lang="zh">2D 影片模型換鏡頭就變形！UNITAS 把動作與場景統一在真實 3D 空間，55.77 ms 跑出 LIBERO 99.8% 與實機 85%</p>
+<p class="paper-subtitle" data-lang="en">2D video WAMs warp geometry whenever cameras shift. UNITAS unifies actions and scene flow in metric 3D—hitting 99.8% LIBERO and 85% real-robot success at 55.77 ms.</p>
+
+<div class="byline" data-lang="zh">
+  <span><b>主讀機構</b> 香港中文大學（深圳）&amp; DexForce 等</span>
+  <span><b>arXiv</b> 2610.12099</span>
+  <span><b>開源授權</b> 程式碼 Apache-2.0｜權重 MIT</span>
+  <span><b>今日評分</b> 88 / 100</span>
+</div>
+<div class="byline" data-lang="en">
+  <span><b>Affiliation</b> CUHK-Shenzhen &amp; DexForce et al.</span>
+  <span><b>arXiv</b> 2610.12099</span>
+  <span><b>License</b> Code Apache-2.0 | Weights MIT</span>
+  <span><b>Score</b> 88 / 100</span>
+</div>
+
+<div class="resource-links">
+  <a href="https://arxiv.org/abs/2610.12099" target="_blank" rel="noopener">arXiv 2610.12099</a>
+  <a href="https://github.com/DexForce/UNITAS" target="_blank" rel="noopener">GitHub: UNITAS (122★)</a>
+  <a href="https://unitas-wam.github.io/" target="_blank" rel="noopener">Project Page</a>
+  <a href="https://huggingface.co/RobbinWang123/Unitas" target="_blank" rel="noopener">HF Weights (MIT)</a>
+  <a href="https://huggingface.co/collections/RobbinWang123/unitas-dataset" target="_blank" rel="noopener">HF Datasets (711 GB)</a>
+</div>
+
+<div class="lead">
+  <span class="lbl" data-lang="zh">今日三層座標導覽（先把三篇放進機器人全棧）</span>
+  <span class="lbl" data-lang="en">TODAY'S 3-LAYER ROBOTICS &amp; 3D MAP</span>
+  <p class="headline" data-lang="zh"><strong>3D 原生操作大腦</strong>看 <a href="#paper-a">UNITAS</a>（1.7B 統一 3D 動作與場景流）；<strong>長程空間記憶導航</strong>看 <a href="#paper-b">Etak</a>（免微調演進關聯記憶）；<strong>3D 眼睛幾何先驗</strong>看 <a href="#paper-c">GenMap</a>（14B 影片擴散單步直出 3D）。三篇正好構成「看懂立體 → 記住空間 → 精準動手」的完整 3D 鏈條。</p>
+  <p class="headline" data-lang="en"><strong>3D Manipulation:</strong> <a href="#paper-a">UNITAS</a> (1.7B 3D-native WAM). <strong>Spatial Memory Navigation:</strong> <a href="#paper-b">Etak</a> (training-free evolving memory). <strong>3D Perception:</strong> <a href="#paper-c">GenMap</a> (14B video DiT for single-pass 3D). Together they span seeing 3D, remembering space, and acting in metric 3D.</p>
+</div>
+
+<div class="term-banner">
+  <span data-lang="zh">💡 正文中有虛線底線的<strong>12 個跨論文通用術語</strong>都可點擊，彈出「通用定義＋直覺＋本篇用法」三段卡（今日正式解鎖 <code>rgb-d</code> 種子詞！）。</span>
+  <span data-lang="en">💡 Tap any of the <strong>12 dotted reusable terms</strong> below for a 3-part card (Definition, Intuition, Paper Role).</span>
+  <span class="term-progress" id="term-progress">已點閱 0 / 12 個術語</span>
+</div>
+
+<nav class="nav" aria-label="Section navigation">
+  <a class="primary" href="#paper-a">主讀：UNITAS</a>
+  <a href="#method">3D 統一介面＋MoT</a>
+  <a href="#exp">五大基準與消融</a>
+  <a href="#ideas">未來題目靈感</a>
+  <a href="#paper-b">快讀 1：Etak</a>
+  <a href="#paper-c">快讀 2：GenMap</a>
+  <a href="#quiz">3 題直覺檢核</a>
+</nav>
+
+<details class="audit">
+  <summary data-lang="zh">🔎 今日初篩與決選紀錄（雙時間窗＋HF Daily Papers＋paper_pool 合併評分）</summary>
+  <summary data-lang="en">🔎 Screening &amp; Selection Audit (Dual-Window + HF Daily Papers + Backlog Pool)</summary>
+  <div style="margin-top:8px;" data-lang="zh">
+    <p>今日排除 <code>reading_history</code> 既有 44 篇，結合 HF Daily Papers、arXiv 近期前沿與 <code>paper_pool</code> 庫存，依 100 分制錨定量表評選：</p>
+    <ul>
+      <li><strong>入選主讀 A（88 分）</strong>：<code>2610.12099</code> UNITAS — 來自 <code>paper_pool</code> 剩 14 天到期的高分遺珠；12/1 剛完整釋出訓練程式與 711 GB HDF5 資料集（Apache-2.0/MIT），避開連續兩天選靈巧手 WAM（昨日已讀 TouchWAM）。</li>
+      <li><strong>入選快讀 B（82 分）</strong>：<code>2612.30218</code> Etak（12/18 投稿、HF 熱門）— 演進關聯記憶＋免微調導航代理，因 GitHub 尚無已核實實碼改列快讀。</li>
+      <li><strong>入選快讀 C（81 分）</strong>：<code>2612.22925</code> GenMap（12/14 投稿、CMU）— 14B 影片擴散改單步前饋 3D 重建，補齊 3D 視覺軸線。</li>
+      <li><strong>退居／留存 paper_pool（≥75 分）</strong>：Xiaomi-Robotics-U1（84）、DexWAM（83，防連兩日同題暫緩）、MobileRUA（81）、GigaWorld-Policy-0.6（80）、PersistWorld（79）、PolicyIK（77）、ProgPrune（76）、WorldPrism（75）。淘汰 <code>Ψ_0.1</code>（74 分，低於入庫門檻）。</li>
+    </ul>
+  </div>
+  <div style="margin-top:8px;" data-lang="en">
+    <p>Excluded 44 read papers in <code>reading_history</code> and scored fresh HF/arXiv candidates alongside <code>paper_pool</code>:</p>
+    <ul>
+      <li><strong>Selected Deep Read A (88/100):</strong> <code>2610.12099</code> UNITAS — graduating from <code>paper_pool</code> (14d left); full training code + 711 GB datasets released Dec 1 (Apache-2.0/MIT).</li>
+      <li><strong>Selected Quick Read B (82/100):</strong> <code>2612.30218</code> Etak (Dec 18) — training-free evolving associative memory for embodied navigation (GitHub code unverified, so Quick Read).</li>
+      <li><strong>Selected Quick Read C (81/100):</strong> <code>2612.22925</code> GenMap (Dec 14, CMU) — single-pass 14B video DiT for feed-forward 3D reconstruction.</li>
+      <li><strong>Saved to paper_pool (&ge;75):</strong> Xiaomi-Robotics-U1 (84), DexWAM (83, deferred to avoid back-to-back dexterous WAM), MobileRUA (81), GigaWorld-Policy-0.6 (80), PersistWorld (79), PolicyIK (77), ProgPrune (76), WorldPrism (75).</li>
+    </ul>
+  </div>
+</details>
+
+<figure class="figure-card">
+  <div class="fig-title" data-lang="zh">圖 0｜今日三篇論文在 3D 感知、記憶導航與原生操作的全棧互補圖</div>
+  <div class="fig-title" data-lang="en">Fig 0 | Today's 3 Papers Across 3D Perception, Spatial Memory &amp; Manipulation</div>
+  <div class="svg-scroll">
+<svg viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Today's 3-Paper Robotics & 3D Vision Stack Map">
+  <rect class="svg-bg" x="0" y="0" width="760" height="220" rx="10"/>
+  <text class="svg-text" x="20" y="26" font-size="13" font-weight="700">今日三篇在「3D 感知 → 空間記憶導航 → 3D 原生操作」的全棧定位</text>
+
+  <rect class="svg-box" x="20" y="42" width="720" height="48" rx="8"/>
+  <text class="svg-accent" x="34" y="63" font-size="11" font-weight="700">高層導航與記憶</text>
+  <text class="svg-text" x="172" y="63" font-size="12" font-weight="700">Etak（快讀 1）：演進關聯記憶＋VLM/VLN 分工，HM3D-OVON 82.7% (+25.0 點)</text>
+  <text class="svg-muted" x="172" y="81" font-size="10.5">不預建死板離線地圖，靠跨軌跡語意關聯在 2.45 分鐘建構記憶並以三層驗證糾錯</text>
+
+  <rect class="svg-box-caution" x="20" y="100" width="720" height="48" rx="8"/>
+  <text class="svg-text" x="34" y="121" font-size="11" font-weight="700">3D 眼睛與幾何先驗</text>
+  <text class="svg-text" x="172" y="121" font-size="12" font-weight="700">GenMap（快讀 2）：14B 影片擴散改單步前饋 3D 重建，點圖誤差大降 32.6%</text>
+  <text class="svg-muted" x="172" y="139" font-size="10.5">證實影片生成先驗（Wan 14B）的 3D 縮放曲線比 DINOv3-7B 更陡，且單步回歸勝多步流匹配</text>
+
+  <rect class="svg-box-accent" x="20" y="158" width="720" height="48" rx="8"/>
+  <text class="svg-accent" x="34" y="179" font-size="11" font-weight="700">3D 原生動作控制</text>
+  <text class="svg-text" x="172" y="179" font-size="12" font-weight="700">UNITAS（深度主讀）：1.7B 3D 原生世界動作模型，55.77 ms 跑出 LIBERO 99.8%</text>
+  <text class="svg-muted" x="172" y="197" font-size="10.5">捨棄 2D 影片預測改在真實公尺空間聯學動作流與場景流，開源 Apache-2.0＋711 GB 資料集</text>
+</svg>
+</div>
+  <div class="svg-hint">點擊或左右滑動放大檢視</div>
+</figure>
+
+<!-- ==================== PAPER A ==================== -->
+<h2 id="paper-a">
+  <span class="track" data-lang="zh">PAPER A · 開源深度主讀｜3D 原生世界動作模型（UNITAS）</span>
+  <span class="track" data-lang="en">PAPER A · OPEN-SOURCE DEEP READ | 3D-NATIVE WORLD ACTION MODEL</span>
+  <span data-lang="zh">為什麼 8B 影片世界模型換個鏡頭就崩？UNITAS 改用真實 3D 點流破局</span>
+  <span data-lang="en">Why 8B Video World Models Break on Camera Shifts—and How 1.7B UNITAS Fixes It in Metric 3D</span>
+  <span class="read-time">9–10 min</span>
+</h2>
+
+<p class="takeaway" data-lang="zh">主流世界動作模型都在賭「先生成逼真 2D 未來影片，再反推動手」，結果算力全浪費在畫背景光影，鏡頭歪一點就抓空。UNITAS 改在真實公尺 3D 空間聯學動作流與場景流，用 <strong>1.7B</strong> 參數在 LIBERO 衝到 <span class="n">99.8%</span>、RoboTwin 達 <span class="n">93.04%</span>，純動作推論僅 <span class="n">55.77 ms</span>（比 8B Motus 快 <span class="n">43×</span>）。</p>
+<p class="takeaway" data-lang="en">Video WAMs waste billions of parameters rendering 2D background pixels that break under viewpoint shifts. UNITAS models action and scene dynamics directly in metric 3D—hitting <span class="n">99.8%</span> on LIBERO and <span class="n">93.04%</span> on RoboTwin with <strong>1.7B</strong> params at just <span class="n">55.77 ms</span> (<span class="n">43x</span> faster than 8B Motus).</p>
+
+<div class="kpis">
+  <div class="kpi">
+    <div class="k" data-lang="zh">LIBERO / LIBERO-Plus</div>
+    <div class="k" data-lang="en">LIBERO / OOD Plus</div>
+    <div class="v acc">99.8%</div>
+    <div class="s" data-lang="zh">OOD 89.1%（相機擾動 82.1%）</div>
+    <div class="s" data-lang="en">OOD 89.1% (Camera 82.1%)</div>
+  </div>
+  <div class="kpi">
+    <div class="k" data-lang="zh">RoboTwin 2.0 隨機化</div>
+    <div class="k" data-lang="en">RoboTwin 2.0 Rand.</div>
+    <div class="v">93.04%</div>
+    <div class="s" data-lang="zh">1.7B 勝 6B Fast-WAM 91.78%</div>
+    <div class="s" data-lang="en">1.7B beats 6B Fast-WAM 91.78%</div>
+  </div>
+  <div class="kpi">
+    <div class="k" data-lang="zh">單卡純動作延遲</div>
+    <div class="k" data-lang="en">Policy-Only Latency</div>
+    <div class="v acc">55.77 ms</div>
+    <div class="s" data-lang="zh">RTX 5090 D（快 Fast-WAM 2.8×）</div>
+    <div class="s" data-lang="en">RTX 5090 D (2.8x vs Fast-WAM)</div>
+  </div>
+  <div class="kpi">
+    <div class="k" data-lang="zh">3D 移動場景誤差</div>
+    <div class="k" data-lang="en">3D Moving ADE</div>
+    <div class="v">0.427 cm</div>
+    <div class="s" data-lang="zh">較 PointWorld 大降 35%</div>
+    <div class="s" data-lang="en">-35% vs PointWorld (0.656 cm)</div>
+  </div>
+</div>
+
+<h3 data-lang="zh">一、痛點直擊：2D 影片世界模型天生有三個物理死結</h3>
+<h3 data-lang="en">1. The Core Flaw: Why 2D Video World Models Fight Physics</h3>
+
+<p data-lang="zh">拿 2D 影片生成當機器人的 <button class="term" data-term="world-model">世界模型</button>，就像看著一面扭曲的哈哈鏡學抓物體：照片裡相鄰的 10 個像素，在真實世界可能差 1 公分，也可能差 1 公尺。</p>
+<p data-lang="en">Using 2D video generation as a <button class="term" data-term="world-model">world model</button> is like learning to grasp through a funhouse mirror: 10 pixels might mean 1 cm or 1 m depending on depth and camera angle.</p>
+
+<p data-lang="zh">一旦相機架設角度偏掉、或換了一台不同內參的機器人，2D 影片模型就會出現物體變形與靜態背景飄移；連 6B 的 Fast-WAM 在 LIBERO-Plus 相機擾動下都會暴跌到 <strong>16.4%</strong>。</p>
+<p data-lang="en">Shift the camera slightly and 2D video models warp rigid objects and drift backgrounds—6B Fast-WAM crashes to <strong>16.4%</strong> under LIBERO-Plus camera perturbations.</p>
+
+<p data-lang="zh">另一方面，既有的 3D 點雲預測器（如 PointWorld）只能被動等你餵它機器人軌跡，自己不會決策。UNITAS 想做的是：把「看、想、動」全部搬進同一個真實公尺 3D 空間。</p>
+<p data-lang="en">Meanwhile, prior 3D predictors like PointWorld only forecast scene motion given external robot trajectories. UNITAS puts perception, dynamics, and action into one shared metric 3D space.</p>
+
+<table class="cmp">
+  <thead>
+    <tr>
+      <th data-lang="zh">架構範式</th>
+      <th data-lang="en">Paradigm</th>
+      <th data-lang="zh">表徵空間</th>
+      <th data-lang="en">Space</th>
+      <th data-lang="zh">相機擾動（LIBERO+）</th>
+      <th data-lang="en">Camera OOD</th>
+      <th data-lang="zh">推論延遲（5090 D）</th>
+      <th data-lang="en">Latency</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td data-lang="zh">純視覺 VLA（π0.5, 3.0B）</td>
+      <td data-lang="en">Vision VLA (pi0.5, 3.0B)</td>
+      <td>2D 影像</td>
+      <td>75.4%</td>
+      <td>無世界預演</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">影片 WAM（Fast-WAM 6B / Motus 8B）</td>
+      <td data-lang="en">Video WAM (6B / 8B)</td>
+      <td>2D 影片潛空間</td>
+      <td>16.4%（Fast-WAM）</td>
+      <td>580–2,415 ms</td>
+    </tr>
+    <tr class="ref">
+      <td data-lang="zh">UNITAS（1.7B 3D 原生 WAM）</td>
+      <td data-lang="en">UNITAS (1.7B 3D-Native)</td>
+      <td>真實公尺 3D 點流</td>
+      <td>82.1%</td>
+      <td>55.77 ms（純動作）</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <div class="callout-title" data-lang="zh">三欄事實查核（作者宣稱 vs. 實驗實證 vs. 工程解讀）</div>
+  <div class="callout-title" data-lang="en">FACT-CHECK TRIAD (Claims vs. Evidence vs. Engineering Read)</div>
+  <ul data-lang="zh">
+    <li><strong>作者宣稱</strong>：首個 3D 原生世界動作模型，以 1.7B 參數橫掃模擬與實機基準，並靠視錐路由在無深度推論時保住空間定位能力。</li>
+    <li><strong>實驗實證</strong>：LIBERO <strong>99.8%</strong>、LIBERO-Plus <strong>89.1%</strong>、RoboTwin 隨機化 <strong>93.04%</strong> 與 3D 移動誤差 <strong>0.427 cm（-35% vs PointWorld）</strong>均獲表 1–4 支撐；無深度路由僅掉 <strong>0.25 點</strong>（84.43% vs 84.68%）。</li>
+    <li><strong>工程解讀</strong>：模擬器與 3D 幾何優勢極硬核，但實機僅測 2 項任務共 40 次且未揭露硬體型號；此外表 4/13 拿外部深度估計去抬升影片基線存在額外誤差稅，PointWorld 才是真正公平的 3D 對手。</li>
+  </ul>
+  <ul data-lang="en">
+    <li><strong>Authors' Claim:</strong> First 3D-native WAM beating 5B-8B video WAMs at 1.7B params while remaining depth-optional at inference via frustum routing.</li>
+    <li><strong>Direct Evidence:</strong> Verified across Tables 1-4: 99.8% LIBERO, 89.1% LIBERO-Plus, 93.04% RoboTwin Rand., 0.427 cm Moving ADE (-35% vs PointWorld), and only -0.25 pts without depth.</li>
+    <li><strong>Engineering Read:</strong> Sim &amp; 3D gains are rock-solid, but real-robot testing is small (2 tasks x 20 trials, hardware undisclosed), and video baselines in Tables 4/13 pay an external 3D-lifting error tax.</li>
+  </ul>
+</div>
+
+<div class="breath" data-lang="zh">不畫像素改追 3D 點，模型立刻瘦身到 1.7B 還更準。</div>
+<div class="breath" data-lang="en">Swap pixel rendering for 3D point flows—and 1.7B beats 8B.</div>
+
+<h3 id="method" data-lang="zh">二、核心拆解：世界對齊 3D 編碼 ＋ 物理時間分詞 ＋ MoT 雙專家</h3>
+<h3 data-lang="en">2. How It Works: World-Aligned 3D PE + Physical-Time Tokenizer + MoT</h3>
+
+<p data-lang="zh">UNITAS 的工程巧思完全圍繞一個原則：讓視覺、動作與場景物理共用同一把「公尺與秒數的尺」。整條管線分成 4 個模組：</p>
+<p data-lang="en">UNITAS aligns vision, actions, and scene physics on one shared ruler of meters and seconds across 4 modules:</p>
+
+<ol class="step-list">
+  <li>
+    <span class="step-num">1</span>
+    <span data-lang="zh"><strong>世界對齊 3D 位置編碼（有無 <button class="term" data-term="rgb-d">RGB-D</button> 都能跑）</strong>：有深度時，把像素直接反投影到世界座標加上傅立葉特徵；若現場沒有深度相機，系統沿每條相機射線在 0.1–2.0 m 均勻採樣 <strong>64 個候選深度</strong>，用影像特徵做注意力加權（視錐路由），在 LIBERO-Plus 只比真值深度掉 <strong>0.25 點</strong>。</span>
+    <span data-lang="en"><strong>World-Aligned 3D PE (with or without <button class="term" data-term="rgb-d">RGB-D</button>):</strong> Back-projects depth pixels into world coordinates; when depth is missing, <strong>64-depth frustum routing</strong> along camera rays loses just <strong>0.25 pts</strong> vs ground-truth depth.</span>
+  </li>
+  <li>
+    <span class="step-num">2</span>
+    <span data-lang="zh"><strong>統一手部與背景的 <button class="term" data-term="scene-flow">三維場景流</button></strong>：機器人夾爪從 <button class="term" data-term="urdf">URDF</button> 網格經 <button class="term" data-term="forward-kinematics">正向運動學 (FK)</button> 均勻採樣 <strong>20 個 3D 點</strong>（人手影片採 21 個 MANO 點）組成動作流；同時用 URDF 遮罩把機械臂切掉，背景 5 mm 體素化形成乾淨場景流。</span>
+    <span data-lang="en"><strong>Unified Action &amp; <button class="term" data-term="scene-flow">3D Scene Flow</button>:</strong> Samples <strong>20 3D points</strong> per arm from the <button class="term" data-term="urdf">URDF</button> gripper via <button class="term" data-term="forward-kinematics">FK</button> (21 MANO keypoints for human hands) while URDF masking isolates clean background scene flow.</span>
+  </li>
+  <li>
+    <span class="step-num">3</span>
+    <span data-lang="zh"><strong>物理時間軌跡分詞器（跨頻率一顆點只佔 1 詞元）</strong>：傳統模型按「幀數」預測，6 Hz 人手跟 20 Hz 機械臂根本對不齊。UNITAS 改用真實秒數（<code>τ_k = k/f</code>，上限 3 秒）搭配凍結的 <strong>1.9M</strong> MLP 分詞器，把每顆點整段未來軌跡壓成 <strong>1 個 256 維詞元</strong>，重建誤差僅 0.78–4.68 mm。</span>
+    <span data-lang="en"><strong>Physical-Time Trajectory Tokenizer:</strong> Indexes trajectories in real seconds (<code>&tau;_k = k/f</code>, up to 3 s) so 6 Hz human videos and 20 Hz robots align. A frozen <strong>1.9M</strong> tokenizer compresses each point's full trajectory into <strong>1 token</strong> (0.78-4.68 mm ADE).</span>
+  </li>
+  <li>
+    <span class="step-num">4</span>
+    <span data-lang="zh"><strong><button class="term" data-term="mot">混合變換器 (MoT)</button> 雙專家＋55.77 ms 一鍵跳過加速</strong>：訓練時 826M 點動態專家與 256M 動作專家以 10 步 <button class="term" data-term="flow-matching">流匹配</button>共享觀測 KV；關鍵在於<strong>動作專家不讀取未來動作流與場景流</strong>，所以部署時若只要輸出 <button class="term" data-term="action-chunking">動作分塊</button>，可直接跳過整條點動態分支跑出 <strong>55.77 ms</strong>！</span>
+    <span data-lang="en"><strong><button class="term" data-term="mot">MoT</button> Dual Experts + 55.77 ms Fast Bypass:</strong> An 826M point-dynamics expert and 256M action expert share observation KV via 10-step <button class="term" data-term="flow-matching">flow matching</button>. Because the action expert does not attend to future flows, policy-only <button class="term" data-term="action-chunking">action chunking</button> skips both flow branches in <strong>55.77 ms</strong>.</span>
+  </li>
+</ol>
+
+<figure class="figure-card">
+  <div class="fig-title" data-lang="zh">圖 1｜世界對齊 3D 位置編碼（含 64 層無深度路由）與物理時間軌跡分詞器</div>
+  <div class="fig-title" data-lang="en">Fig 1 | World-Aligned 3D PE (with 64-Depth Frustum Routing) &amp; Physical-Time Tokenizer</div>
+  <div class="svg-scroll">
+<svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UNITAS 3D-Native Unified Interface and Frustum Routing">
+  <rect class="svg-bg" x="0" y="0" width="760" height="270" rx="10"/>
+  <text class="svg-text" x="20" y="25" font-size="13" font-weight="700">1. 世界對齊 3D 視覺編碼（有無深度都能跑）</text>
+  <text class="svg-text" x="388" y="25" font-size="13" font-weight="700">2. 物理時間軌跡分詞器（1 點整段軌跡 = 1 詞元）</text>
+
+  <!-- Left Top: With Depth -->
+  <rect class="svg-box-accent" x="20" y="40" width="330" height="92" rx="8"/>
+  <text class="svg-text" x="34" y="61" font-size="11.5" font-weight="700">有 RGB-D 深度時：直接反投影至世界座標</text>
+  <text class="svg-muted" x="34" y="80" font-size="10.5">像素 (u,v) + 深度 D + 相機內外參 (K, T^W)</text>
+  <text class="svg-muted" x="34" y="97" font-size="10.5">→ 3D 世界點 → 傅立葉位置編碼 → 加回 Florence-2 視覺特徵</text>
+  <text class="svg-accent" x="34" y="118" font-size="10.5" font-weight="700">效果：換鏡頭視角也不迷路（LIBERO-Plus 相機擾動 82.1%）</text>
+
+  <!-- Left Bottom: Without Depth -->
+  <rect class="svg-box-caution" x="20" y="144" width="330" height="106" rx="8"/>
+  <text class="svg-text" x="34" y="165" font-size="11.5" font-weight="700">無深度感測器時：64 層視錐路由（Frustum Routing）</text>
+  <text class="svg-muted" x="34" y="184" font-size="10.5">沿每條相機射線在 [0.1, 2.0] m 均勻採樣 M=64 個候選深度</text>
+  <text class="svg-muted" x="34" y="201" font-size="10.5">用 RGB 區塊特徵做 Softmax 注意力加權，聚合 3D 世界特徵</text>
+  <text class="svg-text" x="34" y="220" font-size="10.5" font-weight="700">實測：無深度 84.43% vs 真值深度 84.68%（僅差 -0.25 點！）</text>
+  <text class="svg-muted" x="34" y="238" font-size="9.5">⚠ 前提：仍須具備校正好的相機內外參 K, T^W</text>
+
+  <!-- Right Top: Action Flow -->
+  <rect class="svg-box" x="388" y="40" width="352" height="96" rx="8"/>
+  <text class="svg-text" x="402" y="61" font-size="11.5" font-weight="700">動作流（Action Flow）：跨機型統一手部幾何</text>
+  <text class="svg-muted" x="402" y="80" font-size="10.5">• 機器人：從 URDF 夾爪網格經 FK 採樣 20 個 3D 點／每臂</text>
+  <text class="svg-muted" x="402" y="97" font-size="10.5">• 人手影片（VITRA）：採樣 21 個 MANO 手部關鍵點</text>
+  <text class="svg-accent" x="402" y="118" font-size="10.5" font-weight="700">重建誤差僅 1.70–4.68 mm｜支援 6–20 Hz 跨頻率對齊</text>
+
+  <!-- Right Bottom: Scene Flow + Physical Time -->
+  <rect class="svg-box-accent" x="388" y="148" width="352" height="102" rx="8"/>
+  <text class="svg-text" x="402" y="169" font-size="11.5" font-weight="700">場景流（Scene Flow）＋真實物理時間編碼</text>
+  <text class="svg-muted" x="402" y="188" font-size="10.5">• 用 URDF 遮罩濾除機械臂像素，背景反投影並 5 mm 體素化</text>
+  <text class="svg-muted" x="402" y="205" font-size="10.5">• 時間軸用真實秒數 τ_k = k/f（T_max=3s），經 FiLM 壓成 256 維</text>
+  <text class="svg-text" x="402" y="224" font-size="10.5" font-weight="700">凍結分詞器僅 1.9M 參數｜場景重建誤差 0.78–1.01 mm</text>
+  <text class="svg-muted" x="402" y="241" font-size="9.5">每個 3D 表面點的整段未來軌跡只佔 1 個詞元，大幅減負！</text>
+
+  <!-- Connector -->
+  <path class="svg-arrow-accent" d="M350 86 L385 86" marker-end="url(#uarr1)"/>
+  <path class="svg-arrow-accent" d="M350 197 L385 197" marker-end="url(#uarr1)"/>
+
+  <defs>
+    <marker id="uarr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+  <div class="svg-hint">點擊放大檢視</div>
+  <div class="fig-guide" data-lang="zh">
+    <strong>看圖三步驟：</strong>
+    <ol>
+      <li>先看左上與左下：有深度直接反投影，沒深度靠 64 層視錐注意力加權補回 3D 感（僅掉 0.25 點）。</li>
+      <li>再看右上：用 URDF＋FK 把所有機器人手臂與人手翻譯成「20–21 顆 3D 關鍵點軌跡」。</li>
+      <li>最後看右下：用真實秒數對齊跨頻率資料，且 1 顆點整段未來路徑只佔 1 詞元，大幅節省注意力算力。</li>
+    </ol>
+  </div>
+  <div class="fig-guide" data-lang="en">
+    <strong>3-Step Reading Guide:</strong>
+    <ol>
+      <li>Left: metric 3D PE works with RGB-D back-projection or falls back to 64-depth frustum routing (-0.25 pts).</li>
+      <li>Top right: URDF + FK unifies diverse robot arms and human hands into 20-21 3D point trajectories.</li>
+      <li>Bottom right: physical-time encoding aligns 6-20 Hz datasets at just 1 token per 3D point trajectory.</li>
+    </ol>
+  </div>
+</figure>
+
+<figure class="figure-card">
+  <div class="fig-title" data-lang="zh">圖 2｜UNITAS 1.7B MoT 雙專家架構與純動作 55.77 ms 解耦加速路徑</div>
+  <div class="fig-title" data-lang="en">Fig 2 | UNITAS 1.7B MoT Dual Experts &amp; 55.77 ms Policy-Only Bypass</div>
+  <div class="svg-scroll">
+<svg viewBox="0 0 760 264" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UNITAS 1.7B MoT Dual Experts and 55.77ms Policy-Only Bypass">
+  <rect class="svg-bg" x="0" y="0" width="760" height="264" rx="10"/>
+  <text class="svg-text" x="20" y="25" font-size="13" font-weight="700">UNITAS 1.7B 混合變換器（MoT）：訓練聯學 3D 物理，部署可一鍵跳過流分支跑 55.77 ms</text>
+
+  <!-- Context Box -->
+  <rect class="svg-box" x="20" y="42" width="186" height="184" rx="8"/>
+  <text class="svg-text" x="32" y="65" font-size="12" font-weight="700">共享多模態上下文</text>
+  <text class="svg-muted" x="32" y="85" font-size="10.5">• VLM：Florence-2-large</text>
+  <text class="svg-muted" x="32" y="102" font-size="10.5">  （570.7M 參數）</text>
+  <text class="svg-muted" x="32" y="122" font-size="10.5">• 3D 位置編碼影像 O_t</text>
+  <text class="svg-muted" x="32" y="140" font-size="10.5">• 語言指令 ℓ</text>
+  <text class="svg-accent" x="32" y="160" font-size="10.5" font-weight="700">• 歷史動作流 H_A</text>
+  <text class="svg-muted" x="32" y="177" font-size="9.5">  （拿掉它機器人初態</text>
+  <text class="svg-muted" x="32" y="191" font-size="9.5">   成功率暴跌 -19.87 點！）</text>
+
+  <!-- Expert 1: Point Dynamics -->
+  <rect class="svg-box-caution" x="242" y="42" width="248" height="92" rx="8"/>
+  <text class="svg-text" x="256" y="64" font-size="12" font-weight="700">專家 ①：點動態專家（826.3M）</text>
+  <text class="svg-muted" x="256" y="83" font-size="10.5">28 層 DiT（寬度 1,280 / 20 頭）</text>
+  <text class="svg-muted" x="256" y="100" font-size="10.5">預測未來 3D 動作流 A 與場景流 S</text>
+  <text class="svg-muted" x="256" y="118" font-size="10">（10 步整流流；純動作部署時可整條略過！）</text>
+
+  <!-- Expert 2: Action Expert -->
+  <rect class="svg-box-accent" x="242" y="146" width="248" height="80" rx="8"/>
+  <text class="svg-text" x="256" y="168" font-size="12" font-weight="700">專家 ②：動作專家（256.0M）</text>
+  <text class="svg-muted" x="256" y="187" font-size="10.5">28 層 DiT（寬度 640 / 10 頭）</text>
+  <text class="svg-muted" x="256" y="204" font-size="10.5">只讀取觀測 KV ＋ 當前狀態 q_0（不看未來 A/S）</text>
+
+  <!-- Output 1: World Sim Mode -->
+  <rect class="svg-box" x="524" y="42" width="216" height="92" rx="8"/>
+  <text class="svg-text" x="536" y="64" font-size="11.5" font-weight="700">模式 A：世界預演／全流程</text>
+  <text class="svg-muted" x="536" y="83" font-size="10.5">• 動作＋動作流：122.51 ms</text>
+  <text class="svg-muted" x="536" y="100" font-size="10.5">• 含場景流 (1,024 點)：305.49 ms</text>
+  <text class="svg-muted" x="536" y="118" font-size="10">用於動作前預檢與 3D 物理推演</text>
+
+  <!-- Output 2: Fast Policy Mode -->
+  <rect class="svg-box-accent" x="524" y="146" width="216" height="80" rx="8"/>
+  <text class="svg-accent" x="536" y="168" font-size="12" font-weight="700">模式 B：純動作即時控制</text>
+  <text class="svg-text" x="536" y="189" font-size="13" font-weight="700">單卡 5090 D 僅 55.77 ms</text>
+  <text class="svg-muted" x="536" y="209" font-size="10">比 Fast-WAM 快 2.8–10.4×｜Motus 43×！</text>
+
+  <!-- Arrows -->
+  <path class="svg-arrow" d="M206 90 L240 90" marker-end="url(#uarr2)"/>
+  <path class="svg-arrow-accent" d="M206 186 L240 186" marker-end="url(#uarr2a)"/>
+  <path class="svg-arrow" d="M490 88 L522 88" marker-end="url(#uarr2)"/>
+  <path class="svg-arrow-accent" d="M490 186 L522 186" marker-end="url(#uarr2a)"/>
+  <text class="svg-muted" x="242" y="248" font-size="10">關鍵設計：訓練時透過共享 KV 把 3D 動態知識蒸進觀測表徵；推論時動作專家不依賴未來 A/S，直接解耦加速！</text>
+
+  <defs>
+    <marker id="uarr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ink-2)"/>
+    </marker>
+    <marker id="uarr2a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+    </marker>
+  </defs>
+</svg>
+</div>
+  <div class="svg-hint">點擊放大檢視</div>
+  <div class="fig-guide" data-lang="zh">
+    <strong>看圖三步驟：</strong>
+    <ol>
+      <li>左側上下文藏著最大消融功臣「歷史動作流 H_A」——拔掉它機器人初態擾動立刻狂掉 19.87 點。</li>
+      <li>中間兩條專家分工：上方 826M 負責學 3D 物理演變，下方 256M 專注吐出可執行末端動作。</li>
+      <li>右側展示部署彈性：要即時控制走模式 B（55.77 ms），要做動作前 3D 預演才開模式 A（305 ms）。</li>
+    </ol>
+  </div>
+  <div class="fig-guide" data-lang="en">
+    <strong>3-Step Reading Guide:</strong>
+    <ol>
+      <li>Left: historical action flow H_A is the single biggest robustness driver (-19.87 pts on robot init if removed).</li>
+      <li>Center: 826M dynamics expert teaches 3D physics into shared KV; 256M action expert decodes motor chunks.</li>
+      <li>Right: skip flow branches at deployment for 55.77 ms real-time control, or enable them for 3D simulation.</li>
+    </ol>
+  </div>
+</figure>
+
+<div class="counter-beat">
+  <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴（反方視角）</span>
+  <span class="cb-lbl" data-lang="en">HOLD ON — THE HIDDEN CATCH</span>
+  <span data-lang="zh">別被「無深度也能跑」沖昏頭！即便拔掉深度相機改用視錐路由，UNITAS 依然<strong>硬性依賴校正精準的相機內外參（K, T^W）與機器人 URDF</strong>；一旦現場相機被撞歪 2 度沒重校，世界座標就會全偏。另外，它的實機驗證只有 <strong>2 項任務各 20 次</strong>且連用哪台硬體都沒寫進正文，VLABench 跨類別任務（28.9%）也明顯輸給 π0.5（38.2%）。</span>
+  <span data-lang="en">Depth-free does not mean calibration-free: UNITAS still strictly requires accurate camera intrinsics/extrinsics (K, T^W) and robot URDF. Real-world tests cover only 2 tasks (20 trials each, hardware undisclosed), and VLABench Cross-category (28.9%) trails &pi;0.5 (38.2%).</span>
+</div>
+
+<div class="breath" data-lang="zh">消融表一攤開，最意外的功臣竟然不是場景流？</div>
+<div class="breath" data-lang="en">Open the ablation table—the real MVP isn't scene flow.</div>
+
+<h3 id="exp" data-lang="zh">三、實證成績單：橫掃四大模擬＋3D 場景精度，消融揪出真正提分引擎</h3>
+<h3 data-lang="en">3. Empirical Scorecard: 4 Sim Suites, 3D Flow &amp; Surprising Ablations</h3>
+
+<p data-lang="zh">UNITAS 橫跨 LIBERO、LIBERO-Plus、VLABench、RoboTwin 2.0、3D 場景預測與 2 項實機任務。特別留意表 3 消融：真正撐起穩健度的三大支柱其實是<strong>歷史動作流（+9.82 點）</strong>、<strong>動作流監督（+6.85 點）</strong>與<strong>3D 位置編碼（+4.39 點）</strong>，而額外加場景流損失對 LIBERO-Plus 的直接加分僅 +0.73 點。</p>
+<p data-lang="en">Across 4 simulation benchmarks, 3D scene flow, and 2 real tasks, Table 3 reveals the true drivers of robustness: <strong>history tokens (+9.82 pts)</strong>, <strong>action-flow loss (+6.85 pts)</strong>, and <strong>3D PE (+4.39 pts)</strong>, whereas scene-flow loss adds +0.73 pts directly to LIBERO-Plus.</p>
+
+<div class="chart">
+  <div class="fig-title" data-lang="zh">圖表｜LIBERO-Plus 零樣本 OOD 穩健度對比（10,030 回合總成功率 %）</div>
+  <div class="fig-title" data-lang="en">Chart | LIBERO-Plus Zero-Shot OOD Robustness (10,030 Episodes, Overall SR %)</div>
+  <div class="hbar" data-max="100" data-unit="%" data-decimals="1">
+    <div class="hb-row em" data-label="UNITAS (1.7B)" data-value="89.1"></div>
+    <div class="hb-row" data-label="UNITAS 無預訓練" data-value="86.5"></div>
+    <div class="hb-row" data-label="π0.5 (3.0B)" data-value="85.7"></div>
+    <div class="hb-row" data-label="ABot-M0.5 (6.0B)" data-value="83.4"></div>
+    <div class="hb-row" data-label="Cosmos Policy (2B)" data-value="82.2"></div>
+    <div class="hb-row" data-label="LaMP (5.0B)" data-value="79.3"></div>
+    <div class="hb-row" data-label="LingBot-VA (5.3B)" data-value="69.5"></div>
+    <div class="hb-row" data-label="Fast-WAM (6.0B)" data-value="51.5"></div>
+  </div>
+  <div class="src-line" data-lang="zh">來源：arXiv:2610.12099 Table 10。全部模型皆以標準 LIBERO 權重零樣本測試 7 種擾動，無任何目標域微調。</div>
+  <div class="src-line" data-lang="en">Source: arXiv:2610.12099 Table 10. All models evaluated zero-shot across 7 perturbations from standard LIBERO checkpoints.</div>
+</div>
+
+<table class="cmp">
+  <thead>
+    <tr>
+      <th data-lang="zh">評測基準（獨立榜單）</th>
+      <th data-lang="en">Benchmark (Separate Suites)</th>
+      <th data-lang="zh">UNITAS (1.7B)</th>
+      <th data-lang="en">UNITAS (1.7B)</th>
+      <th data-lang="zh">主要對照組</th>
+      <th data-lang="en">Strongest Baselines</th>
+      <th data-lang="zh">關鍵差異</th>
+      <th data-lang="en">Delta</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr class="ref">
+      <td data-lang="zh">LIBERO（4 套平均 SR）</td>
+      <td data-lang="en">LIBERO (4-Suite Avg SR)</td>
+      <td>99.8%</td>
+      <td>ABot-M0 98.6% / π0.5 96.9%</td>
+      <td class="down">+1.2</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">LIBERO-Plus OOD（7 擾動）</td>
+      <td data-lang="en">LIBERO-Plus OOD (7 shifts)</td>
+      <td>89.1%</td>
+      <td>π0.5 85.7% / Fast-WAM 51.5%</td>
+      <td class="down">+3.4</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">VLABench（5 軌道平均 SR）</td>
+      <td data-lang="en">VLABench (5-Track Avg SR)</td>
+      <td>56.2%</td>
+      <td>π0.5 48.1% / π0-FAST 39.8%</td>
+      <td class="down">+8.1</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">RoboTwin 2.0（Clean / Rand）</td>
+      <td data-lang="en">RoboTwin 2.0 (Clean / Rand)</td>
+      <td>92.94 / 93.04%</td>
+      <td>Fast-WAM 91.88 / 91.78%</td>
+      <td class="down">+1.26</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">RoboTwin 3D 場景預測（Moving ADE↓）</td>
+      <td data-lang="en">RoboTwin 3D Scene (Moving ADE&darr;)</td>
+      <td>0.427 cm</td>
+      <td>PointWorld 0.656 cm</td>
+      <td class="down">-34.9%</td>
+    </tr>
+    <tr>
+      <td data-lang="zh"><button class="term" data-term="closed-loop">閉環</button>行動－場景一致率（Acc@1cm）</td>
+      <td data-lang="en"><button class="term" data-term="closed-loop">Closed-Loop</button> Consistency (Acc@1cm)</td>
+      <td>64.26%</td>
+      <td>Motus+STv2 35.66% / X-WAM 35.55%</td>
+      <td class="down">+28.6</td>
+    </tr>
+    <tr>
+      <td data-lang="zh">實機 2 任務（書本整理 / 裝球拉鍊）</td>
+      <td data-lang="en">Real-Robot (2 tasks x 20 trials)</td>
+      <td>85.0% (90/80%)</td>
+      <td>π0.5 65.0% / Fast-WAM 62.5%</td>
+      <td class="down">+20.0</td>
+    </tr>
+  </tbody>
+</table>
+
+<details class="deep-dive">
+  <summary>🔬 進階細節折疊：完整參數分布、預訓練 9 大語料、消融數據與 12/1 開源明細</summary>
+  <ul>
+    <li><strong>1.7B 參數拆解（Table 7）</strong>：Florence-2-large（570.7M）＋點動態專家（826.3M, 28 層寬 1280）＋動作專家（256.0M, 28 層寬 640）＋凍結軌跡分詞器（1.9M）＋投影層（39.7M）＝ <strong>1,694.5M</strong>。HF 上 <code>unitas_robotwin_scratch.pt</code> 與 <code>finetuned.pt</code> 單檔 <strong>6.96 GB</strong>（FP32，MIT 授權）。</li>
+    <li><strong>預訓練與推論算力</strong>：跨 9 大來源（RoboTwin、LIBERO、VLABench、DROID、AgiBot、RoboMIND、RH20T、W1-data、VITRA 人手）於 64 張 BW1000_H（64 GiB）以總 batch 1,024 訓練 200K 步。但注意 <strong>無預訓練版本（w/o Pretrain）</strong>在 LIBERO 已達 <strong>99.5%</strong>、LIBERO-Plus <strong>86.5%</strong>、RoboTwin <strong>91.08% / 90.74%</strong>，代表小實驗室不重跑大規模預訓練也能拿到 95% 以上實力！</li>
+    <li><strong>完整消融拆解（LIBERO-Plus 無預訓練, Table 3）</strong>：基準全開（無場景流）85.74% → 拔掉歷史動作流跌至 75.92%（<strong>-9.82 pp</strong>，Robot 初態 84.58%→64.71%）；拔掉動作流損失跌至 78.89%（<strong>-6.85 pp</strong>）；拔掉 3D PE 跌至 81.35%（<strong>-4.39 pp</strong>，Camera 79.11%→66.73%）；三者全拔（退化為 VLA）慘跌至 <strong>67.58%（-18.16 pp）</strong>；補上場景流升至 <strong>86.47%（+0.73 pp）</strong>。</li>
+    <li><strong>12/1 最新開源與論文勘誤</strong>：官方於 2026-12-01 完整公開 <code>train.py</code>、設定檔與三大 HDF5 資料集共 <strong>39,000 回合 / 711.89 GB</strong>（<code>UNITAS-LIBERO</code> 27.31 GB CC BY 4.0、<code>UNITAS-RoboTwin</code> 576.18 GB MIT、<code>UNITAS-VLABench</code> 108.40 GB MIT）。另有小勘誤：論文 Sec 1 誤把實機 Pack the Ball 寫成 65%，實際 Abstract / Sec 4.3 / Table 2 皆為 <strong>80%（16/20）</strong>。</li>
+  </ul>
+</details>
+
+<h3 id="ideas" data-lang="zh">四、雙軌未來新主題靈感（從這篇長出你的下一題）</h3>
+<h3 data-lang="en">4. Dual-Track Research Ideas</h3>
+
+<div class="two">
+  <div class="card rec">
+    <h4 data-lang="zh">🟢 單卡／小實驗室可切入（開源＋模擬器）</h4>
+    <h4 data-lang="en">🟢 Single-GPU / Small Lab Track</h4>
+    <p data-lang="zh"><strong>1. 拿掉「精準外參假設」的自校正 3D PE</strong>：UNITAS 即使無深度仍須準確相機外參。你可以結合今日 Paper C（GenMap）或輕量 VGGT-μ，在單卡上測試「外參偏移 ±5° 時線上估計外參再送進 UNITAS」的穩健度。</p>
+    <p data-lang="en"><strong>1. Self-Calibrating 3D PE:</strong> Pair UNITAS with lightweight online pose estimators (e.g., VGGT-&mu;) so camera bumps of &plusmn;5&deg; do not break world coordinates.</p>
+    <p data-lang="zh"><strong>2. 專攻 VLABench 跨類別弱點</strong>：直接下載 27 GB 的 <code>UNITAS-LIBERO</code> 或 108 GB <code>UNITAS-VLABench</code>，把 Florence-2 視覺語意特徵換成開放詞彙 VLM 蒸餾頭，補齊跨類別（28.9% vs π0.5 38.2%）的語意泛化短板。</p>
+    <p data-lang="en"><strong>2. Fix Cross-Category Generalization:</strong> Use the MIT <code>UNITAS-VLABench</code> dataset to upgrade semantic object grounding where UNITAS (28.9%) trails &pi;0.5 (38.2%).</p>
+  </div>
+  <div class="card">
+    <h4 data-lang="zh">🟡 大廠／多卡算力路線</h4>
+    <h4 data-lang="en">🟡 Large-Scale / Multi-GPU Track</h4>
+    <p data-lang="zh"><strong>1. 把 3D 點動態＋觸覺反射接在一起</strong>：把 UNITAS 的 55 ms 3D 點流控制與昨日 TouchWAM 的 67 區觸覺流融合，解決柔性物體（如拉鍊、布料）在純 3D 表面點追蹤下容易遮擋失真的痛點。</p>
+    <p data-lang="en"><strong>1. Fuse 3D Point Flow with Tactile Reflex:</strong> Combine UNITAS's 55 ms metric 3D flow with tactile sensing for deformable objects like zippers and cloth.</p>
+    <p data-lang="zh"><strong>2. 用 DemoFoundry 合成百萬條跨機型 3D 流預訓練</strong>：結合 DexForce 後續的 <code>DemoFoundry</code>（2611.34671），擴展真實多機型實機評測（從 2 項擴至 20+ 項跨場域驗證）。</p>
+    <p data-lang="en"><strong>2. Multi-Embodiment Real-World Scaling:</strong> Scale 3D flow pretraining with synthetic pipelines (DemoFoundry) and validate across 20+ real-robot tasks.</p>
+  </div>
+</div>
+
+<div class="triad">
+  <div class="triad-head" data-lang="zh">PAPER A 帶得走三行總結（1 觀念 ＋ 1 對比數字 ＋ 1 單卡可做測試）</div>
+  <div class="triad-head" data-lang="en">PAPER A 3-LINE TAKEAWAY TRIAD</div>
+  <dl data-lang="zh">
+    <dt>核心觀念</dt><dd>用真實公尺與物理秒數統一 3D 動作流與場景流，並透過 MoT 讓動作專家在推論時跳過點動態分支，兼得「3D 幾何穩健」與「毫秒級速度」。</dd>
+    <dt>對比數字</dt><dd>1.7B 純動作僅 <strong>55.77 ms</strong>（快 8B Motus 43×），在 LIBERO-Plus 拿 <strong>89.1%</strong>（相機擾動 82.1% vs Fast-WAM 16.4%），3D 移動誤差較 PointWorld 降 <strong>35%</strong>。</dd>
+    <dt>單卡測試</dt><dd>直接拉 <code>DexForce/UNITAS</code> 與 27 GB <code>UNITAS-LIBERO</code>，先在單卡上跑「w/o Pretrain」復現 99.5% 基準，再刻意把相機外參偏轉 3° 測出系統真實崩潰邊界。</dd>
+  </dl>
+  <dl data-lang="en">
+    <dt>Concept</dt><dd>Unify action and scene flow in metric 3D and physical seconds, then let MoT skip flow branches at deployment for both 3D robustness and millisecond speed.</dd>
+    <dt>Contrast</dt><dd><strong>55.77 ms</strong> policy inference (43x faster than 8B Motus), <strong>89.1%</strong> LIBERO-Plus OOD (Camera 82.1% vs Fast-WAM 16.4%), and <strong>-35%</strong> 3D Moving ADE vs PointWorld.</dd>
+    <dt>1-GPU Test</dt><dd>Pull <code>DexForce/UNITAS</code> + <code>UNITAS-LIBERO</code> (27 GB), reproduce the 99.5% no-pretrain baseline, and inject a 3&deg; extrinsic error to measure real calibration sensitivity.</dd>
+  </dl>
+</div>
+
+<!-- ==================== PAPER B ==================== -->
+<section class="quick-read-card" id="paper-b">
+  <span class="badge teal" data-lang="zh">PAPER B · 前沿快讀 1｜通用具身導航與記憶（82/100）｜3 分鐘</span>
+  <span class="badge teal" data-lang="en">PAPER B · FRONTIER QUICK READ 1 | EMBODIED NAVIGATION (82/100) | 3 MIN</span>
+  <h3 class="qr-title" data-lang="zh">Etak：不建死板地圖也不微調，靠演進記憶讓導航狂飆 +25 點</h3>
+  <h3 class="qr-title" data-lang="en">Etak: Training-Free Evolving Memory Lifts Navigation +25 pts</h3>
+  <p class="qr-hook" data-lang="zh">把零碎歷史軌跡按房間語意動態串起來！HM3D-OVON 衝上 82.7% SR，建記憶時間不到 3D-Mem 一半。</p>
+  <p class="qr-hook" data-lang="en">Links raw past trajectories by semantic region to infer unseen shortcuts: 82.7% SR on HM3D-OVON in half the map time of 3D-Mem.</p>
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2612.30218" target="_blank" rel="noopener">arXiv 2612.30218</a>
+    <a href="https://arxiv.org/html/2612.30218" target="_blank" rel="noopener">arXiv HTML</a>
+    <a href="https://huggingface.co/papers/2612.30218" target="_blank" rel="noopener">HF Paper Page</a>
+    <a href="https://github.com/I-ESC/Etak" target="_blank" rel="noopener">GitHub (Pending)</a>
+  </div>
+
+  <p data-lang="zh">傳統室內導航常走兩個極端：要嘛先花老半天掃描建一張死板的離線地圖，要嘛針對單一指令格式硬訓 <button class="term" data-term="vln">視覺-語言導航 (VLN)</button> 模型，一換問法就當機。</p>
+  <p data-lang="en">Embodied navigation usually splits between rigid pre-built offline maps and narrow task-trained <button class="term" data-term="vln">VLN</button> models that break on open-ended requests.</p>
+
+  <p data-lang="zh">浙大與微軟研究院團隊提出完全免微調的 <strong>Etak</strong>：把現成 VLM（大腦推理器）跟現成 VLN（雙腳執行器）拆開分工，中間架起一套「<strong>演進關聯記憶（EAM）</strong>」。</p>
+  <p data-lang="en">Zhejiang Univ. &amp; Microsoft Research propose training-free <strong>Etak</strong>: pairing an off-the-shelf VLM reasoner with a VLN executor via an <strong>Evolving Associative Memory (EAM)</strong>.</p>
+
+  <p data-lang="zh">EAM 不把環境壓扁成冰冷幾何圖，而是保留原始走過畫面與成敗紀錄，把不同趟路途按「語意區域」串起來——就算機器人從沒一口氣走過 A 到 C，也能自己拼出捷徑，並在執行中靠三層驗證即時抓錯。</p>
+  <p data-lang="en">Instead of static abstract maps, EAM stores raw frames and outcomes linked by semantic regions, inferring shortcuts never traveled in full while multi-level verification catches executor errors mid-run.</p>
+
+  <p data-lang="zh">對比 15 個 SOTA（6 種地圖法＋9 種 VLN），Etak 在 HM3D-OVON 拿到 <strong>82.7% SR（+25.0 點）</strong>與 <strong>50.8% SPL（+16.8 點）</strong>，A-EQA 拉升 <strong>+24.2%</strong>，新基準 MMI-Nav 暴增 <strong>+29.4%–39.1%</strong>，且建構記憶平均只需 <strong>2.45 分鐘</strong>（不到 3D-Mem 4.78 分鐘的一半）。</p>
+  <p data-lang="en">Against 15 SOTA baselines, Etak hits <strong>82.7% SR (+25.0 pts)</strong> and <strong>50.8% SPL (+16.8 pts)</strong> on HM3D-OVON, +24.2% on A-EQA, and +29.4%–39.1% on MMI-Nav, building memory in <strong>2.45 min</strong> (under half of 3D-Mem's 4.78 min).</p>
+
+  <div class="counter-beat">
+    <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴（反方視角）</span>
+    <span class="cb-lbl" data-lang="en">HOLD ON — THE HIDDEN CATCH</span>
+    <span data-lang="zh">Etak 的大腦高度綁定頂級閉源 VLM（預設 <code>Gemini 4 Carbon</code>，消融對比 <code>GPT-6</code>），每趟任務的實際 API 費用、端到端延遲與實機表現皆尚未核實（<code>UNVERIFIED</code>）；更關鍵的是，論文雖附上 <code>github.com/I-ESC/Etak</code>，截至 12/22 仍未看到可運行的完整維護實碼，想直接搬來用還得再等等。</span>
+    <span data-lang="en">Etak depends heavily on proprietary frontier VLMs (<code>Gemini 4 Carbon</code> / <code>GPT-6</code>) with unverified API cost, latency, and real-robot validation; moreover, <code>github.com/I-ESC/Etak</code> had no verified maintained code as of Dec 22.</span>
+  </div>
+
+  <details class="deep-dive">
+    <summary>🔬 Paper B 進階細節：數據核實缺口與單卡可復現思路</summary>
+    <ul>
+      <li><strong>已核實基準與缺口</strong>：HM3D-OVON 82.7% SR / 50.8% SPL（對比最強基線分別 +25.0 / +16.8 點，隱含基線 57.7% / 34.0%）；A-EQA LLM-Match +24.2%；MMI-Nav SR +29.4%–39.1%。因 arXiv 直連受限，各單一基線原始分數與 Table 1 驗證消融具體差值標記 <code>UNVERIFIED</code>。</li>
+      <li><strong>🟢 單卡切入點</strong>：不必等官方釋碼——拿 Habitat-Sim 搭開源 7B/8B VLM（如 Qwen2.5-VL）實作「語意區域圖＋失敗經驗覆寫」的輕量版 EAM，實測本地開源小大腦能否守住 Etak 80% 以上的導航紅利。</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ==================== PAPER C ==================== -->
+<section class="quick-read-card trend" id="paper-c">
+  <span class="badge amber" data-lang="zh">PAPER C · 趨勢快讀 2｜影片先驗前饋 3D 重建（81/100）｜3 分鐘</span>
+  <span class="badge amber" data-lang="en">PAPER C · TREND QUICK READ 2 | VIDEO PRIORS FOR 3D (81/100) | 3 MIN</span>
+  <h3 class="qr-title" data-lang="zh">GenMap：14B 影片擴散改單步直出 3D，點圖誤差大降 32.6%</h3>
+  <h3 class="qr-title" data-lang="en">GenMap: 14B Video DiT Cuts Feed-Forward 3D Error by 32.6%</h3>
+  <p class="qr-hook" data-lang="zh">別再去噪了！零雜訊單次前饋＋DPT 直出深度，僅用 6 個資料集就反殺 30+ 資料集的 VGGT-Ω。</p>
+  <p class="qr-hook" data-lang="en">Drop iterative denoising: a zero-noise single-pass 14B video DiT with a DPT head beats 30+-dataset VGGT-Omega using just 6 datasets.</p>
+  <div class="resource-links">
+    <a href="https://arxiv.org/abs/2612.22925" target="_blank" rel="noopener">arXiv 2612.22925</a>
+    <a href="https://gen-map.github.io/" target="_blank" rel="noopener">Project Page</a>
+    <a href="https://github.com/szqwu/GenMap" target="_blank" rel="noopener">GitHub: GenMap</a>
+    <a href="https://huggingface.co/papers/2612.22925" target="_blank" rel="noopener">HF Paper Page</a>
+  </div>
+
+  <p data-lang="zh">過去做 <button class="term" data-term="feed-forward">前饋式 3D 重建</button>，幾乎清一色抱著靜態圖片骨幹（DINOv2 / DINOv3）不放。CMU 團隊（含 Deva Ramanan）懷疑：從 0.3B 放大到 6.7B 已經明顯撞牆，是不是該換看過大量運鏡的 <button class="term" data-term="video-dit">影片擴散變換器 (Video DiT)</button>？</p>
+  <p data-lang="en">Feed-forward <button class="term" data-term="feed-forward">3D reconstruction</button> has leaned on static image encoders (DINOv2/v3), whose scaling flattens by 6.7B. CMU tests whether pretrained <button class="term" data-term="video-dit">Video DiTs</button> offer steeper 3D scaling.</p>
+
+  <p data-lang="zh">他們直接拿預訓練的 <strong>Wan2.1-T2V-14B</strong> 做改造，並打破兩個刻板印象：第一，輸入稀疏 2–4 張照片後<strong>完全不加雜訊（timestep=0）直接單步回歸</strong>，表現竟然反殺 1/4/10 步流匹配；第二，捨棄 VAE 解碼深度，改用 DPT 稠密頭直接吐出點圖、相機姿態與真實尺度。</p>
+  <p data-lang="en">They adapt <strong>Wan2.1-T2V-14B</strong> with two counter-intuitive twists: pass sparse 2-4 views at <strong>timestep 0 with zero noise</strong> for single-pass regression (beating 1/4/10-step flow matching), and decode depth via a direct DPT head instead of the VAE.</p>
+
+  <p data-lang="zh">結果非常震撼：僅用 6 個訓練資料集，GenMap-14B 在 MapAnything 基準平均把點圖相對誤差從 0.135 砍到 <strong>0.091（-32.6%）</strong>、姿態 AUC@5 衝到 <strong>51.6</strong>，一舉擊敗吃 30+ 資料集的 VGGT-Ω（0.119）與 Depth Anything 3（0.191）。</p>
+  <p data-lang="en">Trained on just 6 datasets, GenMap-14B slashes pointmap error from 0.135 to <strong>0.091 (-32.6%)</strong> and hits <strong>51.6 Pose AUC@5</strong>—outperforming 30+-dataset VGGT-Omega (0.119) and Depth Anything 3 (0.191).</p>
+
+  <p data-lang="zh">同條件 ScanNet++ v2 縮放賽更清楚：從 Wan 1.3B（0.054 / 69.0 AUC）→ 5B（0.049 / 77.5）→ 14B（<strong>0.044 / 82.5 AUC</strong>），斜率明顯陡於 DINOv3-7B（0.047 / 77.0）與 V-JEPA 2.1（0.055 / 67.4）。</p>
+  <p data-lang="en">On controlled ScanNet++ v2 scaling, Wan climbs from 1.3B (69.0 AUC) to 5B (77.5) to 14B (<strong>0.044 rel / 82.5 AUC</strong>), outpacing DINOv3-7B (0.047 / 77.0) and V-JEPA 2.1 (0.055 / 67.4).</p>
+
+  <div class="counter-beat">
+    <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴（反方視角）</span>
+    <span class="cb-lbl" data-lang="en">HOLD ON — THE HIDDEN CATCH</span>
+    <span data-lang="zh">14B 怪物很吃資源：光跑 <strong>2–4 張 512×288 照片</strong>就要吃掉約 <strong>32 GB 顯存（bf16）</strong>，推論延遲也高於所有基線，根本塞不進單張消費級 24 GB 顯卡做即時 SLAM。另外官方目前只釋出 14B LoRA 權重（2.4 GB），1.3B 與 5B 尚未公開，且 <code>genmap/heads.py</code> 採用 <strong>FAIR 非商用研究授權</strong>。</span>
+    <span data-lang="en">The 14B backbone demands <strong>~32 GB VRAM (bf16)</strong> just for 2-4 views at 512x288 and runs slower than baselines. Only 14B LoRA weights (2.4 GB) are released (1.3B/5B unreleased), and <code>genmap/heads.py</code> carries a <strong>FAIR Noncommercial License</strong>.</span>
+  </div>
+
+  <details class="deep-dive">
+    <summary>🔬 Paper C 進階細節：設計消融數字、Token 陷阱與單卡蒸餾靈感</summary>
+    <ul>
+      <li><strong>關鍵消融（Wan 1.3B, 2 views）</strong>：單步直接回歸 <strong>0.054 rel / 69.0 AUC</strong> 全面擊敗 1 步（0.058 / 68.8）、4 步（0.059 / 68.0）與 10 步流匹配（0.061 / 66.5）；DPT 直出深度（0.054 rel / 62.1 τ）完勝 VAE 解碼深度（0.060 / 52.4 τ）。</li>
+      <li><strong>Token 數量陷阱（Wan 5B）</strong>：若直接沿用 Wan2.2 16× 下採樣（每視角僅 144 tokens），5B 竟會倒退到 0.060 rel / 68.3 AUC（比 1.3B 還爛）；把輸入放大 2× 維持 576 tokens/視角才拉回 0.049 rel / 77.5 AUC。</li>
+      <li><strong>🟢 單卡切入點</strong>：把 GenMap-14B 當離線 3D 教師，對無標註多視角影片自動產出高精度點圖與相機位姿偽真值，再用單卡蒸餾給 120M 級輕量前端（如 VGGT-μ）跑即時 SLAM。</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ==================== ACTIVE RECALL ==================== -->
+<h2 id="quiz">
+  <span class="track" data-lang="zh">ACTIVE RECALL｜讀後 3 題工程權衡直覺檢核</span>
+  <span class="track" data-lang="en">ACTIVE RECALL | 3 ENGINEERING TRADE-OFF CHECKS</span>
+  <span data-lang="zh">先在腦中選 A 或 B，再點開看解答</span>
+  <span data-lang="en">Pick A or B in your head before opening each answer</span>
+</h2>
+
+<div class="quiz-box">
+  <details class="quiz-card">
+    <summary>
+      <span data-lang="zh">Q1｜你在工廠部署 UNITAS 時拿掉了深度相機（改用 64 層視錐路由），隔天維修人員不小心把固定支架撞歪 4° 卻沒重新標定相機外參。模型會無感穩跑（A），還是精準度大幅崩跌（B）？</span>
+      <span data-lang="en">Q1 | You deploy UNITAS depth-free (frustum routing), and someone bumps the camera mount by 4&deg; without recalibrating extrinsics. Will it stay unaffected (A) or degrade sharply (B)?</span>
+    </summary>
+    <div class="quiz-ans" data-lang="zh"><strong>選 B。</strong>視錐路由只是免除深度圖輸入，仍嚴格依賴正確的相機內外參 <code>(K, T^W)</code> 把 64 層候選點投影到世界座標系。外參一旦偏掉，整套 3D 空間編碼都會系統性位移。</div>
+    <div class="quiz-ans" data-lang="en"><strong>Pick B.</strong> Frustum routing removes depth input, not calibration: it still projects the 64 ray depths into world coordinates using <code>(K, T^W)</code>, so uncalibrated camera shifts misalign the entire 3D frame.</div>
+  </details>
+
+  <details class="quiz-card">
+    <summary>
+      <span data-lang="zh">Q2｜你要把 UNITAS 搬上真機做 15 Hz 即時閉環抓取，不需要螢幕同步顯示 3D 未來預演。推論時該開啟完整「動作＋場景流」模式（A），還是切換「純動作」跳過點動態專家（B）？</span>
+      <span data-lang="en">Q2 | For 15 Hz real-time closed-loop grasping on a real robot (no live 3D preview needed), should you run full action + scene flow (A) or policy-only mode skipping the dynamics expert (B)?</span>
+    </summary>
+    <div class="quiz-ans" data-lang="zh"><strong>選 B。</strong>UNITAS 的 MoT 動作專家刻意不讀取未來動作流與場景流，訓練時 3D 物理知識已蒸進共享觀測 KV。走純動作模式單卡只要 <strong>55.77 ms（~18 Hz）</strong>，全開場景流則會暴增至 305–562 ms 拖垮閉環。</div>
+    <div class="quiz-ans" data-lang="en"><strong>Pick B.</strong> UNITAS's action expert does not attend to future flows at inference. Policy-only mode hits <strong>55.77 ms (~18 Hz)</strong> vs 305-562 ms with full scene flow, while keeping the 3D-grounded representation.</div>
+  </details>
+
+  <details class="quiz-card">
+    <summary>
+      <span data-lang="zh">Q3｜團隊想把預訓練影片擴散模型（Wan）改造成稀疏視角 3D 重建器，工程師提議保留「10 步流匹配去噪＋VAE 解碼深度」（A），另一人提議「零雜訊單步回歸＋DPT 直出頭」（B），誰的方案較準且較快？</span>
+      <span data-lang="en">Q3 | Adapting a video DiT (Wan) for sparse-view 3D reconstruction: keep 10-step flow matching + VAE depth decoding (A), or use zero-noise 1-pass regression + a DPT head (B)?</span>
+    </summary>
+    <div class="quiz-ans" data-lang="zh"><strong>選 B。</strong>GenMap 的受控消融明確反轉直覺：零雜訊單步回歸（0.054 rel / 69.0 AUC）同時打敗 1/4/10 步流匹配（0.058–0.061），且 DPT 直出頭（62.1 τ）遠勝 VAE 解碼（52.4 τ），又快又準。</div>
+    <div class="quiz-ans" data-lang="en"><strong>Pick B.</strong> GenMap's ablations prove zero-noise 1-pass regression (0.054 rel / 69.0 AUC) beats 1/4/10-step flow matching (0.058-0.061), and a direct DPT head (62.1 &tau;) far outperforms VAE depth decoding (52.4 &tau;).</div>
+  </details>
+</div>
+
+<!-- ==================== VOCABULARY FOLDOUT ==================== -->
+<details class="fold">
+  <summary data-lang="zh">📖 論文英文精選 6 詞（CEFR B1–B2 工程閱讀必備）</summary>
+  <summary data-lang="en">📖 6 Essential Engineering Vocabulary Terms (CEFR B1–B2)</summary>
+  <dl class="gloss">
+    <dt>metric scale / 真實公尺尺度</dt>
+    <dd data-lang="zh">具備真實物理單位（如公尺、公分）而非僅有相對遠近比例的 3D 幾何尺度（UNITAS 與 GenMap 的核心要求）。</dd>
+    <dd data-lang="en">3D geometry measured in real physical units (meters/cm) rather than up-to-scale relative proportions.</dd>
+    <dt>back-projection / 反投影</dt>
+    <dd data-lang="zh">利用相機內參與深度圖，把 2D 照片上的每個像素點還原回 3D 空間座標的幾何運算。</dd>
+    <dd data-lang="en">Mapping 2D image pixels back into 3D space using camera intrinsics and depth values.</dd>
+    <dt>frustum / 相機視錐體</dt>
+    <dd data-lang="zh">相機鏡頭往外看出去呈截頭金字塔狀的可見 3D 空間範圍（UNITAS 沿視錐射線採樣 64 層深度）。</dd>
+    <dd data-lang="en">The 3D truncated pyramid region visible to a camera along its viewing rays.</dd>
+    <dt>extrinsics &amp; intrinsics / 相機外參與內參</dt>
+    <dd data-lang="zh">內參是焦距與光心（鏡頭本身特性），外參是相機相對於世界或機器人底座的 3D 位置與旋轉角。</dd>
+    <dd data-lang="en">Intrinsics describe lens geometry (focal length/center); extrinsics describe the camera's 3D pose in the world.</dd>
+    <dt>associative memory / 關聯記憶</dt>
+    <dd data-lang="zh">不按固定表格死存，而是依據語意相似性把不同時間點的片段記憶串聯起來的檢索結構（Etak 核心）。</dd>
+    <dd data-lang="en">A memory graph linking raw experiences across different episodes via shared semantic regions.</dd>
+    <dt>scaling curve / 縮放曲線</dt>
+    <dd data-lang="zh">隨著模型參數量或資料量放大，誤差持續下降的趨勢斜率（GenMap 證實 Video DiT 曲線比 DINO 更陡）。</dd>
+    <dd data-lang="en">How rapidly error drops as model parameters or training data grow.</dd>
+  </dl>
+</details>
+
+<!-- ==================== CLOSING CONCLUSION ==================== -->
+<div class="conclusion">
+  <div class="qa">
+    <span class="q" data-lang="zh">今日最該記住的 1 條架構原則</span>
+    <span class="q" data-lang="en">#1 ARCHITECTURAL PRINCIPLE TO KEEP</span>
+    <span class="a" data-lang="zh"><strong>把「物理座標與時間」寫進表徵，而不是指望大模型自己從 2D 像素猜出來</strong>：UNITAS 用公尺 3D 點流＋物理秒數讓 1.7B 完勝 8B 影片 WAM；GenMap 證實直接把影片先驗單步回歸到 3D 點圖勝過多步擴散生成；Etak 保留原始軌跡語意關聯而非死板離線地圖，三篇都指向「對齊物理結構比無腦堆參數更划算」。</span>
+    <span class="a" data-lang="en"><strong>Bake physical coordinates and time into the interface instead of forcing giant models to guess from 2D pixels:</strong> UNITAS's 1.7B metric 3D WAM beats 8B video models, GenMap's 1-pass DPT regression beats multi-step denoising, and Etak's semantic trajectory links beat static offline maps.</span>
+  </div>
+  <div class="qa">
+    <span class="q" data-lang="zh">今日最該警惕的 1 個落地限制</span>
+    <span class="q" data-lang="en">#1 DEPLOYMENT CAVEAT TO WATCH</span>
+    <span class="a" data-lang="zh"><strong>實機驗證與邊緣算力仍是共同考驗</strong>：UNITAS 雖開源 711 GB 資料且推論 55.77 ms，但實機僅測 2 題且強依賴外參標定；GenMap 14B 吃 32 GB 顯存僅適合當離線教師；Etak 尚無可跑實碼且綁定閉源 VLM。落地前務必先針對外參漂移、顯存上限與 API 延遲做壓力測試。</span>
+    <span class="a" data-lang="en"><strong>Real-world validation and edge budgets remain tight:</strong> UNITAS needs calibrated extrinsics and has only 2 real tasks; GenMap-14B needs ~32 GB VRAM; Etak lacks verified public code and relies on closed VLMs. Stress-test calibration and latency before deployment.</span>
+  </div>
+</div>
+
+<footer>
+  <span>Daily Paper Digest · 2026-12-23 · @thing v3 Morandi</span>
+  <span>arXiv: 2610.12099 · 2612.30218 · 2612.22925</span>
+</footer>
+
+<script type="application/json" id="digest-metadata">
+{
+  "date": "2026-12-23",
+  "term_db_count": 12,
+  "papers": [
+    {
+      "arxiv_id": "2610.12099",
+      "short_name": "UNITAS",
+      "role": "deep_read",
+      "score": 88,
+      "milestone_candidate": true,
+      "branch_id": "1.1",
+      "one_line_breakthrough": "以 1.7B 3D 原生世界動作模型（世界對齊 3D PE＋物理時間軌跡分詞器＋MoT 雙專家）統一動作與 3D 場景流，純動作推論僅 55.77 ms，在 LIBERO (99.8%)、LIBERO-Plus (89.1%) 與 RoboTwin 2.0 (93.04%) 擊敗 5B–8B 影片 WAM。",
+      "one_line_limitation": "實機僅測 2 項任務各 20 次且未揭露硬體規格；即便無深度視錐路由可行，仍強依賴精準相機內外參與 URDF，且 VLABench 跨類別（28.9%）落後 π0.5（38.2%）。",
+      "glossary_keys": [
+        "world-model",
+        "rgb-d",
+        "scene-flow",
+        "urdf",
+        "forward-kinematics",
+        "mot",
+        "flow-matching",
+        "action-chunking",
+        "closed-loop"
+      ]
+    },
+    {
+      "arxiv_id": "2612.30218",
+      "short_name": "Etak",
+      "role": "quick_read_1",
+      "score": 82,
+      "milestone_candidate": false,
+      "branch_id": "1.2",
+      "one_line_breakthrough": "免微調結合現成 VLM 推理器、VLN 執行器與演進關聯記憶（EAM），僅 2.45 分鐘建構場景記憶（不到 3D-Mem 一半），於 HM3D-OVON 達 82.7% SR（+25.0 點）、A-EQA +24.2%、MMI-Nav +29.4%–39.1%。",
+      "one_line_limitation": "高度仰賴閉源前沿 VLM（Gemini 4 Carbon / GPT-6）且 API 成本延遲與實機表現未驗證，GitHub 倉庫截至 12/22 尚無已核實可維護實碼。",
+      "glossary_keys": [
+        "vln",
+        "closed-loop"
+      ]
+    },
+    {
+      "arxiv_id": "2612.22925",
+      "short_name": "GenMap",
+      "role": "quick_read_2",
+      "score": 81,
+      "milestone_candidate": true,
+      "branch_id": "2.2",
+      "one_line_breakthrough": "將 14B 影片擴散骨幹（Wan2.1）改造為零雜訊、單次前饋直出 DPT 3D 重建器，僅用 6 個資料集即把點圖誤差降 32.6%（0.091 vs 0.135）並證實影片先驗縮放曲線陡於 DINOv3-7B。",
+      "one_line_limitation": "推論延遲高於基線、2–4 視角 512×288 需約 32 GB 顯存，目前僅釋出 14B LoRA 權重且 heads.py 含 FAIR 非商用授權。",
+      "glossary_keys": [
+        "feed-forward",
+        "video-dit",
+        "flow-matching"
+      ]
+    }
+  ]
+}
+</script>
+
+</article>
+
+<div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+  <div class="svg-modal-inner">
+    <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+    <div class="svg-modal-content" id="svg-modal-content"></div>
+  </div>
+</div>
+
+<div class="term-backdrop" id="term-backdrop" onclick="if(event.target===this) closeTermSheet()">
+  <div class="term-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="term-sheet-head">
+      <div>
+        <div class="term-sheet-cat" id="ts-cat"></div>
+        <div class="term-sheet-title" id="ts-title"></div>
+      </div>
+      <button class="term-sheet-close" type="button" onclick="closeTermSheet()">✕</button>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-def"></span>
+      <p id="ts-def"></p>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-int"></span>
+      <p id="ts-int"></p>
+    </div>
+    <div class="term-row paper-role">
+      <span class="term-row-lbl" id="ts-lbl-paper"></span>
+      <p id="ts-paper"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TERM_DB = {
+  "world-model": {
+    "cat_zh": "① 具身大腦與控制",
+    "cat_en": "1. Embodied Brain & Control",
+    "title_zh": "世界模型 / 世界動作模型 (World Model / WAM)",
+    "title_en": "World Model / World Action Model (WAM)",
+    "def_zh": "預測「做了某動作後，環境幾何或畫面會怎麼演變」的生成式模型；結合動作解碼即為世界動作模型（WAM）。",
+    "def_en": "A generative model predicting how the environment evolves under candidate actions; paired with action decoding, it forms a WAM.",
+    "int_zh": "像打撞球前先在腦中預演母球撞過去後各顆球會滾去哪，確認不洗袋才出桿。",
+    "int_en": "Like picturing where every billiard ball will roll before taking the shot.",
+    "paper_zh": "UNITAS 捨棄 2D 像素影片，改在真實公尺 3D 空間同步預測手爪軌跡與場景 3D 流動，僅 1.7B 就打敗 6B–8B 影片 WAM。",
+    "paper_en": "UNITAS replaces 2D pixel video with metric 3D point dynamics, beating 6B-8B video WAMs at just 1.7B parameters."
+  },
+  "rgb-d": {
+    "cat_zh": "② 3D 空間與視覺表徵",
+    "cat_en": "2. 3D Space & Visual Representations",
+    "title_zh": "彩色深度感測 (RGB-D)",
+    "title_en": "RGB-D Sensing",
+    "def_zh": "同時記錄彩色畫面（RGB）與每個像素到鏡頭真實距離（Depth）的感測格式，可用相機內外參直接反投影成 3D 點雲。",
+    "def_en": "Sensing that captures both color images (RGB) and per-pixel metric depth (D), allowing direct 3D back-projection via camera calibration.",
+    "int_zh": "不只拍出一張平面照片，還幫照片裡每個像素貼上一張「距離鏡頭幾公分」的捲尺標籤。",
+    "int_en": "Not just a flat photo—every pixel carries a tape-measure tag telling how far away it is.",
+    "paper_zh": "UNITAS 訓練時用 RGB-D 反投影建立 3D 位置編碼，但推論若缺深度，可用 64 層視錐路由（Frustum Routing）只跌 0.25 點補位。",
+    "paper_en": "UNITAS uses RGB-D back-projection during training, yet its 64-depth frustum routing drops only 0.25 pts when depth is absent at test time."
+  },
+  "scene-flow": {
+    "cat_zh": "② 3D 空間與視覺表徵",
+    "cat_en": "2. 3D Space & Visual Representations",
+    "title_zh": "三維場景流 (3D Scene Flow)",
+    "title_en": "3D Scene Flow",
+    "def_zh": "描述 3D 空間中每個物體表面點在未來一段時間內如何移動的連續位移向量場，保留剛體幾何與真實公尺距離。",
+    "def_en": "A dense 3D displacement field describing how every surface point in a scene moves over time in real metric coordinates.",
+    "int_zh": "像給桌上的杯子與書本貼滿螢光小點，直接記錄每顆小點未來 1 秒在三度空間往哪飛。",
+    "int_en": "Like sticking glowing dots on every object and tracking their exact 3D paths over the next second.",
+    "paper_zh": "UNITAS 把動作流與 3D 場景流壓進同一個物理時間詞元空間，在 RoboTwin 將移動物體誤差比 PointWorld 大砍 35%。",
+    "paper_en": "UNITAS encodes action flow and 3D scene flow in one physical-time token space, cutting Moving ADE by 35% vs PointWorld."
+  },
+  "urdf": {
+    "cat_zh": "② 3D 空間與視覺表徵",
+    "cat_en": "2. 3D Space & Visual Representations",
+    "title_zh": "統一機器人描述格式 (URDF)",
+    "title_en": "Unified Robot Description Format (URDF)",
+    "def_zh": "用 XML 精確定義機器人各連桿尺寸、關節旋轉軸與外觀網格的標準運動學檔案，是模擬器與跨機型對齊的基礎。",
+    "def_en": "An XML specification defining a robot's links, joint axes, and geometric meshes used across simulators and kinematic pipelines.",
+    "int_zh": "就像機器人的「骨骼體檢說明書」，寫明手臂多長、夾爪長什麼形狀、關節怎麼轉。",
+    "int_en": "A robot's anatomical blueprint specifying exact link lengths, joint limits, and gripper mesh geometry.",
+    "paper_zh": "UNITAS 從每支手臂的 URDF 夾爪幾何均勻採樣 20 個控制點，並用 URDF 遮罩把機械臂從背景場景流中乾淨切離。",
+    "paper_en": "UNITAS samples 20 control points per arm from the URDF gripper mesh and uses URDF masks to separate robot pixels from scene flow."
+  },
+  "forward-kinematics": {
+    "cat_zh": "② 3D 空間與視覺表徵",
+    "cat_en": "2. 3D Space & Visual Representations",
+    "title_zh": "正向運動學 (Forward Kinematics / FK)",
+    "title_en": "Forward Kinematics (FK)",
+    "def_zh": "已知每個馬達關節的轉角，透過幾何矩陣連乘精確算出夾爪或指尖在 3D 世界座標中位置與姿態的運算。",
+    "def_en": "Computing exact 3D end-effector or gripper point positions in world space from measured joint angles and link geometry.",
+    "int_zh": "知道肩膀轉 30 度、手肘彎 45 度，就能精準算出指尖現在停在桌上哪個座標。",
+    "int_en": "Knowing your shoulder and elbow angles lets you compute exactly where your fingertips sit in 3D space.",
+    "paper_zh": "UNITAS 用 FK 把各機型不同維度的關節指令統一投影成 20 個 3D 夾爪點軌跡，讓單臂、雙臂與人手共享同套語言。",
+    "paper_en": "UNITAS maps heterogeneous joint commands via FK into 20 3D gripper point trajectories so different robots share one metric interface."
+  },
+  "mot": {
+    "cat_zh": "③ 模型架構與訓練範式",
+    "cat_en": "3. Architecture & Training",
+    "title_zh": "混合變換器架構 (Mixture-of-Transformers / MoT)",
+    "title_en": "Mixture-of-Transformers (MoT)",
+    "def_zh": "在同一個模型裡並排多條專責不同模態的 Transformer 專家分支，透過共享注意力鍵值（KV）協作、推論時可按需跳過分支。",
+    "def_en": "Parallel modality-specialized Transformer experts sharing attention KV context, allowing selective branch execution at inference.",
+    "int_zh": "像同間辦公室坐著「物理預演師」和「機械臂操盤手」，共用白板資訊，但趕時間時操盤手可直接出招不等預演。",
+    "int_en": "Like a physics simulator and a motor operator sharing one whiteboard—at rush hour, the operator can act without waiting for full playback.",
+    "paper_zh": "UNITAS 並排 826M 點動態專家與 256M 動作專家；純動作模式直接跳過兩條流分支，單卡 5090 D 僅需 55.77 ms。",
+    "paper_en": "UNITAS pairs an 826M point-dynamics expert with a 256M action expert; policy-only mode skips flow branches for 55.77 ms inference."
+  },
+  "flow-matching": {
+    "cat_zh": "③ 模型架構與訓練範式",
+    "cat_en": "3. Architecture & Training",
+    "title_zh": "流匹配 (Flow Matching / Rectified Flow)",
+    "title_en": "Flow Matching / Rectified Flow",
+    "def_zh": "學習平滑速度場、把高斯雜訊沿近直線軌跡快速推向目標連續動作或 3D 軌跡的生成訓練法。",
+    "def_en": "A generative training objective that learns a velocity field mapping noise along near-straight paths to target continuous actions or 3D trajectories.",
+    "int_zh": "比起傳統擴散繞遠路去噪，流匹配像拉出一條筆直滑道，只需 10 步就能算出平順動作。",
+    "int_en": "A straight highway from random noise to smooth trajectories in just a handful of Euler steps.",
+    "paper_zh": "UNITAS 用 10 步整流流生成動作與點流；反觀 GenMap 在 3D 重建上實證「單步直接回歸」比多步流匹配更準（0.054 vs 0.061）。",
+    "paper_en": "UNITAS uses 10-step rectified flow for action/point generation, while GenMap shows 1-pass direct regression beats multi-step flow matching for 3D reconstruction."
+  },
+  "action-chunking": {
+    "cat_zh": "① 具身大腦與控制",
+    "cat_en": "1. Embodied Brain & Control",
+    "title_zh": "動作分塊 (Action Chunking)",
+    "title_en": "Action Chunking",
+    "def_zh": "每次推論一次輸出未來連續多步的末端執行器控制序列，而非逐幀吐出孤立指令，降低抖動與累積漂移。",
+    "def_en": "Predicting a contiguous multi-step chunk of future robot commands per forward pass to reduce jitter and compounding drift.",
+    "int_zh": "像伸手拿水杯是一氣呵成的一段弧線，而不是每移動 1 公分就停下來重新發呆。",
+    "int_en": "Reaching for a mug in one smooth arc rather than freezing every centimeter to rethink.",
+    "paper_zh": "UNITAS 一次輸出未來 1.0–1.5 秒的相對末端位移與夾爪開合塊，且用真實物理秒數對齊不同頻率資料集（6–20 Hz）。",
+    "paper_en": "UNITAS outputs 1.0-1.5 s end-effector action chunks aligned in physical seconds across 6-20 Hz datasets."
+  },
+  "closed-loop": {
+    "cat_zh": "① 具身大腦與控制",
+    "cat_en": "1. Embodied Brain & Control",
+    "title_zh": "閉環控制與一致率 (Closed-Loop)",
+    "title_en": "Closed-Loop Control & Consistency",
+    "def_zh": "機器人每做一步都會真實改變環境，下一步必須根據新畫面修正，考驗模型長程糾錯與「預測是否吻合實做」的一致性。",
+    "def_en": "Continuous execution where every action alters the world and subsequent observations reflect prior mistakes.",
+    "int_zh": "像真正在廚房切菜而不是看影片背步驟：刀偏了一點，下一刀得看著實況自己修回來。",
+    "int_en": "Actually cooking in a kitchen rather than watching a video—if a cut drifts, your next move must correct it.",
+    "paper_zh": "UNITAS 在 RoboTwin 閉環行動－場景一致性測出 64.26% Acc@1cm，幾乎是影片 WAM 基線（30–36%）的兩倍。",
+    "paper_en": "On RoboTwin closed-loop action-scene consistency, UNITAS reaches 64.26% Acc@1cm—nearly double video WAM baselines (30-36%)."
+  },
+  "vln": {
+    "cat_zh": "① 具身大腦與控制",
+    "cat_en": "1. Embodied Brain & Control",
+    "title_zh": "視覺-語言導航 (VLN)",
+    "title_en": "Vision-and-Language Navigation (VLN)",
+    "def_zh": "讓移動機器人讀懂人類自然語言指令（如「去客廳茶几旁找紅色馬克杯」），僅憑相機畫面在未知室內環境規劃路線抵達目標。",
+    "def_en": "Navigating an embodied agent through unseen indoor spaces to follow natural-language instructions using visual observations.",
+    "int_zh": "像幫第一次來你家的朋友指路，他邊看房間擺設邊找路走到你要的東西旁邊。",
+    "int_en": "Guiding a first-time visitor through a house using only spoken directions and what they see.",
+    "paper_zh": "Etak 不重訓任何 VLN 模型，而是把現成 VLN 當底層走步執行器，上面疊加演進關聯記憶與 VLM 監督大腦。",
+    "paper_en": "Etak leaves off-the-shelf VLN models frozen as local executors underneath its Evolving Associative Memory and VLM reasoner."
+  },
+  "feed-forward": {
+    "cat_zh": "② 3D 空間與視覺表徵",
+    "cat_en": "2. 3D Space & Visual Representations",
+    "title_zh": "前饋式 3D 重建 (Feed-Forward 3D)",
+    "title_en": "Feed-Forward 3D Reconstruction",
+    "def_zh": "輸入幾張未標定相機位姿的稀疏照片，模型單次前向推論就直接吐出 3D 點圖、相機內外參與真實尺度，省去耗時的逐場景最佳化。",
+    "def_en": "Predicting 3D pointmaps, camera poses, intrinsics, and metric scale from sparse unposed views in a single forward pass without per-scene optimization.",
+    "int_zh": "像看一眼房間兩張照片就瞬間在腦中立起 3D 模型，不用架腳架拍一百張慢慢算。",
+    "int_en": "Mentally building a metric 3D room from two snapshots in one glance instead of running slow offline SfM.",
+    "paper_zh": "GenMap 把 14B 影片擴散骨幹改造成單次前饋 3D 重建器，僅用 6 個訓練資料集就全面擊敗 30+ 資料集的 VGGT-Ω。",
+    "paper_en": "GenMap turns a 14B video DiT into a single-pass feed-forward 3D reconstructor, beating 30+-dataset VGGT-Omega using only 6 datasets."
+  },
+  "video-dit": {
+    "cat_zh": "③ 模型架構與訓練範式",
+    "cat_en": "3. Architecture & Training",
+    "title_zh": "影片擴散變換器 (Video DiT)",
+    "title_en": "Video Diffusion Transformer (Video DiT)",
+    "def_zh": "在影片 VAE 壓縮潛空間裡，用純 Transformer 跨時空幀做全域注意力的生成骨幹，天然學過大量視角變換與 3D 物理一致性。",
+    "def_en": "A pure Transformer backbone operating on video VAE latents across space and time, implicitly learning strong 3D multi-view consistency.",
+    "int_zh": "看過海量運鏡影片的視覺大腦：因為常練習鏡頭繞物體轉一圈，潛意識早就懂立體幾何。",
+    "int_en": "A backbone trained on massive camera-motion video that implicitly learns 3D geometry from watching views shift.",
+    "paper_zh": "GenMap 在受控縮放實驗證明 Video DiT（Wan 1.3B→14B）的 3D 幾何縮放斜率比靜態圖片自監督（DINOv2/v3）更陡峭。",
+    "paper_en": "GenMap's controlled scaling law shows Video DiT (Wan 1.3B to 14B) scales steeper for 3D geometry than image SSL (DINOv2/v3)."
+  }
+};
+  const visitedTerms = new Set();
+
+  function updateTermProgress() {
+    var total = Object.keys(TERM_DB || {}).length;
+    var el = document.getElementById("term-progress");
+    if (!el || !total) return;
+    var lang = document.documentElement.getAttribute("data-active-lang") || "zh";
+    el.textContent = lang === "en"
+      ? "Checked " + visitedTerms.size + " / " + total + " terms"
+      : "已點閱 " + visitedTerms.size + " / " + total + " 個術語";
+  }
+
+  function openTermSheet(key) {
+    var item = TERM_DB && TERM_DB[key];
+    if (!item) return;
+    var isEn = (document.documentElement.getAttribute("data-active-lang") || "zh") === "en";
+    document.getElementById("ts-cat").textContent = isEn ? item.cat_en : item.cat_zh;
+    document.getElementById("ts-title").textContent = isEn ? item.title_en : item.title_zh;
+    document.getElementById("ts-lbl-def").textContent = isEn ? "1. General Definition (Reusable)" : "1. 通用定義（帶得走）";
+    document.getElementById("ts-def").textContent = isEn ? item.def_en : item.def_zh;
+    document.getElementById("ts-lbl-int").textContent = isEn ? "2. Core Intuition" : "2. 核心直覺（好記憶）";
+    document.getElementById("ts-int").textContent = isEn ? item.int_en : item.int_zh;
+    document.getElementById("ts-lbl-paper").textContent = isEn ? "3. Role in This Paper" : "3. 本篇用法（對號入座）";
+    document.getElementById("ts-paper").textContent = isEn ? item.paper_en : item.paper_zh;
+    document.getElementById("term-backdrop").classList.add("open");
+    visitedTerms.add(key);
+    document.querySelectorAll('button.term[data-term="' + key + '"]').forEach(function (b) { b.classList.add("visited"); });
+    updateTermProgress();
+  }
+
+  function closeTermSheet() {
+    var el = document.getElementById("term-backdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-active-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-Hant-TW" : "en");
+    var bz = document.getElementById("btn-zh"), be = document.getElementById("btn-en");
+    if (bz) bz.classList.toggle("active", lang === "zh");
+    if (be) be.classList.toggle("active", lang === "en");
+    try { localStorage.setItem("daily_paper_lang", lang); } catch (e) {}
+    updateTermProgress();
+  }
+  function openMediaModal(el) {
+    var media = el.querySelector("svg, img");
+    if (!media) return;
+    document.getElementById("svg-modal-content").innerHTML = media.outerHTML;
+    document.getElementById("svg-modal").classList.add("open");
+  }
+  function closeSvgModal() {
+    document.getElementById("svg-modal").classList.remove("open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSvgModal(); closeTermSheet(); }
+  });
+
+  (function init() {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    function syncTheme() { if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "淺色模式" : "深色模式"; }
+    syncTheme();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("thing-theme", next); } catch (e) {}
+        syncTheme();
+      });
+    }
+    try {
+      var savedLang = localStorage.getItem("daily_paper_lang");
+      if (savedLang === "en" || savedLang === "zh") setLang(savedLang);
+    } catch (e) {}
+    document.querySelectorAll(".svg-scroll, .fig-img-wrap").forEach(function (el) {
+      el.addEventListener("click", function () { openMediaModal(el); });
+    });
+    document.querySelectorAll("button.term").forEach(function (b) {
+      b.addEventListener("click", function () { openTermSheet(b.dataset.term); });
+    });
+    updateTermProgress();
+
+    /* ---------- @thing v3 純 CSS 數據圖表渲染器 (.hbar / .dv) ---------- */
+    function n(x) { return parseFloat(x); }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function fmt(v, unit, sign, dec) { var s = isNaN(dec) ? (Math.round(v * 100) / 100).toString() : v.toFixed(dec); if (sign && v > 0) s = "+" + s; return s + (unit || ""); }
+
+    document.querySelectorAll(".hbar").forEach(function (box) {
+      var max = n(box.dataset.max), unit = box.dataset.unit || "", dec = parseInt(box.dataset.decimals, 10);
+      box.querySelectorAll(".hb-row").forEach(function (r) {
+        var v = n(r.dataset.value); r.textContent = "";
+        r.appendChild(mk("span", null, r.dataset.label));
+        var t = mk("span", "t"), i = mk("i"); i.style.width = Math.min(v / max * 100, 100) + "%"; t.appendChild(i); r.appendChild(t);
+        r.appendChild(mk("span", "v", r.dataset.text || fmt(v, unit, false, dec)));
+      });
+    });
+
+    document.querySelectorAll(".dv").forEach(function (box) {
+      var min = n(box.dataset.min), max = n(box.dataset.max), span = max - min, unit = box.dataset.unit || "";
+      var zero = (0 - min) / span * 100;
+      box.querySelectorAll(".dv-row").forEach(function (r) {
+        var v = n(r.dataset.value), w = Math.abs(v) / span * 100, dir = v >= 0 ? "up" : "down";
+        var track = mk("span", "dv-track"), bar = mk("i", "dv-bar " + (r.dataset.tone === "ref" ? "ref" : dir)), z = mk("i", "dv-zero");
+        bar.style.width = w + "%"; bar.style.left = (v >= 0 ? zero : zero - w) + "%"; z.style.left = zero + "%";
+        track.appendChild(bar); track.appendChild(z);
+        r.textContent = ""; r.appendChild(mk("span", "dv-label", r.dataset.label)); r.appendChild(track);
+        r.appendChild(mk("span", "dv-val " + (r.dataset.tone === "ref" ? "" : dir), r.dataset.text || fmt(v, unit, true, parseInt(box.dataset.decimals, 10))));
+      });
+    });
+
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    });
+  })();
+</script>
+</body>
+</html>
