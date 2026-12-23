@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-active-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Xiaomi-Robotics-U1 - Daily Paper Digest</title>
+  <script>
+    (function () {
+      var t = null;
+      var q = /[?&]theme=(light|dark)/.exec(location.search);
+      if (q) t = q[1]; else try { t = localStorage.getItem("thing-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    /* ---------- @thing v3 Tokens（低飽和莫蘭迪配色；淺色＝暖紙白底＋近黑字，深色＝純黑底＋白字） ---------- */
+    :root {
+      --bg: #faf8f5; --paper: #ffffff; --ink: #24211e; --ink-2: #45413c; --ink-3: #6f6962;
+      --line: rgba(36, 33, 30, 0.13); --track: #ebe8e3; --shadow: rgba(36, 33, 30, 0.16);
+      --accent: #4d6b80; --accent-soft: #edf1f4;
+      --alarm: #a14a41; --alarm-soft: #f6eae7;
+      --caution: #87652f; --caution-soft: #f5efe3;
+      --up: #a8534a; --down: #45705a; --neutral: #a7a29b;
+      --sA: #5f7f94; --sB: #977850; --sC: #7d6d8c; --sD: #6a785f;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000; --paper: #0f0f0f; --ink: #ffffff; --ink-2: #f4f2ee; --ink-3: #aca69d;
+      --line: rgba(243, 240, 234, 0.18); --track: #1f1f1f; --shadow: rgba(243, 240, 234, 0.14);
+      --accent: #a3bccd; --accent-soft: #141c22;
+      --alarm: #e0958c; --alarm-soft: #2a1715;
+      --caution: #d7b487; --caution-soft: #261e14;
+      --up: #e2968d; --down: #97c3a3; --neutral: #8f8a84;
+      --sA: #9fb5c4; --sB: #d3b58f; --sC: #b9a8c5; --sD: #adb99f;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.75; overflow-wrap: anywhere;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    article { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    @media (min-width: 640px) { article { padding: 44px 32px 80px; } body { font-size: 17px; } }
+
+    h1, h1.paper-title { font-size: 1.375rem; line-height: 1.45; margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+    @media (min-width: 640px) { h1, h1.paper-title { font-size: 1.9rem; } h2 { font-size: 1.3rem; } }
+    h2 {
+      font-size: 1.125rem; line-height: 1.45; margin: 52px 0 12px; padding-top: 20px;
+      border-top: 2px solid var(--ink); scroll-margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    }
+    h2 .track { display: block; width: 100%; font-size: 0.74rem; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 700; }
+    .read-time { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    h3 { font-size: 1rem; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    strong { font-weight: 700; }
+    .up { color: var(--up); } .down { color: var(--down); } .alarm { color: var(--alarm); } .hl { color: var(--accent); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-3); font-size: 0.86rem; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.82em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+    /* ---------- Topbar（日期｜語言切換｜深淺色切換） ---------- */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+    .topbar .meta { font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
+    .topbar-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 11px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .theme-btn { flex: none; font: inherit; font-size: 0.78rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+    /* ---------- Header & Meta ---------- */
+    .kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .deck, .paper-subtitle { font-size: 1.02rem; color: var(--ink-2); line-height: 1.7; margin: 0 0 12px; }
+    .byline, .authors { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 14px; }
+    .byline b { color: var(--ink-2); font-weight: 600; }
+    .meta-badges, .resource-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip, .badge { display: inline-block; font-size: 0.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+    .chip.ok, .badge.teal { color: var(--accent); border-color: var(--accent); }
+    .chip.warn, .badge.amber { color: var(--caution); border-color: var(--caution); }
+    .chip.bad { color: var(--alarm); border-color: var(--alarm); }
+    .resource-links a { font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 版面原則（v3）：只有 .lead 與 .conclusion 加框；其餘細線區隔 ---------- */
+    .lead { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px 16px 4px; margin-bottom: 14px; }
+    .lead .lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .lead .headline { font-size: 1.12rem; font-weight: 400; line-height: 1.65; margin-bottom: 10px; }
+
+    .conclusion { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 4px; margin-top: 14px; }
+    .conclusion .qa { margin-bottom: 12px; }
+    .conclusion .qa .q { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+    .conclusion .qa .a { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.65; margin: 2px 0 4px; }
+
+    .takeaway { font-size: 1.05rem; font-weight: 400; line-height: 1.7; margin: 4px 0 18px; }
+    @media (min-width: 640px) { .takeaway { font-size: 1.14rem; } }
+    .takeaway::before { content: "重點"; display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+    html[data-active-lang="en"] .takeaway::before { content: "TAKEAWAY"; }
+    :is(.takeaway, .headline, .qa .a) strong { font-weight: 700; }
+    :is(.takeaway, .headline, .qa .a) .n { font-size: 1.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-bottom: 6px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { border-top: 1px solid var(--line); padding: 12px 0; }
+    .kpi .k { font-size: 0.78rem; color: var(--ink-2); line-height: 1.45; }
+    .kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 4px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi .v.acc { color: var(--accent); }
+    .kpi .s { font-size: 0.76rem; color: var(--ink-3); line-height: 1.5; }
+
+    /* ---------- 行內三段式術語卡（中上方懸浮，避開底部握持與頂部系統按鈕） ---------- */
+    .term-banner {
+      background: var(--paper); border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin: 12px 0 6px; font-size: 0.85rem; color: var(--ink-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-banner strong { color: var(--accent); }
+    .term-progress { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+    button.term {
+      display: inline; font: inherit; color: var(--ink); background: transparent;
+      border: none; border-bottom: 1.8px dotted var(--accent); padding: 0 2px; margin: 0 1px;
+      cursor: pointer; border-radius: 3px; transition: background 0.15s, color 0.15s;
+      font-weight: 600;
+    }
+    button.term:hover, button.term:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+    button.term.visited { border-bottom-style: solid; border-bottom-color: var(--down); }
+
+    .term-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px);
+      align-items: flex-start; justify-content: center;
+      padding: max(76px, 11vh) 14px 24px;
+    }
+    @media (min-width: 640px) { .term-backdrop { padding-top: 14vh; } }
+    .term-backdrop.open { display: flex; }
+    .term-sheet {
+      width: 100%; max-width: 540px; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 40px var(--shadow); max-height: 68vh; overflow-y: auto;
+    }
+    .term-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .term-sheet-cat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .term-sheet-title { font-size: 1.12rem; font-weight: 700; margin: 2px 0 0; line-height: 1.35; }
+    .term-sheet-close {
+      flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .term-row { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .term-row-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .term-row p { margin: 0 0 6px; font-size: 0.93rem; line-height: 1.65; color: var(--ink-2); }
+    .term-row.paper-role .term-row-lbl { color: var(--caution); }
+
+    /* ---------- 步驟拆解清單、進階細節折疊、看圖導覽、讀後 3 題檢核 ---------- */
+    .step-list { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .step-list li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--line); margin: 0; }
+    .step-list li:last-child { border-bottom: 1px solid var(--line); }
+    .step-num {
+      position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    details.deep-dive {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+      padding: 10px 14px; margin: 12px 0 18px;
+    }
+    details.deep-dive summary { cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    details.deep-dive[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+    .fig-guide {
+      margin: 10px 0 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+      font-size: 0.86rem; color: var(--ink-2);
+    }
+    .fig-guide strong { color: var(--accent); }
+    .fig-guide ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .fig-guide li { margin-bottom: 4px; }
+
+    .quiz-box { margin: 14px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+    details.quiz-card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+      padding: 12px 15px;
+    }
+    details.quiz-card[open] { border-color: var(--accent); }
+    details.quiz-card summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    details.quiz-card summary::-webkit-details-marker { display: none; }
+    details.quiz-card summary::after {
+      content: "看解答"; flex: none; font-size: 0.74rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+    }
+    html[data-active-lang="en"] details.quiz-card summary::after { content: "Answer"; }
+    details.quiz-card[open] summary::after { content: "收起"; }
+    html[data-active-lang="en"] details.quiz-card[open] summary::after { content: "Hide"; }
+    .quiz-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--ink-2); line-height: 1.68;
+    }
+    .quiz-ans strong { color: var(--accent); }
+
+    /* ---------- Selection Note / Audit & Jump Nav ---------- */
+    details.audit, .selection-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-2); }
+    details.audit summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .nav, .toc-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 6px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar, .toc-bar::-webkit-scrollbar { display: none; }
+    .nav a, .toc-bar a { flex: 0 0 auto; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .nav a.primary, .toc-bar a.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .card { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .card.steel { border-top: 1.5px dashed var(--ink-3); border-bottom: 1.5px dashed var(--ink-3); }
+    .callout { border-top: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 0 12px 14px; margin: 18px 0; }
+    .callout.amber { border-left-color: var(--caution); }
+    .callout.alarm { border-left-color: var(--alarm); }
+    .callout-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .callout.amber .callout-title { color: var(--caution); }
+    .callout.alarm .callout-title { color: var(--alarm); }
+
+    .two { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @media (min-width: 600px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two .card h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .two .card.rec h4 { color: var(--accent); }
+
+    .quick-read-card { border-top: 2px solid var(--ink); padding: 20px 0 8px; margin-top: 36px; }
+    .quick-read-card.trend { border-top-color: var(--caution); }
+    .quick-read-card h3.qr-title { font-size: 1.15rem; margin: 8px 0 8px; color: var(--ink); }
+    .quick-read-card p.qr-hook { font-size: 0.98rem; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6; }
+
+    /* ---------- SVG 機制圖與原文截圖（與 @thing 莫蘭迪色系及深淺色同步） ---------- */
+    .figure-card, .chart { border-top: 1px solid var(--line); padding: 16px 0 14px; margin: 18px 0; }
+    .fig-title { font-weight: 700; line-height: 1.5; margin-bottom: 2px; }
+    .fig-sub { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 12px; }
+    .src-line, .figure-caption { font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); line-height: 1.6; }
+
+    .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; cursor: zoom-in; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .svg-scroll svg { width: 100%; height: auto; display: block; color: var(--ink); }
+    /* 原文圖片安全暖白相框：深色模式下不反白刺眼、不套 invert 避免彩圖色偏 */
+    .fig-img-wrap { width: 100%; cursor: zoom-in; background: #f7f5f0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .fig-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+    /* 給 SVG 內元素使用的莫蘭迪共用 class，確保淺/深色切換自動對齊 */
+    svg .svg-bg { fill: var(--paper); }
+    svg .svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.4; }
+    svg .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+    svg .svg-box-caution { fill: var(--caution-soft); stroke: var(--caution); stroke-width: 1.4; }
+    svg .svg-box-alarm { fill: var(--alarm-soft); stroke: var(--alarm); stroke-width: 1.4; }
+    svg .svg-text { fill: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-muted { fill: var(--ink-3); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-accent { fill: var(--accent); }
+    svg .svg-arrow { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+    svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+
+    .svg-hint { display: none; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .fig-img-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .svg-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); padding: 18px; align-items: center; justify-content: center; }
+    .svg-modal.open { display: flex; }
+    .svg-modal-inner { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 1080px; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px; position: relative; }
+    .svg-modal-close { position: sticky; top: 0; float: right; background: var(--ink); color: var(--bg); border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 2; }
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+    .svg-modal-content img { max-width: 100%; height: auto; display: block; margin: 10px auto 0; background: #f7f5f0; padding: 8px; border-radius: 8px; }
+
+    /* ---------- 數據圖表模組（@thing v3：.dv / .hbar / .dl / table.cmp / .xscroll） ---------- */
+    .dv-row, .dv-axis { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; font-size: 0.86rem; margin-bottom: 8px; }
+    .dv-label { font-weight: 600; line-height: 1.3; }
+    .dv-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .dv-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .dv-bar.up { background: var(--up); } .dv-bar.down { background: var(--down); } .dv-bar.ref { background: var(--neutral); }
+    .dv-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+    .dv-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+    .hb-row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; margin-bottom: 8px; }
+    .hb-row .t { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .hb-row .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--neutral); }
+    .hb-row.em { font-weight: 700; } .hb-row.em .t i { background: var(--accent); }
+    .hb-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .hb-row.em .v { color: var(--accent); }
+
+    .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    @media (min-width: 640px) { .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dlc { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .dlc .k { font-size: 0.78rem; color: var(--ink-2); }
+    .dlc .v { font-size: 1.4rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dlc .p { font-size: 0.78rem; color: var(--ink-2); }
+
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    table.cmp th { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-align: right; padding: 0 0 6px 6px; border-bottom: 2px solid var(--ink); }
+    table.cmp th:first-child { text-align: left; padding-left: 0; }
+    table.cmp td { padding: 9px 0 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.cmp td:first-child { text-align: left; white-space: normal; color: var(--ink-2); font-size: 0.86rem; padding-left: 0; padding-right: 8px; }
+    table.cmp tr.ref td:first-child, table.cmp tr.highlight-row td:first-child { color: var(--accent); font-weight: 700; }
+
+    .xscroll { position: relative; }
+    .xscroll > .xs-in { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.xt { border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+    table.xt th, table.xt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    table.xt th { font-size: 0.74rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    table.xt th:first-child, table.xt td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; font-weight: 700; padding-left: 0; }
+
+    /* ---------- 數學公式（極簡印刷風） ---------- */
+    .formula-box { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+    .formula-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .math-eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif; font-size: 1.12rem; line-height: 1.5; color: var(--ink); overflow-x: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
+    .math-var { font-style: italic; } .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; } .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    /* ---------- Glossary & Closing ---------- */
+    dl.gloss { margin: 0; }
+    dl.gloss dt { font-weight: 700; margin-top: 10px; color: var(--ink); }
+    dl.gloss dd { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+    details.fold { border-top: 1px solid var(--line); padding: 12px 0; }
+    details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+    details.fold summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+
+    /* ---------- v2 新增 3 個極簡結構槽（零外框，延續 @thing v3 莫蘭迪細線美學） ---------- */
+    .breath {
+      margin: 22px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--ink);
+      font-size: 1.04rem; font-weight: 700; line-height: 1.55; color: var(--ink);
+    }
+    .counter-beat {
+      margin: 18px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--alarm); background: var(--alarm-soft); border-radius: 0 8px 8px 0;
+      font-size: 0.93rem; color: var(--ink-2);
+    }
+    .counter-beat .cb-lbl {
+      display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--alarm); margin-bottom: 3px;
+    }
+    .triad { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 24px 0 16px; }
+    .triad-head { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .triad dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 0 0 8px; font-size: 0.93rem; }
+    .triad dt { font-weight: 700; color: var(--ink-2); }
+    .triad dd { margin: 0; color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.02rem; }
+    }
+    @media print {
+      .topbar-controls, .nav, .toc-bar, .svg-hint, .fig-img-hint, .svg-modal, .term-backdrop, .term-banner { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<article>
+  <div class="topbar">
+    <div class="meta">2026-12-24｜Daily Paper Digest · Robotics &amp; CV</div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </div>
+  </div>
+
+  
+  <!-- ==================== 0. 三層座標導覽 ==================== -->
+  <div class="lead">
+    <span class="lbl" data-lang="zh">今日三層座標導覽｜15–20 分鐘全局掃描</span>
+    <span class="lbl" data-lang="en">TODAY'S 3-LAYER ROBOTICS MAP · 15–20 MIN</span>
+    <p class="headline" data-lang="zh">今天三篇橫跨<strong>數據造景</strong>、<strong>免示範遷移</strong>與<strong>群體安全體檢</strong>：<strong>Xiaomi-Robotics-U1</strong> 用離線三視角改圖幫雙臂大腦抗干擾，<strong>ProBE</strong> 讓機械臂空揮 10 分鐘自己校準新視角，<strong>Scene2Flow</strong> 則拆穿只看自車高分的盲點。</p>
+    <p class="headline" data-lang="en">Today's trio spans <strong>data synthesis</strong>, <strong>demo-free adaptation</strong>, and <strong>fleet-level auditing</strong>: <strong>Xiaomi-Robotics-U1</strong> edits 3-view RGB offline for bimanual OOD robustness, <strong>ProBE</strong> self-calibrates via 10-min probing, and <strong>Scene2Flow</strong> exposes hidden traffic ripples.</p>
+  </div>
+
+  <div class="term-banner">
+    <span data-lang="zh"><strong>互動術語卡：</strong>點擊文中虛線底線名詞，看「通用定義 → 核心直覺 → 本篇用法」三段拆解。</span>
+    <span data-lang="en"><strong>Interactive Glossary:</strong> Tap dotted terms for General Definition → Intuition → Role in Today's Paper.</span>
+    <span class="term-progress" id="term-progress">已點閱 0 / 12 個術語</span>
+  </div>
+
+  <nav class="nav" aria-label="Jump navigation">
+    <a class="primary" href="#paper-a" data-lang="zh">★ 主讀：Xiaomi-Robotics-U1</a>
+    <a class="primary" href="#paper-a" data-lang="en">★ Deep Read: Xiaomi-Robotics-U1</a>
+    <a href="#paper-a-method" data-lang="zh">怎麼做（ScanAR）</a>
+    <a href="#paper-a-method" data-lang="en">Method (ScanAR)</a>
+    <a href="#paper-a-exp" data-lang="zh">實證數據</a>
+    <a href="#paper-a-exp" data-lang="en">Benchmarks</a>
+    <a href="#paper-b" data-lang="zh">快讀 1：ProBE</a>
+    <a href="#paper-b" data-lang="en">Quick 1: ProBE</a>
+    <a href="#paper-c" data-lang="zh">快讀 2：Scene2Flow</a>
+    <a href="#paper-c" data-lang="en">Quick 2: Scene2Flow</a>
+    <a href="#active-recall" data-lang="zh">3 題主動回憶</a>
+    <a href="#active-recall" data-lang="en">3-Q Recall</a>
+  </nav>
+
+  <details class="audit">
+    <summary data-lang="zh">今日初篩說明（雙窗檢索 ＋ paper_pool 評分決選）</summary>
+    <summary data-lang="en">Selection Note (Dual-Window Screening + paper_pool Rubric)</summary>
+    <p data-lang="zh">排除已讀 47 篇後，從近 14 天前沿窗（HF Daily Papers＋arXiv）與開源庫存合併評分：<strong>Xiaomi-Robotics-U1</strong>（84/100，Apache-2.0 可執行碼＋vLLM/FSDP2）出線主讀；<strong>ProBE</strong>（81/100，12/16）與 <strong>Scene2Flow</strong>（78/100，12/15）補齊免示範遷移與閉環車流體檢。遺珠 <strong>HumanoidDojo</strong>（78，MIT）入池備用；<em>MoWorld-1.5</em>（65）與 <em>A2-VLA</em>（62）因缺少可復現開源碼暫緩。</p>
+    <p data-lang="en">After excluding 47 read papers, we scored fresh 14-day frontier candidates alongside active backlog entries: <strong>Xiaomi-Robotics-U1</strong> (84/100, Apache-2.0 runnable repo) won Deep Read, paired with <strong>ProBE</strong> (81/100, Dec 16) and <strong>Scene2Flow</strong> (78/100, Dec 15). <strong>HumanoidDojo</strong> (78, MIT) enters the backlog, while <em>MoWorld-1.5</em> (65) and <em>A2-VLA</em> (62) were deferred for lacking verified runnable code.</p>
+  </details>
+
+  <!-- ==================== 1. PAPER A DEEP READ ==================== -->
+  <section id="paper-a">
+    <div class="kicker" data-lang="zh">OPEN-SOURCE DEEP READ · 84 / 100 · 約 9–10 分鐘</div>
+    <div class="kicker" data-lang="en">OPEN-SOURCE DEEP READ · 84 / 100 · ~9–10 MIN</div>
+
+    <h1 class="paper-title" data-lang="zh">小米 U1：34B 原生三視角編輯器把雙臂 OOD 成功率拉到 82.2%</h1>
+    <h1 class="paper-title" data-lang="en">Xiaomi-Robotics-U1: 34B Multi-View Editing Lifts Bimanual OOD to 82.2%</h1>
+
+    <p class="paper-subtitle" data-lang="zh">不靠深度圖中繼，直接用離線 RGB 三視角編輯把實機成功率從 11.1% 拉到 82.2%，ScanAR 逐列並行再提速 13.1 倍。</p>
+    <p class="paper-subtitle" data-lang="en">Direct offline 3-view RGB editing lifts real-robot OOD from 11.1% to 82.2%, while ScanAR row-parallel decoding speeds generation 13.1x.</p>
+
+    <div class="byline">
+      <span><b>Authors:</b> Xinghang Li, Jiahang Cao, Jun Guo, ..., Tao Kong (Xiaomi Robotics)</span>
+      <span><b>Date:</b> 2026-12-01 (arXiv:2612.01730)</span>
+      <span><b>License:</b> Apache-2.0 (Emu3.5 base)</span>
+    </div>
+
+    <div class="meta-badges">
+      <span class="chip ok">34B Pure AR</span>
+      <span class="chip ok">Apache-2.0 Code + Weights</span>
+      <span class="chip warn">1× GPU ≥96GB / 2× TP</span>
+      <span class="chip">vLLM 0.11 + FSDP2</span>
+    </div>
+
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.01730" target="_blank" rel="noopener">arXiv Paper</a>
+      <a href="https://github.com/XiaomiRobotics/Xiaomi-Robotics-U1" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
+      <a href="https://robotics.xiaomi.com/xiaomi-robotics-u1.html" target="_blank" rel="noopener">Project Page</a>
+      <a href="https://huggingface.co/XiaomiRobotics/Xiaomi-Robotics-U1" target="_blank" rel="noopener">HF Weights</a>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k" data-lang="zh">實機 OOD 成功率</div>
+        <div class="k" data-lang="en">Real-Robot OOD SR</div>
+        <div class="v acc">82.2%</div>
+        <div class="s" data-lang="zh">原版 XR-1 僅 11.1%（+71.1 pp）</div>
+        <div class="s" data-lang="en">Base XR-1: 11.1% (+71.1 pp)</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">ScanAR 512px 加速</div>
+        <div class="k" data-lang="en">ScanAR 512px Speedup</div>
+        <div class="v acc">13.1×</div>
+        <div class="s" data-lang="zh">57.17s → 4.37s（1× H20）</div>
+        <div class="s" data-lang="en">57.17s → 4.37s (1× H20)</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">336 題多視角編輯</div>
+        <div class="k" data-lang="en">336-Case MV Edit</div>
+        <div class="v">6.56/10</div>
+        <div class="s" data-lang="zh">領先開源群，逼平 Nano Banana 2.1</div>
+        <div class="s" data-lang="en">Top open model; edges Nano Banana 2.1</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">單圖峰值顯存</div>
+        <div class="k" data-lang="en">Peak VRAM (512px)</div>
+        <div class="v">72.4 GB</div>
+        <div class="s" data-lang="zh">BF16 權重 ~68 GB（建議 ≥96 GB）</div>
+        <div class="s" data-lang="en">~68 GB BF16 (needs ≥96 GB or 2× GPU)</div>
+      </div>
+    </div>
+
+    <!-- Problem -->
+    <h2>
+      <span class="track" data-lang="zh">01 · 問題與衝突</span>
+      <span class="track" data-lang="en">01 · THE CONTRADICTION</span>
+      <span data-lang="zh">為什麼先抽深度圖再換背景，反而把精細抓握毀了？</span>
+      <span data-lang="en">Why Do Depth-Conditioned Generators Break Fine Manipulation?</span>
+      <span class="read-time">2 min</span>
+    </h2>
+
+    <p data-lang="zh">雙臂機器人在乾淨實驗桌表現很好，但只要換條桌布、暗一點燈光或桌邊多擺兩個雜物，<button class="term" data-term="vla">VLA</button> 策略就很容易失靈——這就是具身控制最痛的 <button class="term" data-term="ood">分佈外泛化（OOD）</button> 斷崖。</p>
+    <p data-lang="en">A bimanual robot can ace tasks on a clean lab table, yet swapping the tablecloth, dimming lights, or adding clutter breaks the <button class="term" data-term="vla">VLA</button>—the classic <button class="term" data-term="ood">OOD generalization</button> cliff.</p>
+
+    <p data-lang="zh">過去的做法（如前代 U0 或 Cosmos-Transfer1）先把畫面抽成「線稿輪廓」（深度圖／法線圖），再叫生成模型重新上色。聽起來很合理，卻有一個致命盲點。</p>
+    <p data-lang="en">Prior pipelines (like U0 or Cosmos-Transfer1) strip RGB into structural sketches (depth or normals) and re-render them. That sounds tidy, yet hides a fatal flaw.</p>
+
+    <p data-lang="zh">深度圖根本留不住耳機盒縫隙、充電孔或細微貼紙紋理；前代 U0 直接拿生成圖去訓練精細操作時反而掉點，最後被迫用深度一致篩選硬生生丟掉約 <strong>80%</strong> 的生成樣本，而且想「憑空多放一個干擾物」還得先改幾何圖。</p>
+    <p data-lang="en">Depth maps erase tiny contact cues like earbud-case seams and charging ports. In U0, raw transfers hurt fine tasks until filtering threw away ~<strong>80%</strong> of generated frames—and you still cannot add or move objects without editing geometry first.</p>
+
+    <div class="chart">
+      <div class="fig-title" data-lang="zh">全局座標對照表：具身數據增強三種主流範式</div>
+      <div class="fig-title" data-lang="en">Global Map: Three Embodied Data-Augmentation Paradigms</div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th data-lang="zh">範式</th><th data-lang="en">Paradigm</th>
+            <th data-lang="zh">保留細微紋理</th><th data-lang="en">Fine Details</th>
+            <th data-lang="zh">增刪改佈局</th><th data-lang="en">Layout Edits</th>
+            <th data-lang="zh">多視角同步</th><th data-lang="en">3-View Sync</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>深度／法線圖轉繪（U0 / Cosmos-T1）</td>
+            <td class="alarm">差（棄 80%）</td>
+            <td class="alarm">難（須先改圖）</td>
+            <td>中等</td>
+          </tr>
+          <tr>
+            <td>通用單圖編輯器拼貼（Nano Banana / FLUX）</td>
+            <td class="down">強</td>
+            <td class="down">支援</td>
+            <td class="alarm">易左右不符</td>
+          </tr>
+          <tr class="ref">
+            <td>Xiaomi-Robotics-U1（原生三視角 AR）</td>
+            <td class="down">直接讀 RGB</td>
+            <td class="down">5 種原生編輯</td>
+            <td class="down">頭→左腕→右腕</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title" data-lang="zh">事實查核三層分離（Fact-Check Triad）</div>
+      <div class="callout-title" data-lang="en">Fact-Check Triad</div>
+      <p data-lang="zh"><strong>作者宣稱：</strong>首個原生三視角 RGB 編輯與狀態生成統一模型，免過濾、免重標動作即可大幅提升實機泛化，ScanAR 提速 13.1 倍且畫質幾乎無損。</p>
+      <p data-lang="en"><strong>Authors' Claim:</strong> First unified native 3-view RGB editor &amp; state-conditioned generator that boosts real-robot OOD without filtering or relabeling, with 13.1× faster ScanAR decoding.</p>
+      <p data-lang="zh"><strong>實驗實證：</strong>在 5 項雙臂實機任務（共 120 局）中，XR-1 實機 OOD 成功率由 <strong>11.1%（5/45）升至 82.2%（37/45）</strong>；RoboDojo 12 任務模擬隨機環境由 <strong>4.4% 升至 16.3%</strong>（乾淨環境 24.6%→24.4% 持平）；單張 512×512 在 1× H20 由 57.17s 降至 <strong>4.37s</strong>，但 336 題編輯總分由 6.56 微降至 6.28。</p>
+      <p data-lang="en"><strong>Direct Evidence:</strong> Across 5 real bimanual tasks (120 rollouts), XR-1 OOD SR jumps from <strong>11.1% (5/45) to 82.2% (37/45)</strong>; RoboDojo 12-task sim random SR rises <strong>4.4% → 16.3%</strong> (clean flat at 24.6%→24.4%); 1× H20 512px latency drops 57.17s → <strong>4.37s</strong>, with editing score dipping 6.56 → 6.28.</p>
+      <p data-lang="zh"><strong>工程解讀：</strong>離線造圖免除實機推論延遲非常務實；但 34B 權重約 68 GB（單圖峰值 72.4 GB）卡住單卡消費級顯卡，且訓練獎勵與 336 題評測共用 <em>Gemini 4 Argon</em> 單一裁判，微幅領先（6.56 vs 6.52）須審慎看待。</p>
+      <p data-lang="en"><strong>Engineering Take:</strong> Offline augmentation keeps robot runtime overhead at zero, yet ~68 GB BF16 weights (72.4 GB peak) lock out 24–48 GB GPUs, and reusing <em>Gemini 4 Argon</em> as both RL judge and benchmark judge warrants caution on the +0.04 edge over Nano Banana 2.1.</p>
+    </div>
+
+    <div class="breath" data-lang="zh">把深度圖丟掉後，怎麼同時管好三支鏡頭、又不會慢到生不出資料？</div>
+    <div class="breath" data-lang="en">Once you drop depth maps, how do you sync 3 cameras without crawling?</div>
+
+    <!-- Method -->
+    <h2 id="paper-a-method">
+      <span class="track" data-lang="zh">02 · 方法拆解（微循環流水線）</span>
+      <span class="track" data-lang="en">02 · HOW IT WORKS (PIPELINE)</span>
+      <span data-lang="zh">純自迴歸三視角接力 ＋ ScanAR 逐列並行加速</span>
+      <span data-lang="en">Pure Autoregressive 3-View Relay + ScanAR Row-Parallel Decoding</span>
+      <span class="read-time">4 min</span>
+    </h2>
+
+    <p data-lang="zh">U1 直接拿 Emu3.5 的 34B 純解碼主幹（64 層 Qwen3 架構），用 <button class="term" data-term="visual-tokenizer">視覺詞元化器</button> 把影像切成 16×16 拼圖塊，全程只做 <button class="term" data-term="autoregressive">自迴歸生成</button>，不碰擴散去雜訊。</p>
+    <p data-lang="en">U1 initializes a 34B decoder-only backbone (64-layer Qwen3) from Emu3.5, slicing images into 16×16 tokens via a <button class="term" data-term="visual-tokenizer">visual tokenizer</button> for pure <button class="term" data-term="autoregressive">autoregressive modeling</button>—zero diffusion denoising.</p>
+
+    <ol class="step-list">
+      <li>
+        <span class="step-num">1</span>
+        <span data-lang="zh"><strong>頭部定局、雙腕跟畫（原生三視角順序）：</strong>直接餵入「頭＋左腕＋右腕」原圖與指令，強制依「頭部 → 左腕 → 右腕」吐出結果。先由廣角頭視角決定新桌布或新雜物擺哪裡，兩支近距離腕鏡頭自然對齊幾何，支援換色、換景、新增、移除、平移旋轉 5 大編輯。</span>
+        <span data-lang="en"><strong>Head-First 3-View Relay:</strong> Feeding synchronized head, left-wrist, and right-wrist RGB plus text, U1 always outputs <em>head → left wrist → right wrist</em>. Global head layout anchors close-up wrist views across 5 edits: transfer, replace, add, remove, and move.</span>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <span data-lang="zh"><strong>130 步 GRPO 專治「偷懶照抄原圖」：</strong>只靠監督微調容易為了保真而根本不改圖。U1 用 1.6 萬組無標準答案的三視角提示跑 130 步 <button class="term" data-term="grpo">GRPO</button>，用評分器對「指令遵循、原圖保留、跨視角一致、物理合理」打分，並重罰照抄原圖（直接給 1 分）。</span>
+        <span data-lang="en"><strong>130-Step GRPO Anti-Laziness:</strong> SFT alone tends to under-edit to stay safe. U1 runs 130 <button class="term" data-term="grpo">GRPO</button> steps on 16k target-free 3-view prompts, scoring instruction following, preservation, consistency, and physics—while slamming near-identity copies to score 1.</span>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <span data-lang="zh"><strong>ScanAR 逐列並行（1,024 步砍成 64 步）：</strong>34B 模型一格一格生 32×32 圖要 57 秒。ScanAR 先逐字算完第 1 列並寫入 <button class="term" data-term="kv-cache">KV 快取</button>，補跑 1 次列內雙向整理，第 2 到 32 列就能一次吐整列 32 格，把步數從 1,024 砍到 64，單圖壓進 4.37 秒。</span>
+        <span data-lang="en"><strong>ScanAR Row-Parallel Decoding (1,024 → 64 Steps):</strong> Raster decoding a 32×32 grid takes 57s at 34B. ScanAR decodes Row 1 causally into the <button class="term" data-term="kv-cache">KV cache</button>, runs one bidirectional commit pass, then samples Rows 2–32 one full row at a time—cutting latency to 4.37s.</span>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <span data-lang="zh"><strong>離線 1:1 混訓（實機零開銷）：</strong>把 U1 編輯好的三視角圖直接與原錄製軌跡按 <strong>50%：50%</strong> 混進 XR-1 訓練，完全不篩樣本、不重標動作，因為目標物與手臂接觸幾何都鎖死沒動，原本動作標籤直接沿用。</span>
+        <span data-lang="en"><strong>Offline 1:1 Mixing (Zero Runtime Cost):</strong> Edited 3-view triplets replace original frames at <em>p</em> = 0.5 during XR-1 training without filtering or action relabeling, since robot pose and target contact geometry stay intact.</span>
+      </li>
+    </ol>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴</span>
+      <span class="cb-lbl" data-lang="en">HOLD ON — THE REAL-WORLD CATCH</span>
+      <p data-lang="zh">U1 雖然把實機推論成本歸零，但離線造圖依然吃重：它仍是<strong>逐幀靜態編輯</strong>（沒有跨時間影格注意力），連續影片可能出現雜物紋理閃爍；而且單張 512×512 就要 72.4 GB 顯存，三視角一組約需十幾秒，小實驗室想靠單張 24GB 顯卡跑起來根本塞不下。</p>
+      <p data-lang="en">Offline synthesis avoids deployment lag, yet U1 still edits <strong>static frames</strong> without temporal attention—so consecutive video frames can flicker. Worse, a single 512×512 view peaks at 72.4 GB VRAM, locking out 24 GB lab GPUs unless quantized or sharded.</p>
+    </div>
+
+    <div class="figure-card">
+      <div class="fig-title" data-lang="zh">圖 1｜直接讀 RGB 的三視角離線增強流水線（自繪莫蘭迪架構圖）</div>
+      <div class="fig-title" data-lang="en">Fig 1 · Direct RGB 3-View Offline Augmentation Pipeline (Custom Morandi SVG)</div>
+      <div class="fig-sub" data-lang="zh">對比舊版深度圖中繼與 U1 原生三視角自迴歸的關鍵差異（點擊可放大）</div>
+      <div class="fig-sub" data-lang="en">Contrasting depth-map intermediates against U1's direct 3-view AR pipeline (tap to zoom)</div>
+      <div class="svg-scroll"><svg viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Xiaomi-Robotics-U1 direct RGB 3-view editing pipeline">
+  <defs>
+    <marker id="arr1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="svg-accent"/>
+    </marker>
+    <marker id="arr1m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="300" rx="10" class="svg-bg"/>
+  <text x="20" y="28" font-size="13" font-weight="700" class="svg-text">舊法（深度圖中繼，如 U0）vs. Xiaomi-Robotics-U1 原生三視角 RGB 編輯流水線</text>
+
+  <!-- Old Way -->
+  <rect x="20" y="46" width="680" height="72" rx="8" class="svg-box-alarm"/>
+  <text x="34" y="68" font-size="11.5" font-weight="700" fill="var(--alarm)">舊路線瓶頸：RGB → 深度/法線圖 → 重新渲染</text>
+  <rect x="34" y="78" width="130" height="28" rx="6" class="svg-box"/>
+  <text x="99" y="96" font-size="11" text-anchor="middle" class="svg-text">原始三視角 RGB</text>
+  <line x1="164" y1="92" x2="196" y2="92" class="svg-arrow" marker-end="url(#arr1m)"/>
+  <rect x="200" y="78" width="150" height="28" rx="6" class="svg-box"/>
+  <text x="275" y="96" font-size="11" text-anchor="middle" class="svg-text">抽成深度 / 空間圖</text>
+  <line x1="350" y1="92" x2="382" y2="92" class="svg-arrow" marker-end="url(#arr1m)"/>
+  <rect x="386" y="78" width="298" height="28" rx="6" class="svg-box"/>
+  <text x="535" y="96" font-size="11" text-anchor="middle" fill="var(--alarm)">耳機盒縫隙與充電孔細節被抹平；須丟棄 ~80% 樣本</text>
+
+  <!-- U1 New Way -->
+  <rect x="20" y="134" width="680" height="148" rx="8" class="svg-box-accent"/>
+  <text x="34" y="156" font-size="11.5" font-weight="700" class="svg-accent">Xiaomi-Robotics-U1（34B 純自迴歸 · 離線增強，推論零額外延遲）</text>
+
+  <rect x="34" y="172" width="142" height="54" rx="6" class="svg-box"/>
+  <text x="105" y="193" font-size="11" font-weight="700" text-anchor="middle" class="svg-text">1. 同步輸入三視角</text>
+  <text x="105" y="211" font-size="10" text-anchor="middle" class="svg-muted">頭部 + 左腕 + 右腕 RGB</text>
+
+  <line x1="176" y1="199" x2="206" y2="199" class="svg-arrow-accent" marker-end="url(#arr1)"/>
+
+  <rect x="210" y="168" width="194" height="62" rx="6" class="svg-box"/>
+  <text x="307" y="188" font-size="11" font-weight="700" text-anchor="middle" class="svg-accent">2. 34B AR（SFT → GRPO）</text>
+  <text x="307" y="205" font-size="10" text-anchor="middle" class="svg-text">頭視角先定全局 → 左右腕補特寫</text>
+  <text x="307" y="220" font-size="9.5" text-anchor="middle" class="svg-muted">5 種編輯：換色/換景/增/刪/移</text>
+
+  <line x1="404" y1="199" x2="434" y2="199" class="svg-arrow-accent" marker-end="url(#arr1)"/>
+
+  <rect x="438" y="172" width="246" height="54" rx="6" class="svg-box-caution"/>
+  <text x="561" y="192" font-size="11" font-weight="700" text-anchor="middle" class="svg-text">3. 1:1 離線混入 XR-1 策略訓練</text>
+  <text x="561" y="210" font-size="10" text-anchor="middle" class="svg-muted">免過濾、免重標動作 → 實機 OOD 11.1% → 82.2%</text>
+
+  <text x="34" y="264" font-size="10.5" class="svg-muted">★ 關鍵紅利：U1 只在離線造資料階段運行，實機部署時 XR-1 維持原速，不背任何世界模型推論開銷。</text>
+</svg></div>
+      <div class="svg-hint" data-lang="zh">↔ 可左右滑動或點擊放大</div>
+      <div class="fig-guide">
+        <strong data-lang="zh">3 步看懂這張圖：</strong>
+        <strong data-lang="en">3-Step Reading Guide:</strong>
+        <ol>
+          <li data-lang="zh">看上方紅框：舊路線先轉深度圖，把耳機縫隙等精細紋理抹平，導致 ~80% 樣本得丟掉。</li>
+          <li data-lang="en">Top red box: Depth intermediates erase fine seams, forcing ~80% sample rejection.</li>
+          <li data-lang="zh">看下方藍框：U1 直接吃三張 RGB，先畫頭部再畫左右腕，5 種編輯一次搞定。</li>
+          <li data-lang="en">Bottom blue box: U1 reads raw 3-view RGB and generates head → left → right wrist natively.</li>
+          <li data-lang="zh">看最右黃框：離線 1:1 混入 XR-1 訓練，實機推論完全不背世界模型延遲。</li>
+          <li data-lang="en">Right amber box: 1:1 offline mixing boosts XR-1 OOD with zero runtime world-model overhead.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="fig-title" data-lang="zh">圖 2｜ScanAR 逐列並行解碼機制（1,024 步 → 64 步）</div>
+      <div class="fig-title" data-lang="en">Fig 2 · ScanAR Row-Parallel Decoding (1,024 → 64 Steps)</div>
+      <div class="fig-sub" data-lang="zh">為何零新增參數、只微調 3,000 步就能換到 13.1× 提速（點擊可放大）</div>
+      <div class="fig-sub" data-lang="en">How 0 added parameters and 3,000 steps unlock 13.1× faster decoding (tap to zoom)</div>
+      <div class="svg-scroll"><svg viewBox="0 0 720 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ScanAR row-parallel decoding vs standard raster AR">
+  <defs>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="svg-accent"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="270" rx="10" class="svg-bg"/>
+  <text x="20" y="28" font-size="13" font-weight="700" class="svg-text">ScanAR 逐列並行解碼：為何 512×512（32×32 網格）能提速 13.1 倍？</text>
+
+  <!-- Left: Standard Raster AR -->
+  <rect x="20" y="46" width="270" height="204" rx="8" class="svg-box"/>
+  <text x="34" y="68" font-size="12" font-weight="700" class="svg-text">傳統光柵自迴歸（Standard AR）</text>
+  <text x="34" y="86" font-size="10.5" class="svg-muted">一次只生 1 格：32 × 32 = 1,024 串行步</text>
+  <!-- Grid 6x4 illustration -->
+  <g transform="translate(38, 102)">
+    <rect x="0" y="0" width="28" height="20" rx="3" class="svg-box-caution"/><text x="14" y="14" font-size="9" text-anchor="middle" class="svg-text">1</text>
+    <rect x="34" y="0" width="28" height="20" rx="3" class="svg-box-caution"/><text x="48" y="14" font-size="9" text-anchor="middle" class="svg-text">2</text>
+    <rect x="68" y="0" width="28" height="20" rx="3" class="svg-box-caution"/><text x="82" y="14" font-size="9" text-anchor="middle" class="svg-text">3</text>
+    <rect x="102" y="0" width="28" height="20" rx="3" class="svg-box-caution"/><text x="116" y="14" font-size="9" text-anchor="middle" class="svg-text">...</text>
+    <rect x="136" y="0" width="34" height="20" rx="3" class="svg-box-caution"/><text x="153" y="14" font-size="9" text-anchor="middle" class="svg-text">32</text>
+    <rect x="0" y="26" width="28" height="20" rx="3" class="svg-box"/><text x="14" y="40" font-size="9" text-anchor="middle" class="svg-muted">33</text>
+    <rect x="34" y="26" width="28" height="20" rx="3" class="svg-box"/><text x="48" y="40" font-size="9" text-anchor="middle" class="svg-muted">34</text>
+    <rect x="68" y="26" width="28" height="20" rx="3" class="svg-box"/><text x="82" y="40" font-size="9" text-anchor="middle" class="svg-muted">35</text>
+    <rect x="102" y="26" width="68" height="20" rx="3" class="svg-box"/><text x="136" y="40" font-size="9" text-anchor="middle" class="svg-muted">... → 1,024</text>
+  </g>
+  <rect x="34" y="172" width="240" height="62" rx="6" class="svg-box-alarm"/>
+  <text x="46" y="192" font-size="11" font-weight="700" fill="var(--alarm)">單張 512×512（1× H20 BF16）</text>
+  <text x="46" y="210" font-size="11" class="svg-text">端到端延遲：57.17 秒（0.017 張/秒）</text>
+  <text x="46" y="226" font-size="10" class="svg-muted">34B 模型每步搬運權重，記憶體頻寬塞爆</text>
+
+  <!-- Arrow -->
+  <line x1="296" y1="148" x2="332" y2="148" class="svg-arrow-accent" marker-end="url(#arr2)"/>
+
+  <!-- Right: ScanAR -->
+  <rect x="340" y="46" width="360" height="204" rx="8" class="svg-box-accent"/>
+  <text x="354" y="68" font-size="12" font-weight="700" class="svg-accent">ScanAR 逐列並行（零新增參數，3,000 步微調）</text>
+  <text x="354" y="86" font-size="10.5" class="svg-muted">總步數 H + W = 64 步（32 因果 + 1 提交 + 31 整列並行）</text>
+
+  <rect x="354" y="98" width="332" height="26" rx="5" class="svg-box-caution"/>
+  <text x="364" y="115" font-size="10.5" class="svg-text">Step 1–32：第 1 列逐格因果生成，鎖定上緣輪廓</text>
+
+  <rect x="354" y="130" width="332" height="24" rx="5" class="svg-box"/>
+  <text x="364" y="146" font-size="10.5" class="svg-text">Step 33：1 次列內雙向 Commit Pass 整理第 1 列隱狀態</text>
+
+  <rect x="354" y="160" width="332" height="28" rx="5" class="svg-box"/>
+  <text x="364" y="178" font-size="10.5" font-weight="700" class="svg-accent">Step 34–64：第 2–32 列每列 32 格一次並行吐出！</text>
+
+  <text x="354" y="210" font-size="11.5" font-weight="700" class="svg-accent">實測：57.17s → 4.37s（13.1× 加速；1024px 達 18.9×）</text>
+  <text x="354" y="228" font-size="10" class="svg-muted">代價：多視角總分 6.56 → 6.28（微降 0.28），顯存幾乎持平（72.4 GB）</text>
+</svg></div>
+      <div class="svg-hint" data-lang="zh">↔ 可左右滑動或點擊放大</div>
+      <div class="fig-guide">
+        <strong data-lang="zh">3 步看懂這張圖：</strong>
+        <strong data-lang="en">3-Step Reading Guide:</strong>
+        <ol>
+          <li data-lang="zh">看左半：傳統光柵 AR 一格一格生，32×32 要跑 1,024 步，在 H20 上耗時 57.17 秒。</li>
+          <li data-lang="en">Left: Raster AR generates 1 token/step (1,024 steps = 57.17s on H20).</li>
+          <li data-lang="zh">看右半上段：ScanAR 只對第 1 列逐格生成（32 步），再跑 1 次雙向整理把上緣定錨。</li>
+          <li data-lang="en">Top right: ScanAR decodes Row 1 causally (32 steps) plus 1 bidirectional commit pass.</li>
+          <li data-lang="zh">看右半下段：第 2–32 列每次並行吐整列 32 格，總步數剩 64 步、延遲壓到 4.37 秒。</li>
+          <li data-lang="en">Bottom right: Rows 2–32 sample 32 tokens in parallel each, dropping end-to-end latency to 4.37s.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="breath" data-lang="zh">把圖改得好看是一回事，真的放上雙臂實機與模擬器，勝率到底漲多少？</div>
+    <div class="breath" data-lang="en">Pretty edits are one thing—how much do real and simulated robots actually gain?</div>
+
+    <!-- Experiments -->
+    <h2 id="paper-a-exp">
+      <span class="track" data-lang="zh">03 · 實驗實證與邊界</span>
+      <span class="track" data-lang="en">03 · EMPIRICAL RESULTS</span>
+      <span data-lang="zh">實機 OOD 暴漲 71.1 個百分點，但模擬器也露出真面目</span>
+      <span data-lang="en">+71.1 pp Real-Robot OOD Gain—Plus an Honest Simulation Reality Check</span>
+      <span class="read-time">3 min</span>
+    </h2>
+
+    <div class="chart">
+      <div class="fig-title" data-lang="zh">實機 5 項雙臂任務 OOD 成功率對比（XR-1 原版 vs. 混入 U1 編輯）</div>
+      <div class="fig-title" data-lang="en">Real-Robot OOD Success Rate Across 5 Bimanual Tasks (XR-1 Base vs. +U1 Aug)</div>
+      <div class="fig-sub" data-lang="zh">每任務 3 種 OOD 佈局 × 3 次實測 = 9 局；總計 45 局/策略（抓取干擾物即中止計分）</div>
+      <div class="fig-sub" data-lang="en">3 OOD layouts × 3 trials = 9 trials/task (45 OOD trials/policy; grasping distractors halts credit)</div>
+      <div class="hbar" data-max="100" data-unit="%" data-decimals="1">
+        <div class="hb-row" data-label="XR-1 原版均值" data-value="11.1"></div>
+        <div class="hb-row em" data-label="XR-1 + U1 均值" data-value="82.2"></div>
+        <div class="hb-row em" data-label="收納調味罐" data-value="88.9"></div>
+        <div class="hb-row em" data-label="裝水果(6步)" data-value="88.9"></div>
+        <div class="hb-row em" data-label="書本上架" data-value="88.9"></div>
+        <div class="hb-row em" data-label="裝手機盒" data-value="77.8"></div>
+        <div class="hb-row em" data-label="耳機充電" data-value="66.7"></div>
+      </div>
+      <div class="src-line" data-lang="zh">來源：arXiv:2612.01730v1 Table 5（原版 5 項 OOD 分別為 0.0%、0.0%、22.2%、11.1%、22.2%，均值 11.1%）。</div>
+      <div class="src-line" data-lang="en">Source: arXiv:2612.01730v1 Table 5 (Base OOD: 0.0%, 0.0%, 22.2%, 11.1%, 22.2%; avg 11.1%).</div>
+    </div>
+
+    <div class="chart">
+      <div class="fig-title" data-lang="zh">336 題多視角編輯基準（Gemini 4 Argon 評審，1–10 分）</div>
+      <div class="fig-title" data-lang="en">336-Case Multi-View Editing Benchmark (Gemini 4 Argon Judge, 1–10)</div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>模型（開/閉源）</th>
+            <th>指令遵循</th>
+            <th>原圖保留</th>
+            <th>跨視角一致</th>
+            <th>總平均</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="ref">
+            <td>Xiaomi-Robotics-U1（開源）</td>
+            <td><strong>6.75</strong></td>
+            <td>6.38</td>
+            <td><strong>6.54</strong></td>
+            <td><strong>6.56</strong></td>
+          </tr>
+          <tr>
+            <td>Nano Banana 2.1（閉源）</td>
+            <td>6.68</td>
+            <td><strong>6.74</strong></td>
+            <td>6.15</td>
+            <td>6.52</td>
+          </tr>
+          <tr>
+            <td>U1 SFT-only（無 GRPO）</td>
+            <td>6.60</td>
+            <td>6.18</td>
+            <td>6.32</td>
+            <td>6.37</td>
+          </tr>
+          <tr>
+            <td>GPT-Image-2.5-Sunburst（閉源）</td>
+            <td>6.61</td>
+            <td>6.49</td>
+            <td>5.95</td>
+            <td>6.35</td>
+          </tr>
+          <tr>
+            <td>MiniMax-H3-Image（開源）</td>
+            <td>6.44</td>
+            <td>6.15</td>
+            <td>5.77</td>
+            <td>6.12</td>
+          </tr>
+          <tr>
+            <td>FLUX 3 Image Klein（開源）</td>
+            <td>5.93</td>
+            <td>5.66</td>
+            <td>5.11</td>
+            <td>5.57</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="src-line" data-lang="zh">來源：arXiv:2612.01730v1 Table 3；單圖基線以垂直三聯圖加一致性提示評測。注意 U1 在「移動物體 (Move)」6.65 大幅領先 Nano Banana 2.1 的 5.96，但在「原圖保留」落後 0.36 分。</div>
+      <div class="src-line" data-lang="en">Source: arXiv:2612.01730v1 Table 3. Single-image baselines edit vertically stacked triplets. U1 leads strongly on Move (6.65 vs 5.96) but trails Nano Banana 2.1 on Original Preservation (-0.36).</div>
+    </div>
+
+    <p data-lang="zh">看模擬器 <strong>RoboDojo（12 任務，1,800 局/策略）</strong>更能看清邊界：隨機環境總成功率從 <strong>4.4% 升至 16.3%（+11.9 pp）</strong>，乾淨環境幾乎不掉點（24.6%→24.4%）；但漲幅幾乎全集中在原本就學得起來的 3 題（疊碗 13.3%→68.0%、倒液體 26.7%→49.3%、摺衣 0%→28.0%），原本連乾淨環境都做不好的難題（掛馬克杯、掃積木）視覺增強幫不上忙。</p>
+    <p data-lang="en">The <strong>RoboDojo</strong> sim suite (12 tasks, 1,800 rollouts/policy) draws a crisp boundary: random-scene SR jumps <strong>4.4% → 16.3%</strong> while clean SR stays flat (24.6%→24.4%), yet gains concentrate in tasks the base policy already mastered (Stack Bowls 13.3%→68.0%, Fold Clothes 0%→28.0%)—visual augmentation cannot fix unlearned motor skills.</p>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">展開進階細節：34B 完整規格、3 階段訓練配方、ScanAR 速度消融與部署門檻</summary>
+      <summary data-lang="en">Deep Dive: 34B Architecture, 3-Stage Recipe, ScanAR Speed Ablations &amp; Deployment Specs</summary>
+      <p><strong>1. 模型與詞彙表規格：</strong>Stock <code>Qwen3ForCausalLM</code>（64 層、hidden 5,120、SwiGLU FFN 25,600、GQA 64Q/8KV、QK-norm、RoPE base 10⁶）。總詞彙表 282,926 = 151,851 文字詞元 + 131,072 視覺詞元（<code>BAAI/Emu3.5-VisionTokenizer</code>，16×16 像素/詞元）+ 3 個分隔符。</p>
+      <p><strong>2. 三階段訓練配方：</strong>① <strong>SFT（10,000 步）</strong>：全域 batch 1,024、序列長 8,192、LR 1e-5→1e-6，8-way TP+SP，170 個資料源（通用 X2I 56.4%、T2I 16.3%、深度條件多視角 5.6%、模擬多視角編輯 5.2%、相機視角編輯 5.0%、單視角 4.8%、狀態條件生成 4.2%、自蒸餾多視角 2.5%）。② <strong>GRPO（130 步）</strong>：16K 無標記三視角提示，128 題/步 × 8 採樣，CFG 3.0，KL 0.05，16 節點 × 8 GPU，獎勵權重：IF 0.3 / OP 0.2 / MVC 0.2 / 物理合理 0.2 / 畫質 0.1。③ <strong>ScanAR 適應（3,000 步）</strong>：從 RL step 130 接續全參微調，0 新增參數。</p>
+      <p><strong>3. ScanAR 推論消融（1× NVIDIA H20, BF16, CFG 3.0, FlashAttention-2）：</strong>512×512 端到端由 57.17±0.76s 降至 <strong>4.37±0.13s（13.1×）</strong>，純解碼 56.72s→3.96s（14.3×），吞吐 0.017→0.229 圖/秒，峰值顯存 72.8→72.4 GB；1024×1024 由 231.2s 降至 <strong>12.23s（18.9×）</strong>。336 題編輯評分由 6.56 降至 6.28（-0.28）。</p>
+      <p><strong>4. 開源部署與授權：</strong>Apache-2.0（程式與權重），內含 <code>src/xr_u1/scanar/rules.py</code>、<code>vllm/</code>（vLLM 0.11.0 補丁）、<code>train/</code>（單機 8 卡 FSDP2）與 3D 機械臂姿態瀏覽器 UI（<code>xr-u1-serve</code>）。硬體需 1× ≥96GB GPU（如 H20）或雙卡 <code>--tp 2</code>，下載約 65 GB。</p>
+    </details>
+
+    <div class="two">
+      <div class="card rec">
+        <h4 data-lang="zh">🟢 單卡／小實驗室可切入新主題</h4>
+        <h4 data-lang="en">🟢 Single-GPU / Small-Lab Research Angles</h4>
+        <p data-lang="zh">把 <strong>ScanAR 逐列並行規則</strong>（<code>scanar/rules.py</code>）移植到 3B–7B 輕量多模態自迴歸骨幹，或在 <strong>Isaac Sim / LIBERO</strong> 上測試「4-bit 量化 U1 離線造圖」是否會破壞接觸邊緣精度，並補上跨幀時間一致性濾波。</p>
+        <p data-lang="en">Port <strong>ScanAR's row-parallel rules</strong> to a 3B–7B AR backbone, or benchmark 4-bit quantized offline editing on <strong>Isaac Sim / LIBERO</strong> to see whether quantization hurts contact seams and how lightweight temporal smoothing cuts flicker.</p>
+      </div>
+      <div class="card">
+        <h4 data-lang="zh">🟡 大廠／多卡算力路線</h4>
+        <h4 data-lang="en">🟡 Large-Lab / Multi-GPU Track</h4>
+        <p data-lang="zh">將 U1 從靜態單幀三視角擴展為「短時序多視角影片編輯」，導入多裁判（跨家族 VLM＋物理接觸檢核）取代單一裁判 GRPO，消除獎勵模型同源偏誤並驗證大規劃長時程任務。</p>
+        <p data-lang="en">Extend U1 from static triplets to short-horizon temporal 3-view video editing, and replace single-judge GRPO with cross-family VLM + physical contact verifiers to eliminate judge-alignment bias.</p>
+      </div>
+    </div>
+
+    <div class="triad">
+      <div class="triad-head" data-lang="zh">3 行帶走（TAKEAWAY TRIAD）</div>
+      <div class="triad-head" data-lang="en">3-LINE TAKEAWAY TRIAD</div>
+      <dl>
+        <dt data-lang="zh">核心觀念</dt><dt data-lang="en">Concept</dt>
+        <dd data-lang="zh">丟掉會抹平細節的深度圖中繼，用離線「頭→左腕→右腕」原生 RGB 編輯＋ScanAR 逐列並行加速，讓實機策略零負擔扛住 OOD 干擾。</dd>
+        <dd data-lang="en">Drop detail-erasing depth maps: offline head→wrist RGB editing + ScanAR row-parallel decoding hardens real policies with zero runtime latency.</dd>
+        <dt data-lang="zh">配對數據</dt><dt data-lang="en">Paired Stat</dt>
+        <dd data-lang="zh">XR-1 實機 OOD 成功率 <strong>11.1% → 82.2%</strong>（+71.1 pp）；ScanAR 512px 延遲 <strong>57.17s → 4.37s</strong>（13.1×，總分 6.56→6.28）。</dd>
+        <dd data-lang="en">Real XR-1 OOD SR <strong>11.1% → 82.2%</strong> (+71.1 pp); ScanAR 512px latency <strong>57.17s → 4.37s</strong> (13.1×, score 6.56→6.28).</dd>
+        <dt data-lang="zh">單卡驗證</dt><dt data-lang="en">Actionable</dt>
+        <dd data-lang="zh">先讀開源 <code>src/xr_u1/scanar/rules.py</code> 的列內雙向遮罩實作，再拿現成 1:1 離線混訓配比在模擬器測視覺干擾上限。</dd>
+        <dd data-lang="en">Inspect <code>src/xr_u1/scanar/rules.py</code> for the within-row bidirectional commit mask, and test 1:1 offline mixing on your own sim baseline.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ==================== 2. PAPER B QUICK READ ==================== -->
+  <section id="paper-b" class="quick-read-card">
+    <div class="kicker" data-lang="zh">FRONTIER QUICK READ 1 · 81 / 100 · 約 3 分鐘</div>
+    <div class="kicker" data-lang="en">FRONTIER QUICK READ 1 · 81 / 100 · ~3 MIN</div>
+
+    <h3 class="qr-title" data-lang="zh">ProBE：免人類示範，靠隨機試探把 VLA 遷移成功率拉到 92.4%</h3>
+    <h3 class="qr-title" data-lang="en">ProBE: Demo-Free VLA Adaptation via Task-Agnostic Probing (92.4%)</h3>
+
+    <p class="qr-hook" data-lang="zh">鏡頭移位或底座轉 30° 就當機？讓機械臂空揮 10 分鐘反推動作，免收集新示範就把實機成功率從 54.2% 拉到 92.4%。</p>
+    <p class="qr-hook" data-lang="en">Camera shifted or base rotated 30°? Ten minutes of task-free probing adapts the action expert and lifts real UR10e success from 54.2% to 92.4%.</p>
+
+    <div class="byline">
+      <span><b>Authors:</b> Donghyun Shin, Jimin Ryu, ..., Jonghyun Choi (SNU &amp; SKKU)</span>
+      <span><b>Date:</b> 2026-12-16 (arXiv:2612.25949)</span>
+    </div>
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.25949" target="_blank" rel="noopener">arXiv Paper</a>
+      <a href="https://arxiv.org/html/2612.25949" target="_blank" rel="noopener">arXiv HTML</a>
+      <a href="https://huggingface.co/papers/2612.25949" target="_blank" rel="noopener">HF Papers</a>
+    </div>
+
+    <p data-lang="zh">舊的免示範測試時適應（如 MoVie、ILA）只敢在視覺端掛輔助頭，不敢碰 <button class="term" data-term="vla">VLA</button> 的動作專家——結果相機歪掉還能救一點，底座一轉 30° 就全軍覆沒（僅 21.8%）。</p>
+    <p data-lang="en">Prior demo-free adaptation (MoVie, ILA) only attaches auxiliary visual heads while leaving the <button class="term" data-term="vla">VLA</button> action expert untouched—so a 30° base rotation collapses success to ~21.8%.</p>
+
+    <p data-lang="zh"><strong>ProBE</strong> 直接在空桌面讓機械臂隨機走點 10 分鐘，全程 <button class="term" data-term="frozen-backbone">凍結骨幹</button>，改讓原本的 <button class="term" data-term="flow-matching">流匹配</button> 動作專家兼差當 <button class="term" data-term="idm">逆動力學模型（IDM）</button>，看前後畫面反推平均位移。</p>
+    <p data-lang="en"><strong>ProBE</strong> moves the arm between random waypoints for 10 minutes with a <button class="term" data-term="frozen-backbone">frozen backbone</button>, repurposing the policy's own <button class="term" data-term="flow-matching">flow-matching</button> action expert as an <button class="term" data-term="idm">inverse dynamics model (IDM)</button>.</p>
+
+    <p data-lang="zh">為了不洗掉原本抓握技能，它先量出每層神經元在「示範 vs. 試探」的重疊率 <code>s_l</code>，施加 <code>(1 − s_l^k)</code> 懲罰：淺層共用層自由調整、深層任務專精層鎖緊不動。結果在 LIBERO 六種位移把均值從 <strong>54.0% 拉到 87.7%</strong>（勝過要 5 組示範的 DART 76.0%），UR10e 實機複合位移更從 <strong>54.2% 跳到 92.4%</strong>（勝 DART 65.3%）。</p>
+    <p data-lang="en">To stop catastrophic forgetting, it measures neuron-activation overlap <code>s_l</code> between demos and probing, applying a <code>(1 − s_l^k)</code> anchor so shared early layers adapt freely while deeper skill layers stay locked. LIBERO average jumps <strong>54.0% → 87.7%</strong> (beating 5-demo DART at 76.0%), and real UR10e jumps <strong>54.2% → 92.4%</strong> (vs DART 65.3%).</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">誠實缺點（ProBE 邊界）</span>
+      <span class="cb-lbl" data-lang="en">HONEST CAVEAT</span>
+      <p data-lang="zh">假設目標環境固定且試探過程<strong>零抓握接觸</strong>，遇到物體摩擦或夾爪力道變化幫不上忙；此外懲罰強度 λ 在「視角位移（5e-3）」與「純動作旋轉（5e-2）」相差十倍，部署前仍需先知道屬於哪類位移。</p>
+      <p data-lang="en">Assumes a fixed target setup and <strong>contact-free probing</strong>, so grip-physics shifts are untouched; penalty weight λ also differs by 10× between viewpoint (5e-3) and pure action-frame rotation (5e-2).</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">展開 ProBE 消融數據與單卡／大廠雙軌靈感</summary>
+      <summary data-lang="en">ProBE Ablations &amp; Dual-Track Research Ideas</summary>
+      <p><strong>關鍵消融（LIBERO View-L / AFR-30° 均值）：</strong>Zero-shot 16.5% → 獨立頭無正則 44.8% → 共用頭無正則 55.6% → 共用頭＋均勻正則 77.6% → <strong>共用頭＋重疊導引 (1−s_l^k) 82.7%</strong>。解凍 LLM 骨幹在 View-L 直接崩至 0.0%。實機僅需 ~10 分鐘試探（18k 幀）＋單張 B200 約 8 分鐘更新（模擬 ~75 分鐘）。長時程 LIBERO-10 View-L 仍為 42.6%（低於 DART 50.7%）。</p>
+      <p><strong>🟢 單卡可切入：</strong>在 LIBERO 上把 ProBE 的 <code>s_l</code> 重疊遮罩改成自動估計 λ 的無參版本，或針對長時程 LIBERO-10 加入腕部鏡頭同步 IDM。<br/><strong>🟡 大廠算力路線：</strong>結合主動探索與接觸安全邊界（如力矩感測），把空揮試探延伸到含物理互動的持續線上適應。</p>
+    </details>
+  </section>
+
+  <!-- ==================== 3. PAPER C QUICK READ ==================== -->
+  <section id="paper-c" class="quick-read-card trend">
+    <div class="kicker" data-lang="zh">FRONTIER QUICK READ 2 · 78 / 100 · 約 3 分鐘</div>
+    <div class="kicker" data-lang="en">FRONTIER QUICK READ 2 · 78 / 100 · ~3 MIN</div>
+
+    <h3 class="qr-title" data-lang="zh">Scene2Flow：別只看自車高分！揭露端到端自駕引發的後車煞車波</h3>
+    <h3 class="qr-title" data-lang="en">Scene2Flow: Auditing Hidden Traffic Ripples Behind E2E Driving</h3>
+
+    <p class="qr-hook" data-lang="zh">自車路線完成率 95% 就安全？1,800 次 3DGS 閉環回放揭露端到端自駕會讓周圍車流急煞振盪，甚至倍增事故後擁堵。</p>
+    <p class="qr-hook" data-lang="en">95% ego route completion looks safe, yet 1,800 3DGS closed-loop rollouts expose speed ripples and lingering congestion across surrounding traffic.</p>
+
+    <div class="byline">
+      <span><b>Authors:</b> Yuanbiao Cao, Siying Li, ..., Haotian Shi (Tongji Univ. &amp; HK PolyU)</span>
+      <span><b>Date:</b> 2026-12-15 (arXiv:2612.24753)</span>
+    </div>
+    <div class="resource-links">
+      <a href="https://arxiv.org/html/2612.24753v1" target="_blank" rel="noopener">arXiv HTML v1</a>
+    </div>
+
+    <p data-lang="zh">傳統自駕基準只盯著「自車有沒有撞、路線走完幾趴」，卻不管自車忽快忽慢會把後面整排車逼出幽靈塞車。<strong>Scene2Flow</strong> 在 HUGSIM 的 <button class="term" data-term="3dgs">3DGS</button> 街景上做嚴格同起點配對 <button class="term" data-term="closed-loop">閉環評估</button>，一口氣跑了 <strong>1,800 次回放</strong>。</p>
+    <p data-lang="en">Standard driving benchmarks score only the ego car, ignoring phantom traffic jams induced behind it. <strong>Scene2Flow</strong> runs <strong>1,800 matched</strong> <button class="term" data-term="closed-loop">closed-loop</button> rollouts on HUGSIM <button class="term" data-term="3dgs">3DGS</button> streets comparing 5 E2E policies against a rule reference.</p>
+
+    <p data-lang="zh">他們讓背景車掛上 IDM 與 Krauss 雙反應模型，再把時間軸嚴格切開成「無碰撞／碰撞前／碰撞後」，并用複數 Morlet <button class="term" data-term="wavelet-cwt">連續小波變換（CWT）</button> 抓 2–4 秒短週期速度振盪。</p>
+    <p data-lang="en">Background vehicles react via dual IDM and Krauss models while trajectories are split into non-collision, pre-collision, and post-collision windows, using Morlet <button class="term" data-term="wavelet-cwt">CWT</button> (2–4 s band) to detect speed ripples.</p>
+
+    <p data-lang="zh">結果相當刺耳：規則基準 0/300 次碰撞，5 套端到端自駕（UniAD、WA-JEPA、LTF、DiffusionDrive、OneVL）合計撞了 <strong>703/1,500 次</strong>；就算只看「完全沒撞車」的回合，所有模型仍讓背景車急動度全面惡化（+0.0128 至 +0.0507 m/s³），CWT 振盪率從基準 <strong>106.7</strong> 飆升到 <strong>146.2–229.8</strong>（每百車分鐘）。</p>
+    <p data-lang="en">The verdict is sobering: while the rule baseline had 0/300 collisions, the 5 E2E policies logged <strong>703/1,500 collisions</strong>. Even in collision-free runs, every policy raised background jerk (+0.0128 to +0.0507 m/s³) and boosted CWT oscillation rates from <strong>106.7</strong> up to <strong>146.2–229.8</strong> per 100 veh-min.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">誠實缺點（Scene2Flow 邊界）</span>
+      <span class="cb-lbl" data-lang="en">HONEST CAVEAT</span>
+      <p data-lang="zh">主實驗僅覆蓋 10 個孤立街景與縱向跟車反應器（換道僅在 2 場景補測），且各 E2E 模型部署適配器不同（如 DiffusionDrive 關閉安全層、OneVL 有 0.5m 前進下限），因此結果反映的是「特定部署實例」而非純架構優劣。</p>
+      <p data-lang="en">Main rollouts cover 10 isolated scenes with longitudinal reactors (lane-change only in a 2-scene supplement), and policy adapters differ (e.g., DiffusionDrive ran without its safety layer), so results audit specific deployments rather than pure architectures.</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">展開 Scene2Flow 5 模型對照數據與雙軌靈感</summary>
+      <summary data-lang="en">Scene2Flow 5-Policy Table &amp; Dual-Track Ideas</summary>
+      <p><strong>5 套 E2E 對照（300 配對條件，vs 規則基準 0% 碰撞 / 106.7 CWT）：</strong>WA-JEPA（碰撞 11.7%、路線 95.3%、CWT 146.2、背景 ΔJerk +0.0269）；UniAD（13.7%、95.5%、CWT 167.7、ΔJerk +0.0292）；DiffusionDrive（63.7%、76.7%、CWT 215.7、ΔJerk +0.1064）；OneVL（70.7%、76.0%、CWT 205.7、ΔJerk +0.0998）；LTF（74.7%、71.9%、CWT 229.8、ΔJerk +0.1218）。事故後低速擁堵負擔約 19.03–21.94 車秒/車分鐘；若不切開碰撞前後，整體 Δ低速比例會被扭曲誇大十倍（+0.85 → +9.72 pp）。</p>
+      <p><strong>🟢 單卡可切入：</strong>把 Scene2Flow 的 Morlet CWT 振盪懲罰項直接做成開源規劃器（如 UniAD / 輕量軌跡平滑器）的輔助 loss，在開源模擬器測「不掉路線完成率、大降後車急煞波」。<br/><strong>🟡 大廠算力路線：</strong>擴展至百場景雙向 2D 互動交通網路（含行人與非機動車），建立端到端自駕上路前的群體交通流放行門檻。</p>
+    </details>
+  </section>
+
+  <!-- Figure 3: Paper B + C visual contrast -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 3｜快讀雙鏡：ProBE 免示範適應 × Scene2Flow 群體車流體檢</div>
+    <div class="fig-title" data-lang="en">Fig 3 · Quick-Read Pair: ProBE Demo-Free Adaptation × Scene2Flow Fleet Audit</div>
+    <div class="svg-scroll"><svg viewBox="0 0 720 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ProBE action-expert adaptation and Scene2Flow traffic ripple audit">
+  <rect x="0" y="0" width="720" height="245" rx="10" class="svg-bg"/>
+  <text x="20" y="26" font-size="13" font-weight="700" class="svg-text">快讀雙鏡：ProBE（免示範修動作層）× Scene2Flow（揭露自駕車流漣漪）</text>
+
+  <!-- Left: ProBE -->
+  <rect x="20" y="42" width="332" height="186" rx="8" class="svg-box-accent"/>
+  <text x="34" y="64" font-size="12" font-weight="700" class="svg-accent">Paper B｜ProBE：空揮試探＋保護操作神經元</text>
+  <rect x="34" y="76" width="304" height="34" rx="6" class="svg-box"/>
+  <text x="44" y="97" font-size="10.5" class="svg-text">1. 凍結 VLM 骨幹（解凍會讓大視角歸零 0.0%）</text>
+  <rect x="34" y="116" width="304" height="44" rx="6" class="svg-box"/>
+  <text x="44" y="134" font-size="10.5" class="svg-text">2. 共用 Flow-Matching 動作專家做 IDM 動作反推</text>
+  <text x="44" y="151" font-size="9.8" class="svg-muted">懲罰項 (1 − s_l^k)：淺層共用自由改、深層抓握鎖住</text>
+  <rect x="34" y="168" width="304" height="44" rx="6" class="svg-box-caution"/>
+  <text x="44" y="186" font-size="10.5" font-weight="700" class="svg-text">實測：LIBERO 54.0% → 87.7%（6 種位移）</text>
+  <text x="44" y="203" font-size="10" class="svg-muted">UR10e 實機 54.2% → 92.4%（勝 5 組示範 DART 65.3%）</text>
+
+  <!-- Right: Scene2Flow -->
+  <rect x="368" y="42" width="332" height="186" rx="8" class="svg-box"/>
+  <text x="382" y="64" font-size="12" font-weight="700" fill="var(--caution)">Paper C｜Scene2Flow：1,800 次配對 3DGS 閉環</text>
+  <rect x="382" y="76" width="304" height="34" rx="6" class="svg-box"/>
+  <text x="392" y="97" font-size="10.5" class="svg-text">1. HUGSIM 3DGS 同起點配對：5 套 E2E vs 規則基準</text>
+  <rect x="382" y="116" width="304" height="44" rx="6" class="svg-box"/>
+  <text x="392" y="134" font-size="10.5" class="svg-text">2. 反應式背景車（IDM &amp; Krauss）＋走廊遮罩</text>
+  <text x="392" y="151" font-size="9.8" class="svg-muted">拆開無碰撞／碰撞前／碰撞後，用 Morlet CWT 抓振盪</text>
+  <rect x="382" y="168" width="304" height="44" rx="6" class="svg-box-alarm"/>
+  <text x="392" y="186" font-size="10.5" font-weight="700" fill="var(--alarm)">實測：5 套 E2E 碰撞 703/1,500（規則 0/300）</text>
+  <text x="392" y="203" font-size="10" class="svg-muted">即使沒撞車，背景車急動度與 2–4s 振盪率仍全面惡化</text>
+</svg></div>
+    <div class="svg-hint" data-lang="zh">↔ 可左右滑動或點擊放大</div>
+    <div class="fig-guide">
+      <strong data-lang="zh">3 步看懂這張圖：</strong>
+      <strong data-lang="en">3-Step Reading Guide:</strong>
+      <ol>
+        <li data-lang="zh">左欄 ProBE：凍結 VLM＋共用流匹配動作頭，靠神經元重疊率保護深層抓握技能。</li>
+        <li data-lang="en">Left (ProBE): Freeze VLM, share the flow-matching head for IDM, and anchor skill-specific deep layers.</li>
+        <li data-lang="zh">右欄 Scene2Flow：用 3DGS 同起點配對與 Morlet CWT，揪出無碰撞回合裡的隱性急煞波。</li>
+        <li data-lang="en">Right (Scene2Flow): Matched 3DGS rollouts + Morlet CWT uncover hidden braking waves even without crashes.</li>
+        <li data-lang="zh">合起來看：今日三篇正好串起「造資料（U1）→ 現場校準（ProBE）→ 群體安全驗證（Scene2Flow）」完整閉環。</li>
+        <li data-lang="en">Together, today's trio spans data synthesis (U1) → field calibration (ProBE) → fleet safety auditing (Scene2Flow).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ==================== 4. ACTIVE RECALL (3 NARROW-GAP QUESTIONS) ==================== -->
+  <section id="active-recall">
+    <h2>
+      <span class="track" data-lang="zh">04 · 讀後檢核（工程取捨 A vs B）</span>
+      <span class="track" data-lang="en">04 · ACTIVE RECALL (ENGINEERING TRADE-OFFS)</span>
+      <span data-lang="zh">3 題窄縫判斷：確認你真的看懂關鍵機制</span>
+      <span data-lang="en">3 Narrow-Gap Trade-Off Checks</span>
+      <span class="read-time">2 min</span>
+    </h2>
+
+    <div class="quiz-box">
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q1｜如果團隊只有 1 張 48GB 顯卡，想把雙臂操作 OOD 成功率拉高，該直接用 U1 離線造圖，還是先借鏡 U1 的設計思路？為什麼？</span>
+          <span data-lang="en">Q1 · With only one 48 GB GPU, should you run U1 directly for bimanual OOD augmentation, or borrow its recipe? Why?</span>
+        </summary>
+        <div class="quiz-ans">
+          <p data-lang="zh"><strong>解答：</strong>單張 48GB 塞不下原版 U1（BF16 權重 ~68GB、單圖峰值 72.4GB，至少要單卡 96GB 或雙卡分片）。務實做法是借鏡它兩條經驗：<strong>① 避免深度圖中繼</strong>（會毀掉精細接觸細節），改用直接 RGB 編輯；<strong>② 離線 1:1 混訓</strong>保留實機零推論延遲，或等 4-bit 量化／雙卡環境再跑原版。</p>
+          <p data-lang="en"><strong>Answer:</strong> One 48 GB GPU cannot fit BF16 U1 (~68 GB weights, 72.4 GB peak; needs ≥96 GB or 2× GPUs). Borrow its two core lessons—skip detail-erasing depth intermediates and use 1:1 offline mixing—until you have 2× GPUs or verified quantization.</p>
+        </div>
+      </details>
+
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q2｜機械臂底座被不小心撞歪 30°，手邊沒有人類示範：為什麼只更新視覺特徵（如 MoVie）幾乎沒用，而 ProBE 還必須把 VLM 骨幹鎖死？</span>
+          <span data-lang="en">Q2 · If a robot base rotates 30° with zero demos, why do visual-only methods (MoVie) fail, and why must ProBE freeze the VLM?</span>
+        </summary>
+        <div class="quiz-ans">
+          <p data-lang="zh"><strong>解答：</strong>底座旋轉改變的是「畫面到動作座標系」的映射，不動流匹配動作專家根本校正不了方向（MoVie 在 AFR-30° 僅 21.8%）。但若把 VLM 骨幹一起解凍，任務無關的空揮試探會把語言與操作語義洗壞，導致大視角成功率直接歸零（0.0%）；唯有「凍結骨幹＋重疊正則保護深層動作神經元」才能兩全。</p>
+          <p data-lang="en"><strong>Answer:</strong> Base rotation shifts the observation-to-action frame, so leaving the action expert frozen stalls MoVie at 21.8%. Yet unfreezing the VLM lets task-free probing overwrite task semantics (collapsing View-L to 0.0%), making frozen-VLM + overlap-guided anchoring essential.</p>
+        </div>
+      </details>
+
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q3｜在 Scene2Flow 評測中，為什麼不能把「碰撞前」和「碰撞後」混在一起算背景車平均速度？</span>
+          <span data-lang="en">Q3 · In Scene2Flow, why is it misleading to pool pre-collision and post-collision frames when measuring background traffic speed?</span>
+        </summary>
+        <div class="quiz-ans">
+          <p data-lang="zh"><strong>解答：</strong>一旦發生碰撞，車禍現場停擺會把後續大量低速／靜止影格灌進統計，把原本微正的速度差（+0.0202 m/s）翻成負值（-0.1750 m/s），並把低速占比差從 +0.85 pp 誇大十倍成 +9.72 pp，害工程師分不清模型究竟是「平常開車就在抖」還是「單純撞車後堵死」。</p>
+          <p data-lang="en"><strong>Answer:</strong> Post-crash gridlock floods the average, flipping pooled Δspeed from +0.0202 to -0.1750 m/s and inflating low-speed share tenfold (+0.85 → +9.72 pp)—hiding whether a policy drives jerkily before crashing or merely blocks traffic afterward.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== 5. CEFR B1-B2 VOCABULARY & CONCLUSION ==================== -->
+  <details class="fold">
+    <summary data-lang="zh">附錄：6 個 CEFR B1–B2 高頻工程英語詞彙（點擊展開）</summary>
+    <summary data-lang="en">Appendix: 6 High-Frequency CEFR B1–B2 Engineering Terms</summary>
+    <dl class="gloss">
+      <dt>1. Intermediate representation（中間表徵）</dt>
+      <dd>A simplified layer (like a depth map) extracted between raw input and output — often losing fine texture cues.</dd>
+      <dt>2. Row-parallel decoding（逐列並行解碼）</dt>
+      <dd>Generating all tokens in one image row at the same time instead of one token per step.</dd>
+      <dt>3. Task-agnostic probing（任務無關試探）</dt>
+      <dd>Moving a robot randomly without a specific goal just to learn how its body and cameras relate.</dd>
+      <dt>4. Catastrophic forgetting（災難性遺忘）</dt>
+      <dd>When updating a neural network on new data accidentally erases skills it already mastered.</dd>
+      <dt>5. Matched rollout（配對回放）</dt>
+      <dd>Running two policies from the exact same starting scene, seed, and traffic state for a fair comparison.</dd>
+      <dt>6. Braking ripple / oscillation（煞車漣漪／速度振盪）</dt>
+      <dd>Repeated slowdowns triggered in following cars by an unstable lead vehicle, even without a crash.</dd>
+    </dl>
+  </details>
+
+  <div class="conclusion">
+    <div class="qa">
+      <span class="q" data-lang="zh">今日核心架構原則（#1 Architectural Principle）</span>
+      <span class="q" data-lang="en">#1 Architectural Principle</span>
+      <span class="a" data-lang="zh"><strong>保留高解析通道、精準動刀對的層：</strong>U1 捨棄深度圖中繼直接編輯 RGB，ProBE 鎖死 VLM 只改共用動作層——少做失真轉換、精準保護核心能力，往往比硬堆更大模組更有效。</span>
+      <span class="a" data-lang="en"><strong>Preserve high-fidelity signals and edit only the right layer:</strong> U1 drops lossy depth maps for direct RGB editing, while ProBE locks the VLM and adapts only shared action layers.</span>
+    </div>
+    <div class="qa">
+      <span class="q" data-lang="zh">今日最大部署提醒（#1 Deployment Caveat）</span>
+      <span class="q" data-lang="en">#1 Deployment Caveat</span>
+      <span class="a" data-lang="zh"><strong>別被單一指標或大卡展示騙了：</strong>U1 的 72.4 GB 峰值顯存與單一裁判評分、ProBE 的無接觸假設、Scene2Flow 揭露的「高完成率卻讓後車急煞」，都在提醒我們上線前必查硬體預算與系統級副作用。</span>
+      <span class="a" data-lang="en"><strong>Audit hardware and system-level side effects before shipping:</strong> U1's 72.4 GB VRAM &amp; single-judge setup, ProBE's contact-free assumption, and Scene2Flow's hidden braking ripples show why single scores are never enough.</span>
+    </div>
+  </div>
+
+  <footer>
+    <span>Generated 2026-12-24 · Daily Paper Digest (@thing v3 Morandi · Threads v2.1)</span>
+    <span>Papers: 2612.01730 · 2612.25949 · 2612.24753</span>
+  </footer>
+
+  <script type="application/json" id="digest-metadata">
+{
+  "date": "2026-12-24",
+  "term_db_count": 12,
+  "papers": [
+    {
+      "arxiv_id": "2612.01730",
+      "short_name": "Xiaomi-Robotics-U1",
+      "role": "deep_read",
+      "score": 84,
+      "milestone_candidate": true,
+      "branch_id": "1.1",
+      "one_line_breakthrough": "34B純自迴歸三視角RGB編輯器＋ScanAR逐列並行提速13.1倍，離線混入訓練把XR-1實機OOD從11.1%拉到82.2%",
+      "one_line_limitation": "BF16權重約68GB需單卡96GB+或雙卡分片，逐幀編輯缺時間一致性且訓練/評審共用Gemini 4 Argon",
+      "glossary_keys": [
+        "vla",
+        "autoregressive",
+        "visual-tokenizer",
+        "grpo",
+        "kv-cache",
+        "ood"
+      ]
+    },
+    {
+      "arxiv_id": "2612.25949",
+      "short_name": "ProBE",
+      "role": "quick_read_1",
+      "score": 81,
+      "milestone_candidate": true,
+      "branch_id": "1.2",
+      "one_line_breakthrough": "免人類示範，靠任務無關空揮試探＋共用流匹配動作專家IDM＋神經元重疊正則，把實機UR10e遷移拉到92.4%",
+      "one_line_limitation": "假設固定目標環境且無接觸抓握試探，視角與旋轉位移的懲罰權重λ相差十倍需先判斷位移類型",
+      "glossary_keys": [
+        "vla",
+        "flow-matching",
+        "idm",
+        "frozen-backbone",
+        "ood"
+      ]
+    },
+    {
+      "arxiv_id": "2612.24753",
+      "short_name": "Scene2Flow",
+      "role": "quick_read_2",
+      "score": 78,
+      "milestone_candidate": false,
+      "branch_id": "5.1",
+      "one_line_breakthrough": "1,800次配對HUGSIM 3DGS閉環回放配Morlet CWT，首度系統揭露端到端自駕車對周圍車流的速度振盪與事故擁堵",
+      "one_line_limitation": "限於10個孤立街景與縱向IDM/Krauss背景車，且各E2E模型適配器與安全層設定存在部署差異",
+      "glossary_keys": [
+        "3dgs",
+        "closed-loop",
+        "wavelet-cwt"
+      ]
+    }
+  ]
+}
+  </script>
+
+</article>
+
+<div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+  <div class="svg-modal-inner">
+    <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+    <div class="svg-modal-content" id="svg-modal-content"></div>
+  </div>
+</div>
+
+<div class="term-backdrop" id="term-backdrop" onclick="if(event.target===this) closeTermSheet()">
+  <div class="term-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="term-sheet-head">
+      <div>
+        <div class="term-sheet-cat" id="ts-cat"></div>
+        <div class="term-sheet-title" id="ts-title"></div>
+      </div>
+      <button class="term-sheet-close" type="button" onclick="closeTermSheet()">✕</button>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-def"></span>
+      <p id="ts-def"></p>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-int"></span>
+      <p id="ts-int"></p>
+    </div>
+    <div class="term-row paper-role">
+      <span class="term-row-lbl" id="ts-lbl-paper"></span>
+      <p id="ts-paper"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TERM_DB = {
+  "vla": {
+    "cat_zh": "具身控制 · 策略架構",
+    "cat_en": "Embodied Control · Policy",
+    "title_zh": "視覺-語言-動作模型（VLA）",
+    "title_en": "Vision-Language-Action Model (VLA)",
+    "def_zh": "把攝影機畫面與文字指令直接映射成機器人關節或末端動作的端到端大模型。",
+    "def_en": "An end-to-end model that maps camera images and language instructions directly to robot actions.",
+    "int_zh": "就像把「看懂畫面＋聽懂人話＋動手做事」塞進同一顆大腦，不再拆成三套各自獨立的軟體。",
+    "int_en": "Think of putting seeing, reading instructions, and moving the arm into one unified brain instead of three separate pipelines.",
+    "paper_zh": "今日 A 與 B 篇都圍繞 VLA：U1 用離線多視角資料幫雙臂 XR-1 抗環境干擾，ProBE 則直接微調 π0.5 的動作專家。",
+    "paper_en": "Both Papers A and B target VLAs: U1 augments XR-1 offline against visual shifts, while ProBE adapts π0.5's action expert directly."
+  },
+  "autoregressive": {
+    "cat_zh": "生成模型 · 預測範式",
+    "cat_en": "Generative Models · Paradigm",
+    "title_zh": "自迴歸生成（Autoregressive Modeling）",
+    "title_en": "Autoregressive Modeling",
+    "def_zh": "像寫句子一樣，根據前面已經產生的離散詞元，一步步預測下一個詞元的生成方式。",
+    "def_en": "Generating data step by step by predicting the next discrete token from all previously generated tokens.",
+    "int_zh": "好比接龍畫畫：先畫完左邊與上方，再決定下一格要填什麼顏色，完全不用擴散模型那種反覆去雜訊。",
+    "int_en": "Like drawing pixel blocks in order based on what came before, without iterative diffusion denoising.",
+    "paper_zh": "U1 用單一 34B 純自迴歸主幹同時處理文字與三視角影像詞元，再靠 ScanAR 把逐格接龍改成逐列並行。",
+    "paper_en": "U1 uses one 34B pure autoregressive backbone for text and 3-view image tokens, then accelerates it row-by-row with ScanAR."
+  },
+  "visual-tokenizer": {
+    "cat_zh": "多模態編碼 · 影像詞彙表",
+    "cat_en": "Multimodal Coding · Visual Vocab",
+    "title_zh": "視覺詞元化器（Visual Tokenizer）",
+    "title_en": "Visual Tokenizer",
+    "def_zh": "將連續像素影像壓縮並量化成一串離散編號（視覺詞元），讓語言模型主幹也能直接讀寫圖片的模組。",
+    "def_en": "A module that compresses an image into discrete integer tokens so a language-model backbone can read and generate images.",
+    "int_zh": "就像把高畫質照片翻譯成一本有 13 萬種色塊符號的拼圖編號，大腦就能用讀文字的方式來改圖。",
+    "int_en": "It translates a photo into numbered puzzle pieces from a 131k-symbol codebook so an LLM can edit images like text.",
+    "paper_zh": "U1 沿用 Emu3.5 的 IBQ 視覺詞元化器（16×16 像素對應 1 個詞元，詞彙表 131,072 碼），512×512 圖正好變成 32×32 網格。",
+    "paper_en": "U1 uses Emu3.5's IBQ tokenizer (16x16 pixels per token, 131,072 codes), turning each 512x512 view into a 32x32 token grid."
+  },
+  "grpo": {
+    "cat_zh": "強化學習 · 後訓練對齊",
+    "cat_en": "Reinforcement Learning · Post-Training",
+    "title_zh": "群組相對策略優化（GRPO）",
+    "title_en": "Group Relative Policy Optimization (GRPO)",
+    "def_zh": "對同一條指令一次生成多個候選結果，依評分器在群組內的相對高低直接更新策略，免去額外訓練價值網路的強化學習演算法。",
+    "def_en": "An RL method that samples multiple outputs per prompt and updates the policy using within-group relative rewards without a separate value network.",
+    "int_zh": "就像一次叫學生交 8 份作業互相比較，只獎勵比平均表現更好、且沒有偷懶交白卷的版本。",
+    "int_en": "Like grading 8 drafts for the same prompt side by side and reinforcing the ones that beat the group average.",
+    "paper_zh": "U1 在 SFT 後只跑了 130 步 GRPO（每題 8 個採樣），就讓多視角編輯總分從 6.37 升到 6.56，並專治「照抄原圖」偷懶現象。",
+    "paper_en": "Just 130 GRPO steps (8 rollouts/prompt) lifted U1's multi-view editing score from 6.37 to 6.56 and penalized lazy identity copies."
+  },
+  "kv-cache": {
+    "cat_zh": "推論加速 · 記憶體複用",
+    "cat_en": "Inference · Memory Reuse",
+    "title_zh": "鍵值快取（KV Cache）",
+    "title_en": "Key-Value Cache (KV Cache)",
+    "def_zh": "在 Transformer 自迴歸解碼時，把先前步驟算過的注意力 Key 與 Value 向量暫存於顯存中，避免每步重算歷史內容。",
+    "def_en": "Storing previously computed Transformer attention keys and values in GPU memory so decoding does not recompute past tokens.",
+    "int_zh": "就像考試時把前面已經算好的草稿留在桌上，寫下一題時直接查表，不必從第一題重算。",
+    "int_en": "Like keeping solved scratch work on your desk so every new step looks up past context instead of recalculating it.",
+    "paper_zh": "ScanAR 先逐字生成第一列並寫入 KV 快取，接著鎖定上方所有列做跨列快取複用，讓第 2–32 列能整列並行產出。",
+    "paper_en": "ScanAR decodes row 1 causally into the KV cache, commits it, then reuses upper-row cache to sample rows 2–32 in parallel."
+  },
+  "ood": {
+    "cat_zh": "評估指標 · 泛化能力",
+    "cat_en": "Evaluation · Generalization",
+    "title_zh": "分佈外泛化（OOD Generalization）",
+    "title_en": "Out-of-Distribution (OOD) Generalization",
+    "def_zh": "模型面對訓練資料從未出現過的場景、光線、桌布、干擾物或相機角度時，仍能正確完成任務的能力。",
+    "def_en": "A model's ability to succeed under unseen lighting, backgrounds, clutter, or viewpoints outside its training distribution.",
+    "int_zh": "就像平常只在乾淨書桌練寫字，突然換到光線昏暗、擺滿雜物的咖啡廳桌面，手會不會跟著寫歪。",
+    "int_en": "Like practicing at a clean desk and then being tested on a dim, cluttered cafe table you have never seen before.",
+    "paper_zh": "XR-1 原版在實機 OOD 佈局成功率掉到 11.1%，混入 U1 離線編輯資料後躍升至 82.2%（+71.1 個百分點）。",
+    "paper_en": "Base XR-1 drops to 11.1% real-robot OOD success, while mixing in U1 offline edits lifts it to 82.2% (+71.1 pp)."
+  },
+  "flow-matching": {
+    "cat_zh": "連續動作生成 · 策略頭",
+    "cat_en": "Action Generation · Policy Head",
+    "title_zh": "流匹配（Flow Matching）",
+    "title_en": "Flow Matching",
+    "def_zh": "學習一個連續速度場，把純雜訊沿著平滑直線路徑推向真實連續動作軌跡的生成訓練方法。",
+    "def_en": "A generative method that learns a continuous velocity field to transport random noise smoothly onto valid action trajectories.",
+    "int_zh": "就像畫好一條最直的滑水道，把一團亂數雜訊幾步內順順滑成精準的機械臂軌跡。",
+    "int_en": "Like building a smooth straight slide that guides random noise into a precise robot trajectory in a few steps.",
+    "paper_zh": "ProBE 直接複用 π0.5 原本的流匹配動作專家來預測試探動作，讓目標環境更新能真正修到動作輸出層。",
+    "paper_en": "ProBE reuses π0.5's own flow-matching action expert for probing updates so adaptation directly fixes action outputs."
+  },
+  "idm": {
+    "cat_zh": "控制基礎 · 動作反推",
+    "cat_en": "Control · Action Inference",
+    "title_zh": "逆動力學模型（Inverse Dynamics Model, IDM）",
+    "title_en": "Inverse Dynamics Model (IDM)",
+    "def_zh": "給定「現在畫面」與「幾步後的畫面」，反推中間機器人到底做了什麼動作的模型。",
+    "def_en": "A model that takes a before-and-after observation pair and infers what robot action caused that change.",
+    "int_zh": "就像給你兩張魔術方塊前後照片，讓你反推出剛剛手往哪個方向轉了一格。",
+    "int_en": "Like seeing before-and-after photos of an arm and figuring out which movement connected them.",
+    "paper_zh": "ProBE 讓機械臂在空桌面隨機移動，靠 IDM 目標從前後畫面反推平均動作，完全不需要人類遙操作示範。",
+    "paper_en": "ProBE moves the arm between random waypoints and uses an IDM loss to infer horizon-averaged actions without human demos."
+  },
+  "frozen-backbone": {
+    "cat_zh": "微調策略 · 防災難遺忘",
+    "cat_en": "Fine-Tuning · Anti-Forgetting",
+    "title_zh": "凍結骨幹（Frozen Backbone）",
+    "title_en": "Frozen Backbone",
+    "def_zh": "在適應新環境或新任務時，鎖死預訓練大型主幹的權重不讓梯度更新，只調整特定下游模組的作法。",
+    "def_en": "Locking pretrained backbone weights during adaptation so gradients only update targeted downstream layers.",
+    "int_zh": "就像換了新眼鏡度數，只調整眼手協調肌肉，不去動大腦裡原本學好的語言常識，避免整個人變失憶。",
+    "int_en": "Like retraining hand-eye calibration for new glasses without rewriting your brain's core language knowledge.",
+    "paper_zh": "ProBE 消融證明若解凍 VLM 骨幹，大視角遷移成功率會直接崩盤到 0.0%；凍結骨幹＋只調動作專家才是關鍵。",
+    "paper_en": "ProBE's ablations show unfreezing the LLM collapses large-view adaptation to 0.0%; freezing it keeps task semantics intact."
+  },
+  "3dgs": {
+    "cat_zh": "3D 視覺 · 神經渲染模擬",
+    "cat_en": "3D Vision · Neural Rendering",
+    "title_zh": "3D 高斯潑濺（3D Gaussian Splatting, 3DGS）",
+    "title_en": "3D Gaussian Splatting (3DGS)",
+    "def_zh": "用大量可微分的半透明 3D 橢球體即時重建真實街景，讓模擬車換視角或改路線時也能即時渲染逼真畫面。",
+    "def_en": "Representing a real 3D scene with thousands of differentiable ellipsoids for fast, photorealistic novel-view rendering.",
+    "int_zh": "就像用數十萬顆彩色半透明肥皂泡拼出真實馬路，自駕車往左偏半公尺也能馬上看到逼真的新視角。",
+    "int_en": "Like building a real street out of translucent color blobs so a simulated car sees realistic new angles when it steers.",
+    "paper_zh": "Scene2Flow 基於 HUGSIM 的 3DGS 閉環渲染真實街景，讓端到端自駕車的每次加速減速都會真實觸發後車反應。",
+    "paper_en": "Scene2Flow uses HUGSIM's 3DGS closed-loop rendering so every ego speed change feeds back into visual perception and surrounding traffic."
+  },
+  "closed-loop": {
+    "cat_zh": "系統驗證 · 因果反饋",
+    "cat_en": "Evaluation · Causal Feedback",
+    "title_zh": "閉環評估（Closed-Loop Evaluation）",
+    "title_en": "Closed-Loop Evaluation",
+    "def_zh": "讓模型每一步輸出的動作真實改變下一秒的環境與感測器畫面，並持續承受自己先前決策後果的測試方式。",
+    "def_en": "Testing a policy where every action genuinely changes the next state and future sensor observations.",
+    "int_zh": "不像看影片考筆試（開環），而是真的讓你上路開車：剛剛踩太重煞車，下一秒後車貼上來你也得自己收拾。",
+    "int_en": "Unlike open-loop video replay, you actually drive: if you brake hard now, you inherit the traffic reaction a second later.",
+    "paper_zh": "Scene2Flow 在 1,800 次閉環回放中證明，開環或自車高分會掩蓋讓周圍車流急煞振盪與事故擁堵的副作用。",
+    "paper_en": "Across 1,800 closed-loop rollouts, Scene2Flow shows ego-only scores hide braking ripples and congestion imposed on surrounding cars."
+  },
+  "wavelet-cwt": {
+    "cat_zh": "訊號處理 · 時頻分析",
+    "cat_en": "Signal Processing · Time-Frequency",
+    "title_zh": "連續小波變換（Continuous Wavelet Transform, CWT）",
+    "title_en": "Continuous Wavelet Transform (CWT)",
+    "def_zh": "用不同寬度的小波視窗掃描時間序列，同時抓出「哪一秒」發生了「哪種週期」的局部振盪訊號。",
+    "def_en": "Scanning a time series with scaled wavelet windows to pinpoint both when and at what period local oscillations occur.",
+    "int_zh": "就像拿一把可伸縮的放大鏡掃描車速曲線，一眼揪出車陣在哪幾秒突然出現 2–4 秒一次的「一頓一頓」幽靈塞車波。",
+    "int_en": "Like a zoomable magnifying glass over a speed curve that spots exact seconds when 2–4 s stop-and-go ripples erupt.",
+    "paper_zh": "Scene2Flow 用複數 Morlet CWT（2–4 秒主頻段）量化端到端自駕車在周圍車流中誘發的速度振盪率。",
+    "paper_en": "Scene2Flow applies complex Morlet CWT (2–4 s band) to quantify speed-oscillation waves triggered in surrounding vehicles."
+  }
+};
+  const visitedTerms = new Set();
+
+  function updateTermProgress() {
+    var total = Object.keys(TERM_DB || {}).length;
+    var el = document.getElementById("term-progress");
+    if (!el || !total) return;
+    var lang = document.documentElement.getAttribute("data-active-lang") || "zh";
+    el.textContent = lang === "en"
+      ? "Checked " + visitedTerms.size + " / " + total + " terms"
+      : "已點閱 " + visitedTerms.size + " / " + total + " 個術語";
+  }
+
+  function openTermSheet(key) {
+    var item = TERM_DB && TERM_DB[key];
+    if (!item) return;
+    var isEn = (document.documentElement.getAttribute("data-active-lang") || "zh") === "en";
+    document.getElementById("ts-cat").textContent = isEn ? item.cat_en : item.cat_zh;
+    document.getElementById("ts-title").textContent = isEn ? item.title_en : item.title_zh;
+    document.getElementById("ts-lbl-def").textContent = isEn ? "1. General Definition (Reusable)" : "1. 通用定義（帶得走）";
+    document.getElementById("ts-def").textContent = isEn ? item.def_en : item.def_zh;
+    document.getElementById("ts-lbl-int").textContent = isEn ? "2. Core Intuition" : "2. 核心直覺（好記憶）";
+    document.getElementById("ts-int").textContent = isEn ? item.int_en : item.int_zh;
+    document.getElementById("ts-lbl-paper").textContent = isEn ? "3. Role in This Paper" : "3. 本篇用法（對號入座）";
+    document.getElementById("ts-paper").textContent = isEn ? item.paper_en : item.paper_zh;
+    document.getElementById("term-backdrop").classList.add("open");
+    visitedTerms.add(key);
+    document.querySelectorAll('button.term[data-term="' + key + '"]').forEach(function (b) { b.classList.add("visited"); });
+    updateTermProgress();
+  }
+
+  function closeTermSheet() {
+    var el = document.getElementById("term-backdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-active-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-Hant-TW" : "en");
+    var bz = document.getElementById("btn-zh"), be = document.getElementById("btn-en");
+    if (bz) bz.classList.toggle("active", lang === "zh");
+    if (be) be.classList.toggle("active", lang === "en");
+    try { localStorage.setItem("daily_paper_lang", lang); } catch (e) {}
+    updateTermProgress();
+  }
+  function openMediaModal(el) {
+    var media = el.querySelector("svg, img");
+    if (!media) return;
+    document.getElementById("svg-modal-content").innerHTML = media.outerHTML;
+    document.getElementById("svg-modal").classList.add("open");
+  }
+  function closeSvgModal() {
+    document.getElementById("svg-modal").classList.remove("open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSvgModal(); closeTermSheet(); }
+  });
+
+  (function init() {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    function syncTheme() { if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "淺色模式" : "深色模式"; }
+    syncTheme();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("thing-theme", next); } catch (e) {}
+        syncTheme();
+      });
+    }
+    try {
+      var savedLang = localStorage.getItem("daily_paper_lang");
+      if (savedLang === "en" || savedLang === "zh") setLang(savedLang);
+    } catch (e) {}
+    document.querySelectorAll(".svg-scroll, .fig-img-wrap").forEach(function (el) {
+      el.addEventListener("click", function () { openMediaModal(el); });
+    });
+    document.querySelectorAll("button.term").forEach(function (b) {
+      b.addEventListener("click", function () { openTermSheet(b.dataset.term); });
+    });
+    updateTermProgress();
+
+    /* ---------- @thing v3 純 CSS 數據圖表渲染器 (.hbar / .dv) ---------- */
+    function n(x) { return parseFloat(x); }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function fmt(v, unit, sign, dec) { var s = isNaN(dec) ? (Math.round(v * 100) / 100).toString() : v.toFixed(dec); if (sign && v > 0) s = "+" + s; return s + (unit || ""); }
+
+    document.querySelectorAll(".hbar").forEach(function (box) {
+      var max = n(box.dataset.max), unit = box.dataset.unit || "", dec = parseInt(box.dataset.decimals, 10);
+      box.querySelectorAll(".hb-row").forEach(function (r) {
+        var v = n(r.dataset.value); r.textContent = "";
+        r.appendChild(mk("span", null, r.dataset.label));
+        var t = mk("span", "t"), i = mk("i"); i.style.width = Math.min(v / max * 100, 100) + "%"; t.appendChild(i); r.appendChild(t);
+        r.appendChild(mk("span", "v", r.dataset.text || fmt(v, unit, false, dec)));
+      });
+    });
+
+    document.querySelectorAll(".dv").forEach(function (box) {
+      var min = n(box.dataset.min), max = n(box.dataset.max), span = max - min, unit = box.dataset.unit || "";
+      var zero = (0 - min) / span * 100;
+      box.querySelectorAll(".dv-row").forEach(function (r) {
+        var v = n(r.dataset.value), w = Math.abs(v) / span * 100, dir = v >= 0 ? "up" : "down";
+        var track = mk("span", "dv-track"), bar = mk("i", "dv-bar " + (r.dataset.tone === "ref" ? "ref" : dir)), z = mk("i", "dv-zero");
+        bar.style.width = w + "%"; bar.style.left = (v >= 0 ? zero : zero - w) + "%"; z.style.left = zero + "%";
+        track.appendChild(bar); track.appendChild(z);
+        r.textContent = ""; r.appendChild(mk("span", "dv-label", r.dataset.label)); r.appendChild(track);
+        r.appendChild(mk("span", "dv-val " + (r.dataset.tone === "ref" ? "" : dir), r.dataset.text || fmt(v, unit, true, parseInt(box.dataset.decimals, 10))));
+      });
+    });
+
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    });
+  })();
+</script>
+</body>
+</html>
