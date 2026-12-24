@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW" data-active-lang="zh" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>DexWAM - Daily Paper Digest</title>
+  <script>
+    (function () {
+      var t = null;
+      var q = /[?&]theme=(light|dark)/.exec(location.search);
+      if (q) t = q[1]; else try { t = localStorage.getItem("thing-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", t);
+    })();
+  </script>
+  <style>
+    /* ---------- @thing v3 Tokens（低飽和莫蘭迪配色；淺色＝暖紙白底＋近黑字，深色＝純黑底＋白字） ---------- */
+    :root {
+      --bg: #faf8f5; --paper: #ffffff; --ink: #24211e; --ink-2: #45413c; --ink-3: #6f6962;
+      --line: rgba(36, 33, 30, 0.13); --track: #ebe8e3; --shadow: rgba(36, 33, 30, 0.16);
+      --accent: #4d6b80; --accent-soft: #edf1f4;
+      --alarm: #a14a41; --alarm-soft: #f6eae7;
+      --caution: #87652f; --caution-soft: #f5efe3;
+      --up: #a8534a; --down: #45705a; --neutral: #a7a29b;
+      --sA: #5f7f94; --sB: #977850; --sC: #7d6d8c; --sD: #6a785f;
+      --radius: 12px;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #000000; --paper: #0f0f0f; --ink: #ffffff; --ink-2: #f4f2ee; --ink-3: #aca69d;
+      --line: rgba(243, 240, 234, 0.18); --track: #1f1f1f; --shadow: rgba(243, 240, 234, 0.14);
+      --accent: #a3bccd; --accent-soft: #141c22;
+      --alarm: #e0958c; --alarm-soft: #2a1715;
+      --caution: #d7b487; --caution-soft: #261e14;
+      --up: #e2968d; --down: #97c3a3; --neutral: #8f8a84;
+      --sA: #9fb5c4; --sB: #d3b58f; --sC: #b9a8c5; --sD: #adb99f;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", sans-serif;
+      font-size: 16px; line-height: 1.75; overflow-wrap: anywhere;
+    }
+
+    html[data-active-lang="zh"] [data-lang="en"] { display: none !important; }
+    html[data-active-lang="en"] [data-lang="zh"] { display: none !important; }
+
+    article { max-width: 760px; margin: 0 auto; padding: 24px 18px 64px; }
+    @media (min-width: 640px) { article { padding: 44px 32px 80px; } body { font-size: 17px; } }
+
+    h1, h1.paper-title { font-size: 1.375rem; line-height: 1.45; margin: 0 0 10px; font-weight: 700; color: var(--ink); }
+    @media (min-width: 640px) { h1, h1.paper-title { font-size: 1.9rem; } h2 { font-size: 1.3rem; } }
+    h2 {
+      font-size: 1.125rem; line-height: 1.45; margin: 52px 0 12px; padding-top: 20px;
+      border-top: 2px solid var(--ink); scroll-margin-top: 12px;
+      display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px;
+    }
+    h2 .track { display: block; width: 100%; font-size: 0.74rem; color: var(--accent); letter-spacing: 0.06em; margin-bottom: 2px; font-weight: 700; }
+    .read-time { font-size: 0.74rem; font-weight: 600; color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; white-space: nowrap; }
+    h3 { font-size: 1rem; line-height: 1.5; margin: 28px 0 8px; color: var(--ink); }
+    p { margin: 0 0 14px; }
+    ul, ol { margin: 0 0 14px; padding-left: 1.35em; }
+    li { margin-bottom: 6px; }
+    a { color: var(--accent); }
+    strong { font-weight: 700; }
+    .up { color: var(--up); } .down { color: var(--down); } .alarm { color: var(--alarm); } .hl { color: var(--accent); }
+    .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .muted { color: var(--ink-3); font-size: 0.86rem; }
+    code { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 0.82em; background: var(--accent-soft); color: var(--accent); padding: 1px 6px; border-radius: 5px; }
+
+    /* ---------- Topbar（日期｜語言切換｜深淺色切換） ---------- */
+    .topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; margin-bottom: 14px; }
+    .topbar .meta { font-size: 0.78rem; color: var(--ink-3); line-height: 1.5; }
+    .topbar-controls { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .lang-toggle { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; gap: 2px; }
+    .lang-btn { border: none; background: transparent; padding: 3px 11px; border-radius: 999px; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--ink-3); cursor: pointer; }
+    .lang-btn.active { background: var(--accent-soft); color: var(--accent); }
+    .theme-btn { flex: none; font: inherit; font-size: 0.78rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; white-space: nowrap; }
+
+    /* ---------- Header & Meta ---------- */
+    .kicker { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 4px; text-transform: uppercase; }
+    .deck, .paper-subtitle { font-size: 1.02rem; color: var(--ink-2); line-height: 1.7; margin: 0 0 12px; }
+    .byline, .authors { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 0.82rem; color: var(--ink-3); margin-bottom: 14px; }
+    .byline b { color: var(--ink-2); font-weight: 600; }
+    .meta-badges, .resource-links { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+    .chip, .badge { display: inline-block; font-size: 0.74rem; border: 1px solid var(--line); border-radius: 999px; padding: 1px 9px; color: var(--ink-2); background: var(--bg); white-space: nowrap; }
+    .chip.ok, .badge.teal { color: var(--accent); border-color: var(--accent); }
+    .chip.warn, .badge.amber { color: var(--caution); border-color: var(--caution); }
+    .chip.bad { color: var(--alarm); border-color: var(--alarm); }
+    .resource-links a { font-size: 0.8rem; font-weight: 600; text-decoration: none; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 3px 12px; }
+    .resource-links a:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ---------- 版面原則（v3）：只有 .lead 與 .conclusion 加框；其餘細線區隔 ---------- */
+    .lead { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius); padding: 16px 16px 4px; margin-bottom: 14px; }
+    .lead .lbl { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .lead .headline { font-size: 1.12rem; font-weight: 400; line-height: 1.65; margin-bottom: 10px; }
+
+    .conclusion { background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 14px 16px 4px; margin-top: 14px; }
+    .conclusion .qa { margin-bottom: 12px; }
+    .conclusion .qa .q { display: block; font-size: 0.8rem; font-weight: 700; color: var(--ink-2); }
+    .conclusion .qa .a { display: block; font-size: 1.06rem; font-weight: 400; line-height: 1.65; margin: 2px 0 4px; }
+
+    .takeaway { font-size: 1.05rem; font-weight: 400; line-height: 1.7; margin: 4px 0 18px; }
+    @media (min-width: 640px) { .takeaway { font-size: 1.14rem; } }
+    .takeaway::before { content: "重點"; display: block; font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 2px; }
+    html[data-active-lang="en"] .takeaway::before { content: "TAKEAWAY"; }
+    :is(.takeaway, .headline, .qa .a) strong { font-weight: 700; }
+    :is(.takeaway, .headline, .qa .a) .n { font-size: 1.2em; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin-bottom: 6px; }
+    @media (min-width: 700px) { .kpis { grid-template-columns: repeat(4, 1fr); } }
+    .kpi { border-top: 1px solid var(--line); padding: 12px 0; }
+    .kpi .k { font-size: 0.78rem; color: var(--ink-2); line-height: 1.45; }
+    .kpi .v { font-size: 1.6rem; font-weight: 700; line-height: 1.25; margin: 4px 0 2px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi .v.acc { color: var(--accent); }
+    .kpi .s { font-size: 0.76rem; color: var(--ink-3); line-height: 1.5; }
+
+    /* ---------- 行內三段式術語卡（中上方懸浮，避開底部握持與頂部系統按鈕） ---------- */
+    .term-banner {
+      background: var(--paper); border: 1px dashed var(--accent); border-radius: 10px;
+      padding: 10px 14px; margin: 12px 0 6px; font-size: 0.85rem; color: var(--ink-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .term-banner strong { color: var(--accent); }
+    .term-progress { font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); padding: 2px 10px; border-radius: 999px; white-space: nowrap; }
+
+    button.term {
+      display: inline; font: inherit; color: var(--ink); background: transparent;
+      border: none; border-bottom: 1.8px dotted var(--accent); padding: 0 2px; margin: 0 1px;
+      cursor: pointer; border-radius: 3px; transition: background 0.15s, color 0.15s;
+      font-weight: 600;
+    }
+    button.term:hover, button.term:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+    button.term.visited { border-bottom-style: solid; border-bottom-color: var(--down); }
+
+    .term-backdrop {
+      display: none; position: fixed; inset: 0; z-index: 9998;
+      background: rgba(0, 0, 0, 0.48); backdrop-filter: blur(3px);
+      align-items: flex-start; justify-content: center;
+      padding: max(76px, 11vh) 14px 24px;
+    }
+    @media (min-width: 640px) { .term-backdrop { padding-top: 14vh; } }
+    .term-backdrop.open { display: flex; }
+    .term-sheet {
+      width: 100%; max-width: 540px; background: var(--paper); color: var(--ink);
+      border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 18px;
+      box-shadow: 0 18px 40px var(--shadow); max-height: 68vh; overflow-y: auto;
+    }
+    .term-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .term-sheet-cat { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); text-transform: uppercase; }
+    .term-sheet-title { font-size: 1.12rem; font-weight: 700; margin: 2px 0 0; line-height: 1.35; }
+    .term-sheet-close {
+      flex: none; background: var(--bg); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 4px 11px; font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .term-row { border-top: 1px solid var(--line); padding: 10px 0 4px; }
+    .term-row-lbl { display: block; font-size: 0.74rem; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+    .term-row p { margin: 0 0 6px; font-size: 0.93rem; line-height: 1.65; color: var(--ink-2); }
+    .term-row.paper-role .term-row-lbl { color: var(--caution); }
+
+    /* ---------- 步驟拆解清單、進階細節折疊、看圖導覽、讀後 3 題檢核 ---------- */
+    .step-list { list-style: none; padding: 0; margin: 12px 0 16px; }
+    .step-list li { position: relative; padding: 10px 0 10px 34px; border-top: 1px solid var(--line); margin: 0; }
+    .step-list li:last-child { border-bottom: 1px solid var(--line); }
+    .step-num {
+      position: absolute; left: 0; top: 11px; width: 22px; height: 22px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    details.deep-dive {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+      padding: 10px 14px; margin: 12px 0 18px;
+    }
+    details.deep-dive summary { cursor: pointer; font-size: 0.86rem; font-weight: 700; color: var(--accent); }
+    details.deep-dive[open] summary { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+
+    .fig-guide {
+      margin: 10px 0 0; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+      font-size: 0.86rem; color: var(--ink-2);
+    }
+    .fig-guide strong { color: var(--accent); }
+    .fig-guide ol { margin: 6px 0 0; padding-left: 1.25em; }
+    .fig-guide li { margin-bottom: 4px; }
+
+    .quiz-box { margin: 14px 0 8px; display: flex; flex-direction: column; gap: 10px; }
+    details.quiz-card {
+      border: 1px solid var(--line); border-radius: 12px; background: var(--paper);
+      padding: 12px 15px;
+    }
+    details.quiz-card[open] { border-color: var(--accent); }
+    details.quiz-card summary {
+      cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink);
+      list-style: none; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    details.quiz-card summary::-webkit-details-marker { display: none; }
+    details.quiz-card summary::after {
+      content: "看解答"; flex: none; font-size: 0.74rem; font-weight: 700; color: var(--accent);
+      background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; margin-top: 2px;
+    }
+    html[data-active-lang="en"] details.quiz-card summary::after { content: "Answer"; }
+    details.quiz-card[open] summary::after { content: "收起"; }
+    html[data-active-lang="en"] details.quiz-card[open] summary::after { content: "Hide"; }
+    .quiz-ans {
+      margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line);
+      font-size: 0.91rem; color: var(--ink-2); line-height: 1.68;
+    }
+    .quiz-ans strong { color: var(--accent); }
+
+    /* ---------- Selection Note / Audit & Jump Nav ---------- */
+    details.audit, .selection-note { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 12px 0; margin: 6px 0 0; font-size: 0.86rem; color: var(--ink-2); }
+    details.audit summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+    .nav, .toc-bar { display: flex; gap: 8px; overflow-x: auto; padding: 14px 0 6px; scrollbar-width: none; }
+    .nav::-webkit-scrollbar, .toc-bar::-webkit-scrollbar { display: none; }
+    .nav a, .toc-bar a { flex: 0 0 auto; font-size: 0.82rem; font-weight: 600; color: var(--ink); text-decoration: none; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+    .nav a.primary, .toc-bar a.primary { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .card { border-top: 1px solid var(--line); padding: 14px 0 12px; }
+    .card.steel { border-top: 1.5px dashed var(--ink-3); border-bottom: 1.5px dashed var(--ink-3); }
+    .callout { border-top: 1px solid var(--line); border-left: 3px solid var(--accent); padding: 12px 0 12px 14px; margin: 18px 0; }
+    .callout.amber { border-left-color: var(--caution); }
+    .callout.alarm { border-left-color: var(--alarm); }
+    .callout-title { font-size: 0.82rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .callout.amber .callout-title { color: var(--caution); }
+    .callout.alarm .callout-title { color: var(--alarm); }
+
+    .two { display: grid; grid-template-columns: 1fr; gap: 0 24px; }
+    @media (min-width: 600px) { .two { grid-template-columns: 1fr 1fr; } }
+    .two .card h4 { margin: 0 0 6px; font-size: 0.94rem; }
+    .two .card.rec h4 { color: var(--accent); }
+
+    .quick-read-card { border-top: 2px solid var(--ink); padding: 20px 0 8px; margin-top: 36px; }
+    .quick-read-card.trend { border-top-color: var(--caution); }
+    .quick-read-card h3.qr-title { font-size: 1.15rem; margin: 8px 0 8px; color: var(--ink); }
+    .quick-read-card p.qr-hook { font-size: 0.98rem; color: var(--ink-2); margin: 0 0 12px; line-height: 1.6; }
+
+    /* ---------- SVG 機制圖與原文截圖（與 @thing 莫蘭迪色系及深淺色同步） ---------- */
+    .figure-card, .chart { border-top: 1px solid var(--line); padding: 16px 0 14px; margin: 18px 0; }
+    .fig-title { font-weight: 700; line-height: 1.5; margin-bottom: 2px; }
+    .fig-sub { font-size: 0.8rem; color: var(--ink-3); margin-bottom: 12px; }
+    .src-line, .figure-caption { font-size: 0.78rem; color: var(--ink-3); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); line-height: 1.6; }
+
+    .svg-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; cursor: zoom-in; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .svg-scroll svg { width: 100%; height: auto; display: block; color: var(--ink); }
+    /* 原文圖片安全暖白相框：深色模式下不反白刺眼、不套 invert 避免彩圖色偏 */
+    .fig-img-wrap { width: 100%; cursor: zoom-in; background: #f7f5f0; border: 1px solid var(--line); border-radius: 10px; padding: 10px; text-align: center; }
+    .fig-img-wrap img { max-width: 100%; height: auto; display: block; margin: 0 auto; border-radius: 6px; }
+    /* 給 SVG 內元素使用的莫蘭迪共用 class，確保淺/深色切換自動對齊 */
+    svg .svg-bg { fill: var(--paper); }
+    svg .svg-box { fill: var(--bg); stroke: var(--line); stroke-width: 1.4; }
+    svg .svg-box-accent { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+    svg .svg-box-caution { fill: var(--caution-soft); stroke: var(--caution); stroke-width: 1.4; }
+    svg .svg-box-alarm { fill: var(--alarm-soft); stroke: var(--alarm); stroke-width: 1.4; }
+    svg .svg-text { fill: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-muted { fill: var(--ink-3); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    svg .svg-accent { fill: var(--accent); }
+    svg .svg-arrow { stroke: var(--ink-2); stroke-width: 1.6; fill: none; }
+    svg .svg-arrow-accent { stroke: var(--accent); stroke-width: 1.8; fill: none; }
+
+    .svg-hint { display: none; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .fig-img-hint { display: block; margin-top: 6px; font-size: 0.76rem; color: var(--accent); text-align: right; font-weight: 600; }
+    .svg-modal { display: none; position: fixed; inset: 0; z-index: 9999; background: rgba(0, 0, 0, 0.82); backdrop-filter: blur(4px); padding: 18px; align-items: center; justify-content: center; }
+    .svg-modal.open { display: flex; }
+    .svg-modal-inner { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 1080px; max-height: 90vh; overflow: auto; -webkit-overflow-scrolling: touch; padding: 16px; position: relative; }
+    .svg-modal-close { position: sticky; top: 0; float: right; background: var(--ink); color: var(--bg); border: none; border-radius: 999px; padding: 5px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer; z-index: 2; }
+    .svg-modal-content svg { min-width: 720px; width: 100%; height: auto; display: block; margin-top: 8px; }
+    .svg-modal-content img { max-width: 100%; height: auto; display: block; margin: 10px auto 0; background: #f7f5f0; padding: 8px; border-radius: 8px; }
+
+    /* ---------- 數據圖表模組（@thing v3：.dv / .hbar / .dl / table.cmp / .xscroll） ---------- */
+    .dv-row, .dv-axis { display: grid; grid-template-columns: 5.2em minmax(0, 1fr) 4.4em; align-items: center; gap: 8px; font-size: 0.86rem; margin-bottom: 8px; }
+    .dv-label { font-weight: 600; line-height: 1.3; }
+    .dv-track { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .dv-bar { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+    .dv-bar.up { background: var(--up); } .dv-bar.down { background: var(--down); } .dv-bar.ref { background: var(--neutral); }
+    .dv-zero { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+    .dv-val { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+
+    .hb-row { display: grid; grid-template-columns: 6.8em minmax(0, 1fr) 4.2em; gap: 8px; align-items: center; font-size: 0.86rem; margin-bottom: 8px; }
+    .hb-row .t { position: relative; height: 16px; background: var(--track); border-radius: 4px; }
+    .hb-row .t i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--neutral); }
+    .hb-row.em { font-weight: 700; } .hb-row.em .t i { background: var(--accent); }
+    .hb-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .hb-row.em .v { color: var(--accent); }
+
+    .dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; }
+    @media (min-width: 640px) { .dl { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .dlc { border-top: 1px solid var(--line); padding: 10px 0 12px; }
+    .dlc .k { font-size: 0.78rem; color: var(--ink-2); }
+    .dlc .v { font-size: 1.4rem; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+    .dlc .p { font-size: 0.78rem; color: var(--ink-2); }
+
+    table.cmp { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    table.cmp th { font-size: 0.74rem; font-weight: 700; color: var(--ink-2); text-align: right; padding: 0 0 6px 6px; border-bottom: 2px solid var(--ink); }
+    table.cmp th:first-child { text-align: left; padding-left: 0; }
+    table.cmp td { padding: 9px 0 9px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+    table.cmp td:first-child { text-align: left; white-space: normal; color: var(--ink-2); font-size: 0.86rem; padding-left: 0; padding-right: 8px; }
+    table.cmp tr.ref td:first-child, table.cmp tr.highlight-row td:first-child { color: var(--accent); font-weight: 700; }
+
+    .xscroll { position: relative; }
+    .xscroll > .xs-in { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table.xt { border-collapse: separate; border-spacing: 0; font-size: 0.88rem; font-variant-numeric: tabular-nums; white-space: nowrap; width: 100%; }
+    table.xt th, table.xt td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: right; }
+    table.xt th { font-size: 0.74rem; color: var(--ink-2); border-bottom: 2px solid var(--ink); }
+    table.xt th:first-child, table.xt td:first-child { position: sticky; left: 0; z-index: 1; background: var(--bg); text-align: left; font-weight: 700; padding-left: 0; }
+
+    /* ---------- 數學公式（極簡印刷風） ---------- */
+    .formula-box { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 14px 0; margin: 18px 0; display: flex; flex-direction: column; gap: 12px; }
+    .formula-row { display: flex; flex-direction: column; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); }
+    .formula-row:last-child { padding-bottom: 0; border-bottom: none; }
+    .formula-label { font-size: 0.74rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-3); }
+    .math-eq { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", Georgia, serif; font-size: 1.12rem; line-height: 1.5; color: var(--ink); overflow-x: auto; display: flex; align-items: center; flex-wrap: wrap; gap: 5px; padding: 2px 0; }
+    .math-var { font-style: italic; } .math-vec { font-style: normal; font-weight: 700; }
+    .math-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 4px; font-size: 0.92em; line-height: 1.15; }
+    .math-frac .num { border-bottom: 1.3px solid var(--ink); padding: 0 4px 2px; }
+    .math-frac .den { padding: 2px 4px 0; }
+    .math-sum { display: inline-flex; flex-direction: column; align-items: center; line-height: 1; margin: 0 3px; }
+    .math-sum .sym { font-size: 1.35em; } .math-sum .sub { font-size: 0.65em; margin-top: 2px; }
+
+    /* ---------- Glossary & Closing ---------- */
+    dl.gloss { margin: 0; }
+    dl.gloss dt { font-weight: 700; margin-top: 10px; color: var(--ink); }
+    dl.gloss dd { margin: 2px 0 0; font-size: 0.92rem; color: var(--ink-2); }
+    details.fold { border-top: 1px solid var(--line); padding: 12px 0; }
+    details.fold:last-of-type { border-bottom: 1px solid var(--line); }
+    details.fold summary { cursor: pointer; font-weight: 700; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 0.78rem; color: var(--ink-3); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+
+
+    /* ---------- v2 新增 3 個極簡結構槽（零外框，延續 @thing v3 莫蘭迪細線美學） ---------- */
+    .breath {
+      margin: 22px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--ink);
+      font-size: 1.04rem; font-weight: 700; line-height: 1.55; color: var(--ink);
+    }
+    .counter-beat {
+      margin: 18px 0; padding: 10px 0 10px 14px;
+      border-left: 3px solid var(--alarm); background: var(--alarm-soft); border-radius: 0 8px 8px 0;
+      font-size: 0.93rem; color: var(--ink-2);
+    }
+    .counter-beat .cb-lbl {
+      display: block; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.05em;
+      color: var(--alarm); margin-bottom: 3px;
+    }
+    .triad { border-top: 2px solid var(--ink); border-bottom: 1px solid var(--line); padding: 14px 0 6px; margin: 24px 0 16px; }
+    .triad-head { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .triad dl { display: grid; grid-template-columns: 5.5em 1fr; gap: 8px 12px; margin: 0 0 8px; font-size: 0.93rem; }
+    .triad dt { font-weight: 700; color: var(--ink-2); }
+    .triad dd { margin: 0; color: var(--ink); }
+
+    @media (max-width: 640px) {
+      .svg-scroll svg { min-width: 620px; }
+      .svg-hint { display: block; }
+      .math-eq { font-size: 1.02rem; }
+    }
+    @media print {
+      .topbar-controls, .nav, .toc-bar, .svg-hint, .fig-img-hint, .svg-modal, .term-backdrop, .term-banner { display: none !important; }
+      html, body { background: #fff; color: #000; }
+      .svg-scroll svg { min-width: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+<article>
+  <div class="topbar">
+    <div class="meta">2026-12-25｜Daily Paper Digest · Robotics &amp; CV</div>
+    <div class="topbar-controls">
+      <div class="lang-toggle" role="group" aria-label="Language switch">
+        <button class="lang-btn active" id="btn-zh" type="button" onclick="setLang('zh')">繁中</button>
+        <button class="lang-btn" id="btn-en" type="button" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="theme-btn" id="themeToggle" type="button">深色模式</button>
+    </div>
+  </div>
+
+  
+  <!-- ==================== 0. 三層座標導覽 ==================== -->
+  <div class="lead">
+    <span class="lbl" data-lang="zh">今日三層座標導覽｜15–20 分鐘全局掃描</span>
+    <span class="lbl" data-lang="en">TODAY'S 3-LAYER ROBOTICS MAP · 15–20 MIN</span>
+    <p class="headline" data-lang="zh">今天三篇鎖定「<strong>如何用低成本練出泛化強又跑得快的具身大腦</strong>」：<strong>DexWAM</strong> 用 5 萬小時人類影片預訓練 20 指靈巧手，<strong>Scaling WM-RL</strong> 在世界模型裡自動造 1,024 任務練強化學習，<strong>SparseSpec</strong> 則幫 VLA 思維鏈大瘦身提速 3.12 倍。</p>
+    <p class="headline" data-lang="en">Today's trio targets <strong>scalable training and faster execution</strong>: <strong>DexWAM</strong> pretrains 20-DoF dexterous hands on 50K hr human video, <strong>Scaling WM-RL</strong> runs 1,024-task PPO inside a world model, and <strong>SparseSpec</strong> trims VLA chain-of-thought for a 3.12x speedup.</p>
+  </div>
+
+  <div class="term-banner">
+    <span data-lang="zh"><strong>互動術語卡：</strong>點擊文中虛線底線名詞，看「通用定義 → 核心直覺 → 本篇用法」三段拆解。</span>
+    <span data-lang="en"><strong>Interactive Glossary:</strong> Tap dotted terms for General Definition → Intuition → Role in Today's Paper.</span>
+    <span class="term-progress" id="term-progress">已點閱 0 / 12 個術語</span>
+  </div>
+
+  <nav class="nav" aria-label="Jump navigation">
+    <a class="primary" href="#paper-a" data-lang="zh">★ 主讀：DexWAM</a>
+    <a class="primary" href="#paper-a" data-lang="en">★ Deep Read: DexWAM</a>
+    <a href="#paper-a-method" data-lang="zh">三階段管線</a>
+    <a href="#paper-a-method" data-lang="en">3-Stage Pipeline</a>
+    <a href="#paper-a-exp" data-lang="zh">實機數據</a>
+    <a href="#paper-a-exp" data-lang="en">Real-Robot Results</a>
+    <a href="#paper-b" data-lang="zh">快讀 1：Scaling WM-RL</a>
+    <a href="#paper-b" data-lang="en">Quick 1: Scaling WM-RL</a>
+    <a href="#paper-c" data-lang="zh">快讀 2：SparseSpec</a>
+    <a href="#paper-c" data-lang="en">Quick 2: SparseSpec</a>
+    <a href="#active-recall" data-lang="zh">3 題主動回憶</a>
+    <a href="#active-recall" data-lang="en">3-Q Recall</a>
+  </nav>
+
+  <details class="audit">
+    <summary data-lang="zh">今日初篩說明（雙窗檢索 ＋ paper_pool 評分決選）</summary>
+    <summary data-lang="en">Selection Note (Dual-Window Screening + paper_pool Rubric)</summary>
+    <p data-lang="zh">排除已讀 50 篇後，從近 14 天前沿窗（12/11–12/25）與開源庫存評選：<strong>DexWAM</strong>（88/100，MIT 程式碼＋HF 預訓練權重已驗證）出線主讀，與 12/22 TouchWAM 間隔三天零撞題；快讀選入 12/21 重磅世界模型 RL <strong>Scaling RL in World Models</strong>（86/100）與 12/19 VLA 思維鏈因果瘦身 <strong>SparseSpec</strong>（74/100）。遺珠 <strong>HumanoidDojo</strong>（86，MIT 評測基準）與 <strong>Rehearsal / RIMPO</strong>（82，防同日撞世界模型 RL 題）排入 <code>paper_pool</code> 前兩名；<em>GigaWorld-Policy-0.6</em>（80，權重未釋出）與 <em>Argonaut</em>（68，未開源且與昨日自駕重複）暫緩。</p>
+    <p data-lang="en">Excluding 50 read papers, <strong>DexWAM</strong> (88/100, verified MIT repo + HF weights) won Deep Read, paired with <strong>Scaling RL in World Models</strong> (86/100, Dec 21) and <strong>SparseSpec</strong> (74/100, Dec 19). <strong>HumanoidDojo</strong> (86, benchmark) and <strong>Rehearsal</strong> (82, avoiding two WM-RL quick reads on one day) top <code>paper_pool</code>, while <em>GigaWorld-Policy-0.6</em> (weights unreleased) and <em>Argonaut</em> (68) were deferred.</p>
+  </details>
+
+  <!-- ==================== 1. PAPER A DEEP READ ==================== -->
+  <section id="paper-a">
+    <div class="kicker" data-lang="zh">OPEN-SOURCE DEEP READ · 88 / 100 · 約 9–10 分鐘</div>
+    <div class="kicker" data-lang="en">OPEN-SOURCE DEEP READ · 88 / 100 · ~9–10 MIN</div>
+
+    <h1 class="paper-title" data-lang="zh">DexWAM：5 萬小時人類第一視角影片把 20 指靈巧手成功率拉到 74%</h1>
+    <h1 class="paper-title" data-lang="en">DexWAM: 50K Hours of Human Video Lift 20-DoF Dexterous Hands to 74%</h1>
+
+    <p class="paper-subtitle" data-lang="zh">清華×生數開源靈巧世界動作模型，靠 50% 腕視角丟棄把多視角均值拉到 86.7%，50 條實機示範即完勝無預訓練 150 條。</p>
+    <p class="paper-subtitle" data-lang="en">MIT-licensed dexterous WAM bridges head-only human video and robot wrist cams via 50% wrist dropout (86.7% avg), beating 150-demo baselines with 50 demos.</p>
+
+    <div class="byline">
+      <span><b>Authors:</b> Ruowen Zhao, Rongxu Cui, ..., Jun Zhu (Tsinghua Univ. &amp; ShengShu Tech)</span>
+      <span><b>Date:</b> 2026-12-09 (arXiv:2612.09718)</span>
+      <span><b>License:</b> MIT (Wan2.2 base: Apache-2.0)</span>
+    </div>
+
+    <div class="meta-badges">
+      <span class="chip ok">Wan2.2-5B + ~1.02B Action DiT</span>
+      <span class="chip ok">MIT Code + HF Weights</span>
+      <span class="chip">50K+ hr Human Video</span>
+      <span class="chip warn">Post-Training Code Only</span>
+    </div>
+
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.09718" target="_blank" rel="noopener">arXiv Paper</a>
+      <a href="https://github.com/zhaorw02/DexWAM" target="_blank" rel="noopener">GitHub (MIT)</a>
+      <a href="https://zhaorw02.github.io/DexWAM/" target="_blank" rel="noopener">Project Page</a>
+      <a href="https://huggingface.co/zzzrw/DexWAM" target="_blank" rel="noopener">HF Weights</a>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="k" data-lang="zh">5 項雙臂靈巧任務均值</div>
+        <div class="k" data-lang="en">5-Task Real-Robot Avg</div>
+        <div class="v acc">74.0%</div>
+        <div class="s" data-lang="zh">OpenWAM-α 23.0%｜π0.5 9.0%</div>
+        <div class="s" data-lang="en">vs OpenWAM-α 23.0% | π0.5 9.0%</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">50% 腕視角丟棄增益</div>
+        <div class="k" data-lang="en">50% Wrist Dropout Avg</div>
+        <div class="v acc">86.7%</div>
+        <div class="s" data-lang="zh">硬拼視角僅 60.0%（+26.7 pp）</div>
+        <div class="s" data-lang="en">vs Concatenated 60.0% (+26.7 pp)</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">示範資料省 3 倍</div>
+        <div class="k" data-lang="en">3× Demo Efficiency</div>
+        <div class="v">50 &gt; 150</div>
+        <div class="s" data-lang="zh">50 條預訓練全勝 150 條無預訓練</div>
+        <div class="s" data-lang="en">50 pretrained demos beat 150 scratch</div>
+      </div>
+      <div class="kpi">
+        <div class="k" data-lang="zh">OOD 未見佈局 / 物體</div>
+        <div class="k" data-lang="en">OOD Layout / Object</div>
+        <div class="v">100% / 20%</div>
+        <div class="s" data-lang="zh">佈局極穩，但新物體翻箱仍卡關</div>
+        <div class="s" data-lang="en">Strong layout, hard object OOD</div>
+      </div>
+    </div>
+
+    <!-- Problem -->
+    <h2>
+      <span class="track" data-lang="zh">01 · 問題與衝突</span>
+      <span class="track" data-lang="en">01 · THE CONTRADICTION</span>
+      <span data-lang="zh">人類影片免費又多，為什麼機器人靈巧手看了還是學不會？</span>
+      <span data-lang="en">Human Videos Are Abundant—Why Do Dexterous Hands Still Struggle to Learn From Them?</span>
+      <span class="read-time">2 min</span>
+    </h2>
+
+    <p data-lang="zh">比起兩指夾爪，20 自由度五指靈巧手能做噴水、捏試管、翻箱子，但靠人戴 VR 與手套收集實機遙操作實在太慢又太貴。</p>
+    <p data-lang="en">Unlike 2-finger grippers, 20-DoF dexterous hands can spray bottles and pinch test tubes—yet collecting VR + glove teleoperation data at scale is painfully slow and expensive.</p>
+
+    <p data-lang="zh">拿「人類日常第一視角影片」當教材聽起來很香，實際落地卻撞上三道死牆：第一，人轉頭時整片背景都在晃，模型分不清是「手在動」還是「頭在轉」；第二，人類沒有手腕攝影機，但實機微調突然多出兩支腕鏡頭；第三，沒有整理過的人類影片充滿手部遮擋與跳幀。</p>
+    <p data-lang="en">Training on egocentric human videos sounds ideal, but hits three walls: head turns shift the whole scene, humans lack wrist cameras that robots add during fine-tuning, and raw videos suffer pose jumps and occlusions.</p>
+
+    <div class="chart">
+      <div class="fig-title" data-lang="zh">全局座標對照表：靈巧手學習的三條主流路線</div>
+      <div class="fig-title" data-lang="en">Global Map: Three Paradigms for Learning Dexterous Manipulation</div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th data-lang="zh">路線</th><th data-lang="en">Paradigm</th>
+            <th data-lang="zh">資料擴展性</th><th data-lang="en">Data Scale</th>
+            <th data-lang="zh">頭/腕視角落差</th><th data-lang="en">View Mismatch</th>
+            <th data-lang="zh">5 任務實機均值</th><th data-lang="en">5-Task Real Avg</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>純實機遙操作微調（π0.5）</td>
+            <td class="alarm">低（每題 150 條）</td>
+            <td>無（同機型）</td>
+            <td class="alarm">9.0%</td>
+          </tr>
+          <tr>
+            <td>無人類預訓練 WAM（DexWAM scratch）</td>
+            <td>中</td>
+            <td>無</td>
+            <td class="alarm">16.0%</td>
+          </tr>
+          <tr class="ref">
+            <td>5 萬小時人類預訓練（DexWAM）</td>
+            <td class="down">高（50K+ hr）</td>
+            <td class="down">50% 腕丟棄彌平</td>
+            <td class="down">74.0%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <div class="callout-title" data-lang="zh">事實查核三層分離（Fact-Check Triad）</div>
+      <div class="callout-title" data-lang="en">Fact-Check Triad</div>
+      <p data-lang="zh"><strong>作者宣稱：</strong>用超過 5 萬小時精選第一視角人類影片預訓練統一 <button class="term" data-term="world-model">世界動作模型</button>，搭配分視角編碼、50% 腕視角丟棄與訓練期 RTC，能大幅降低實機示範需求並提升靈巧操作泛化。</p>
+      <p data-lang="en"><strong>Authors' Claim:</strong> Pretraining a unified <button class="term" data-term="world-model">world action model</button> on >50K hr curated human video—plus 50% wrist dropout and training-time RTC—cuts robot demo needs and improves dexterous generalization.</p>
+      <p data-lang="zh"><strong>實驗實證：</strong>在 Tianji Gento Luna＋雙 20-DoF Wuji2 靈巧手 5 項實機任務（每任務 150 條示範、20 局評測）中，完整 DexWAM 達 <strong>100% / 90% / 45% / 70% / 65%（均值 74.0%）</strong>，全面勝過 OpenWAM-α（23.0%）、π0.5（9.0%）與無預訓練版（16.0%）；50 條示範＋預訓練在三項任務全勝 150 條無預訓練；50% 腕視角丟棄把三任務均值從 73.3% 拉到 <strong>86.7%</strong>。</p>
+      <p data-lang="en"><strong>Direct Evidence:</strong> Across 5 real tasks on Tianji Gento Luna + dual 20-DoF Wuji2 hands (150 demos, 20 trials each), DexWAM achieves <strong>100%/90%/45%/70%/65% (74.0% avg)</strong> vs OpenWAM-α (23.0%), π0.5 (9.0%), and scratch (16.0%); 50 pretrained demos beat 150 scratch demos on all 3 tasks; 50% wrist dropout lifts 3-task avg from 73.3% to <strong>86.7%</strong>.</p>
+      <p data-lang="zh"><strong>工程解讀：</strong>預訓練權重與後訓練程式採 MIT 開源非常友善，但 5 萬小時預訓練語料（Lightwheel）並未公開、倉庫缺實機 RTC 推論碼，且未見物體翻箱 OOD 仍僅 20%、缺乏觸覺回饋。</p>
+      <p data-lang="en"><strong>Engineering Take:</strong> MIT post-training code and weights are welcome, yet the 50K hr human dataset is private, runtime RTC inference code is absent from GitHub, tactile sensing is missing, and unseen-object flipping sits at 20%.</p>
+    </div>
+
+    <div class="breath" data-lang="zh">那 5 萬小時雜亂無章的人類影片，怎麼修剪成靈巧手吃得下的教材？</div>
+    <div class="breath" data-lang="en">How do you turn 50,000 hours of noisy human footage into clean dexterous lessons?</div>
+
+    <!-- Method -->
+    <h2 id="paper-a-method">
+      <span class="track" data-lang="zh">02 · 方法拆解（三階段流水線）</span>
+      <span class="track" data-lang="en">02 · HOW IT WORKS (3-STAGE PIPELINE)</span>
+      <span data-lang="zh">統一 67 維空間（含相機外參）＋ 50% 腕視角丟棄</span>
+      <span data-lang="en">Unified 67-D Space (With Camera Extrinsics) + 50% Wrist-View Dropout</span>
+      <span class="read-time">4 min</span>
+    </h2>
+
+    <ol class="step-list">
+      <li>
+        <span class="step-num">1</span>
+        <span data-lang="zh"><strong>把人手影片洗乾淨再重定向：</strong>先濾掉手部跳變、出框與鏡頭劇烈晃動的片段，再把 21 個人手關鍵點透過 <button class="term" data-term="motion-retargeting">動作重定向</button> 映射到 20 自由度 Wuji2 關節空間，並切出「粗／中／細」三層任務指令標註。</span>
+        <span data-lang="en"><strong>Curate &amp; Retarget Human Footage:</strong> Filter pose jumps and occluded clips, apply <button class="term" data-term="motion-retargeting">motion retargeting</button> from 21 human keypoints to 20-DoF Wuji2 joints, and attach coarse/medium/fine subtask captions.</span>
+      </li>
+      <li>
+        <span class="step-num">2</span>
+        <span data-lang="zh"><strong>MoT 雙專家＋67 維統一動作（把轉頭也算進去）：</strong>用 <button class="term" data-term="mot">混合 Transformer（MoT）</button> 並排 Wan2.2-5B 影片專家與 ~1.02B 動作 DiT，讓動作直接參考預測出的未來畫面；67 維空間同時預測雙腕位姿、雙手 20 指關節與 <button class="term" data-term="camera-extrinsics">相機外參</button> 增量，明確區分「轉頭」與「動手」。</span>
+        <span data-lang="en"><strong>MoT Dual Experts + 67-D Space With Camera Motion:</strong> A <button class="term" data-term="mot">Mixture-of-Transformers</button> pairs Wan2.2-5B video with a ~1.02B Action DiT where actions attend to future video latents, predicting wrists, 20-DoF fingers, and <button class="term" data-term="camera-extrinsics">camera extrinsics</button> together.</span>
+      </li>
+      <li>
+        <span class="step-num">3</span>
+        <span data-lang="zh"><strong>三階段漸進訓練（先看懂 → 再聯動 → 最後落真機）：</strong>Stage 1 先讓影片專家看人類影片學物理動態；Stage 2 帶入配對動作聯訓雙專家（消融顯示 100 小時很快過擬合，拉到 5 萬小時驗證損失持續下降）；Stage 3 再用少量實機示範微調。</span>
+        <span data-lang="en"><strong>3-Stage Curriculum:</strong> Stage 1 pretrains video dynamics on human clips; Stage 2 co-trains video + 67-D actions (100 hr overfits early while 50K hr keeps dropping loss); Stage 3 fine-tunes on small real-robot demos.</span>
+      </li>
+      <li>
+        <span class="step-num">4</span>
+        <span data-lang="zh"><strong>50% 腕視角丟棄＋訓練期 RTC：</strong>實機多出兩支腕鏡頭若直接硬拼，會蓋掉預訓練記憶。DexWAM 把頭、左腕、右腕分開編碼，並在訓練時以 <strong>50% 機率同時遮住兩路腕畫面</strong>，逼模型保留頭部全局先驗；再加入訓練期 <button class="term" data-term="action-chunking">即時動作分塊（RTC）</button> 模擬推論延遲，消除真機頓挫。</span>
+        <span data-lang="en"><strong>50% Wrist Dropout + Training-Time RTC:</strong> Encoding head and wrist views separately—and dropping both wrist views 50% of the time during training—prevents over-relying on wrist cams, while training-time <button class="term" data-term="action-chunking">RTC</button> smooths real-robot chunk seams.</span>
+      </li>
+    </ol>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">但等等，這招有個死穴</span>
+      <span class="cb-lbl" data-lang="en">HOLD ON — THE REAL-WORLD CATCH</span>
+      <p data-lang="zh">純視覺靈巧手<strong>沒有任何觸覺感測回饋</strong>，一旦遇到需要精準控力或不同尺寸物體的接觸任務就露餡：即使用滿 5 萬小時人類影片＋150 條實機示範，域內「翻箱子」僅 45%，換成沒見過尺寸的新盒子（物體 <button class="term" data-term="ood">OOD</button>）更只剩 <strong>20%</strong>。</p>
+      <p data-lang="en">Without <strong>tactile feedback</strong>, contact-rich dexterity hits a wall: even after 50K hr human pretraining + 150 robot demos, in-domain box flipping is 45%, and unseen-object <button class="term" data-term="ood">OOD</button> flipping drops to <strong>20%</strong>.</p>
+    </div>
+
+    <div class="figure-card">
+      <div class="fig-title" data-lang="zh">圖 1｜DexWAM 三階段人類到靈巧手遷移架構（自繪莫蘭迪圖）</div>
+      <div class="fig-title" data-lang="en">Fig 1 · DexWAM 3-Stage Human-to-Dexterous Pipeline (Custom Morandi SVG)</div>
+      <div class="svg-scroll"><svg viewBox="0 0 720 305" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DexWAM 3-stage egocentric human-to-robot dexterous WAM pipeline">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" class="svg-accent"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="720" height="305" rx="10" class="svg-bg"/>
+  <text x="20" y="28" font-size="13" font-weight="700" class="svg-text">DexWAM 三階段管線：如何把 5 萬小時人類第一視角影片練成 20 指靈巧手？</text>
+
+  <!-- Stage 0: Curation -->
+  <rect x="20" y="44" width="680" height="68" rx="8" class="svg-box"/>
+  <text x="34" y="65" font-size="11.5" font-weight="700" class="svg-accent">前處理管線：&gt;50,000 小時第一視角人類影片（家居 / 餐飲 / 工業 / 零售）</text>
+  <text x="34" y="84" font-size="10.5" class="svg-text">① 濾除手部/相機跳變與出框片段 → ② 21 關鍵點重定向至 20-DoF Wuji2 關節 → ③ 粗/中/細三層語言標註</text>
+  <text x="34" y="101" font-size="10" class="svg-muted">統一 67 維動作空間＝雙腕相對位姿 ＋ 雙手 20-DoF 指關節絕對角 ＋ 相機外參增量（區分轉頭 vs 物體移動）</text>
+
+  <line x1="360" y1="112" x2="360" y2="132" class="svg-arrow-accent" marker-end="url(#a1)"/>
+
+  <!-- 3 Stages -->
+  <rect x="20" y="136" width="212" height="106" rx="8" class="svg-box-accent"/>
+  <text x="32" y="158" font-size="11.5" font-weight="700" class="svg-accent">Stage 1｜人類影片預訓練</text>
+  <text x="32" y="177" font-size="10.2" class="svg-text">訓練 Wan2.2-5B 影片專家</text>
+  <text x="32" y="195" font-size="10" class="svg-muted">看起始圖＋指令預測未來畫面</text>
+  <text x="32" y="213" font-size="10" class="svg-muted">建立手物互動與物理常識</text>
+  <text x="32" y="231" font-size="9.5" class="svg-muted">（凍結 umt5-xxl 與 VAE）</text>
+
+  <line x1="232" y1="189" x2="252" y2="189" class="svg-arrow-accent" marker-end="url(#a1)"/>
+
+  <rect x="254" y="136" width="212" height="106" rx="8" class="svg-box-accent"/>
+  <text x="266" y="158" font-size="11.5" font-weight="700" class="svg-accent">Stage 2｜圖動聯合預訓練</text>
+  <text x="266" y="177" font-size="10.2" class="svg-text">MoT：5B 影片 ＋ ~1.02B 動作 DiT</text>
+  <text x="266" y="195" font-size="10" class="svg-muted">非對稱注意力：動作看未來影片</text>
+  <text x="266" y="213" font-size="10" class="svg-muted">聯訓 67 維手腕/手指＋相機外參</text>
+  <text x="266" y="231" font-size="9.5" class="svg-muted">（100h 會過擬合，50Kh 持續降損）</text>
+
+  <line x1="466" y1="189" x2="486" y2="189" class="svg-arrow-accent" marker-end="url(#a1)"/>
+
+  <rect x="488" y="136" width="212" height="106" rx="8" class="svg-box-caution"/>
+  <text x="500" y="158" font-size="11.5" font-weight="700" fill="var(--caution)">Stage 3｜實機後訓練（開源）</text>
+  <text x="500" y="177" font-size="10.2" class="svg-text">少量雙臂實機示範（50–150 條）</text>
+  <text x="500" y="195" font-size="10" class="svg-muted">分視角編碼 ＋ 50% 腕視角丟棄</text>
+  <text x="500" y="213" font-size="10" class="svg-muted">訓練期 RTC 模擬真機推論延遲</text>
+  <text x="500" y="231" font-size="9.5" class="svg-muted">5 任務均勝 74.0%（π0.5 僅 9%）</text>
+
+  <!-- Bottom note -->
+  <rect x="20" y="256" width="680" height="34" rx="6" class="svg-box"/>
+  <text x="34" y="277" font-size="10.5" class="svg-text">★ 關鍵對齊設計：人類影片沒有手腕鏡頭 → Stage 3 靠「分開編碼＋隨機整組丟棄 50% 腕視角」保住預訓練先驗。</text>
+</svg></div>
+      <div class="svg-hint" data-lang="zh">↔ 可左右滑動或點擊放大</div>
+      <div class="fig-guide">
+        <strong data-lang="zh">3 步看懂這張圖：</strong>
+        <strong data-lang="en">3-Step Reading Guide:</strong>
+        <ol>
+          <li data-lang="zh">看頂欄：5 萬小時影片先清跳幀、重定向 20 指關節、標三層語言，並把相機外參塞進 67 維空間。</li>
+          <li data-lang="en">Top bar: 50K hr clips are filtered, retargeted to 20-DoF Wuji2 joints, and paired with camera extrinsics in 67-D.</li>
+          <li data-lang="zh">看中欄三階段：影片專家先學物理 → MoT 聯訓圖與動 → 實機微調補上雙腕視角與 RTC。</li>
+          <li data-lang="en">Middle 3 stages: video pretrain → MoT video-action co-training → robot post-training with wrist views &amp; RTC.</li>
+          <li data-lang="zh">看底註：開源倉庫聚焦 Stage 3 後訓練，5 萬小時預訓練資料未公開。</li>
+          <li data-lang="en">Bottom note: The MIT repo covers Stage 3 post-training; the 50K hr human dataset remains private.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="figure-card">
+      <div class="fig-title" data-lang="zh">圖 2｜多視角腕丟棄消融（60.0% → 86.7%）與 3 倍示範省量</div>
+      <div class="fig-title" data-lang="en">Fig 2 · Wrist-View Dropout Ablation (60.0% → 86.7%) &amp; 3× Demo Efficiency</div>
+      <div class="svg-scroll"><svg viewBox="0 0 720 248" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="DexWAM multi-view wrist dropout and 50 vs 150 demo efficiency">
+  <rect x="0" y="0" width="720" height="248" rx="10" class="svg-bg"/>
+  <text x="20" y="26" font-size="13" font-weight="700" class="svg-text">為何 50% 腕視角丟棄能救回 26.7 個百分點？＋ 50 條示範完勝 150 條對比</text>
+
+  <!-- Left panel: Multi-view ablation -->
+  <rect x="20" y="42" width="334" height="190" rx="8" class="svg-box"/>
+  <text x="34" y="64" font-size="11.5" font-weight="700" class="svg-accent">多視角整合消融（疊杯 / 澆花 / 抓試管均值）</text>
+
+  <text x="34" y="90" font-size="10.5" class="svg-text">硬拼成單張圖（Concat）</text>
+  <rect x="176" y="79" width="102" height="14" rx="3" fill="var(--neutral)"/>
+  <text x="284" y="90" font-size="10.5" font-weight="700" class="svg-text">60.0%</text>
+
+  <text x="34" y="118" font-size="10.5" class="svg-text">推論時拿掉腕視角</text>
+  <rect x="176" y="107" width="110" height="14" rx="3" fill="var(--neutral)"/>
+  <text x="292" y="118" font-size="10.5" font-weight="700" class="svg-text">65.0%</text>
+
+  <text x="34" y="146" font-size="10.5" class="svg-text">分視角編碼（無丟棄）</text>
+  <rect x="176" y="135" width="124" height="14" rx="3" fill="var(--sB)"/>
+  <text x="306" y="146" font-size="10.5" font-weight="700" class="svg-text">73.3%</text>
+
+  <text x="34" y="174" font-size="10.5" font-weight="700" class="svg-accent">分編碼 ＋ 50% 腕丟棄</text>
+  <rect x="176" y="163" width="147" height="14" rx="3" fill="var(--accent)"/>
+  <text x="328" y="174" font-size="10.5" font-weight="700" class="svg-accent">86.7%</text>
+
+  <text x="34" y="206" font-size="9.8" class="svg-muted">原理：不丟棄時模型會偷懶只看腕鏡頭，忘光從頭戴人類影片</text>
+  <text x="34" y="221" font-size="9.8" class="svg-muted">學到的全局先驗；隨機遮住腕視角逼兩路視角互補。</text>
+
+  <!-- Right panel: Data efficiency -->
+  <rect x="366" y="42" width="334" height="190" rx="8" class="svg-box-accent"/>
+  <text x="380" y="64" font-size="11.5" font-weight="700" class="svg-accent">資料效率：50 條預訓練 vs. 150 條從零微調</text>
+
+  <text x="380" y="92" font-size="10.5" font-weight="700" class="svg-text">疊杯（Stack Cups）</text>
+  <text x="380" y="108" font-size="10" class="svg-muted">無預訓練 150 條：50%　→　</text>
+  <text x="515" y="108" font-size="10.5" font-weight="700" class="svg-accent">預訓練 50 條：80%</text>
+
+  <text x="380" y="136" font-size="10.5" font-weight="700" class="svg-text">噴水澆花（Spray Flower）</text>
+  <text x="380" y="152" font-size="10" class="svg-muted">無預訓練 150 條：15%　→　</text>
+  <text x="515" y="152" font-size="10.5" font-weight="700" class="svg-accent">預訓練 50 條：50%</text>
+
+  <text x="380" y="180" font-size="10.5" font-weight="700" class="svg-text">抓試管（Grasp Test Tubes）</text>
+  <text x="380" y="196" font-size="10" class="svg-muted">無預訓練 150 條：10%　→　</text>
+  <text x="515" y="196" font-size="10.5" font-weight="700" class="svg-accent">預訓練 50 條：30%</text>
+
+  <text x="380" y="221" font-size="9.8" class="svg-muted">三項任務全數呈現「3 倍省資料」趨勢（150 條預訓練再衝 100/90/70%）。</text>
+</svg></div>
+      <div class="svg-hint" data-lang="zh">↔ 可左右滑動或點擊放大</div>
+      <div class="fig-guide">
+        <strong data-lang="zh">3 步看懂這張圖：</strong>
+        <strong data-lang="en">3-Step Reading Guide:</strong>
+        <ol>
+          <li data-lang="zh">看左半長條：把頭腕畫面硬拼一起僅 60.0%；分開編碼升到 73.3%；再加 50% 腕丟棄衝上 86.7%。</li>
+          <li data-lang="en">Left bars: Concatenating views gives 60.0%, separate encoding 73.3%, and +50% wrist dropout 86.7%.</li>
+          <li data-lang="zh">看右半對比：三項任務只用 50 條實機示範＋人類預訓練，勝率全數輾壓 150 條無預訓練版本。</li>
+          <li data-lang="en">Right panel: Across all 3 tasks, 50 pretrained demos beat 150 demos trained from scratch.</li>
+          <li data-lang="zh">核心啟示：預訓練學的是「通用操作先驗」，但仍需要少量同機型示範做最後對齊。</li>
+          <li data-lang="en">Takeaway: Human video builds a strong manipulation prior, yet small target-robot demos remain essential.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="breath" data-lang="zh">搬上真實雙臂 20 指靈巧手後，面對強基線與未見場景成績如何？</div>
+    <div class="breath" data-lang="en">How does DexWAM score on real dual 20-DoF hands against strong VLA/WAM baselines?</div>
+
+    <!-- Experiments -->
+    <h2 id="paper-a-exp">
+      <span class="track" data-lang="zh">03 · 實驗實證與邊界</span>
+      <span class="track" data-lang="en">03 · EMPIRICAL RESULTS</span>
+      <span data-lang="zh">5 項雙臂任務全面登頂，但 OOD 呈現明顯三級分化</span>
+      <span data-lang="en">Sweeps All 5 Real Tasks, While OOD Reveals a Sharp 3-Tier Split</span>
+      <span class="read-time">3 min</span>
+    </h2>
+
+    <div class="chart">
+      <div class="fig-title" data-lang="zh">實機 5 項雙臂靈巧手任務平均成功率（150 條示範 / 20 局評測）</div>
+      <div class="fig-title" data-lang="en">Real-Robot 5-Task Average Success Rate (150 Demos, 20 Trials/Task)</div>
+      <div class="hbar" data-max="100" data-unit="%" data-decimals="1">
+        <div class="hb-row" data-label="π0.5" data-value="9.0"></div>
+        <div class="hb-row" data-label="無人類預訓練" data-value="16.0"></div>
+        <div class="hb-row" data-label="OpenWAM-α" data-value="23.0"></div>
+        <div class="hb-row" data-label="DexWAM 50%" data-value="56.0"></div>
+        <div class="hb-row em" data-label="DexWAM 完整版" data-value="74.0"></div>
+      </div>
+      <div class="src-line" data-lang="zh">來源：DexWAM 官方專案頁 Table 1（5 項任務均值計算：完整版 100/90/45/70/65%＝74.0%）。</div>
+      <div class="src-line" data-lang="en">Source: DexWAM Project Page Table 1 (5-task average: full DexWAM 100/90/45/70/65% = 74.0%).</div>
+    </div>
+
+    <div class="chart">
+      <div class="fig-title" data-lang="zh">多基線實機對照表：5 項域內任務 ＋ 3 項 OOD 泛化（成功率 %）</div>
+      <div class="fig-title" data-lang="en">Real-Robot Multi-Baseline Table: 5 In-Domain Tasks + 3 OOD Shifts (SR %)</div>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th>方法（雙 20-DoF Wuji2）</th>
+            <th>疊杯</th>
+            <th>澆花</th>
+            <th>翻箱</th>
+            <th>抓試管</th>
+            <th>分類</th>
+            <th>OOD 佈/背/物</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>π0.5</td>
+            <td>10%</td><td>10%</td><td>5%</td><td>20%</td><td>0%</td><td>5 / 10 / 0%</td>
+          </tr>
+          <tr>
+            <td>OpenWAM-α</td>
+            <td>15%</td><td>15%</td><td>5%</td><td>40%</td><td>40%</td><td>5 / 30 / 0%</td>
+          </tr>
+          <tr>
+            <td>DexWAM（無人類預訓練）</td>
+            <td>50%</td><td>15%</td><td>5%</td><td>10%</td><td>0%</td><td>30 / 10 / 0%</td>
+          </tr>
+          <tr>
+            <td>DexWAM（50% 人類資料）</td>
+            <td>100%</td><td>75%</td><td>30%</td><td>40%</td><td>35%</td><td>80 / 35 / 10%</td>
+          </tr>
+          <tr class="ref">
+            <td>DexWAM（完整人類資料）</td>
+            <td><strong>100%</strong></td><td><strong>90%</strong></td><td><strong>45%</strong></td><td><strong>70%</strong></td><td><strong>65%</strong></td><td><strong>100 / 40 / 20%</strong></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="src-line" data-lang="zh">來源：DexWAM 官方專案頁 Table 1 &amp; Table 2（OOD 三項分別為：疊杯未見佈局、抓試管未見背景、翻箱未見物體）。</div>
+      <div class="src-line" data-lang="en">Source: DexWAM Project Page Tables 1–2 (OOD: Layout stacking / Background tube grasp / Object box flip).</div>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">展開進階細節：Wan2.2-5B + Action DiT 規格、開源後訓練設定與未公開項目</summary>
+      <summary data-lang="en">Deep Dive: Wan2.2-5B + Action DiT Specs, Open Post-Training Config &amp; Gaps</summary>
+      <p><strong>1. 模型與設定檔（<code>configs/train.yaml</code>）：</strong>影片骨幹為 <code>Wan-AI/Wan2.2-TI2V-5B</code>（Apache-2.0，30 層、24 頭、<code>attn_head_dim: 128</code>、<code>text_dim: 4096</code>），搭配約 1.02B 的 30 層 Action DiT，並凍結 <code>umt5-xxl</code>（BF16）與 <code>Wan2.2_VAE.pth</code>。影片注意力採 <code>first_frame_causal</code>，<code>video_stride: 4</code>，<code>train_shift / infer_shift: 6.0</code>。</p>
+      <p><strong>2. 開源後訓練規格（MIT）：</strong>環境需 Python 3.10、<code>torch==2.9.0+cu130</code>、<code>flash-attn-4</code>；資料格式為 <code>episode_i/&#123;data.hdf5, videos/&#123;head_right, hand_left, hand_right&#125;.mp4&#125;</code>，透過 <code>scripts/compute_norm.py --qpos-repr absolute</code> 做 <code>q01/q99</code> 正規化，預設單機 8 卡啟動（<code>batch_size: 4</code>、<code>lr: 2e-5</code>、<code>max_steps: 10000</code>）。</p>
+      <p><strong>3. 查核標註（UNVERIFIED 項目）：</strong>因預訓練語料由 Lightwheel 提供未公開，且 GitHub README／HF 卡未揭露 <code>dexwam_pretrained.pt</code> 精確檔案大小、訓練顯存與實機推論 Hz，實際部署前須先以下載權重實測顯存與延遲。</p>
+    </details>
+
+    <div class="two">
+      <div class="card rec">
+        <h4 data-lang="zh">🟢 單卡／小實驗室可切入新主題</h4>
+        <h4 data-lang="en">🟢 Single-GPU / Small-Lab Research Angles</h4>
+        <p data-lang="zh">把「<strong>分視角編碼＋50% 腕視角丟棄</strong>」這個超低成本技巧直接移植到現有開源雙臂 VLA（如 π0.5 / RDT）上，在 <strong>Isaac Gym / MuJoCo 靈巧手環境</strong>驗證不同丟棄率（30%/50%/70%）對 OOD 背景與手腕遮擋的抗干擾效果。</p>
+        <p data-lang="en">Transplant <strong>separate view encoding + 50% wrist dropout</strong> onto open-source VLAs (π0.5 / RDT) and benchmark dropout schedules (30/50/70%) under wrist occlusion in <strong>Isaac Gym / MuJoCo</strong>.</p>
+      </div>
+      <div class="card">
+        <h4 data-lang="zh">🟡 大廠／多卡算力路線</h4>
+        <h4 data-lang="en">🟡 Large-Lab / Multi-GPU Track</h4>
+        <p data-lang="zh">將 DexWAM 的 5 萬小時視覺先驗與 <strong>TouchWAM（12/22 主讀）</strong>的觸覺反射迴路融合，補齊無觸覺導致的未見物體翻箱短板（20%），並驗證跨多種靈巧手（Wuji2 / Shadow / Allegro）的統一零樣本遷移。</p>
+        <p data-lang="en">Fuse DexWAM's 50K hr visual prior with <strong>TouchWAM's</strong> tactile reflex loop to break the 20% unseen-object flipping ceiling, and test cross-hand transfer across Wuji2, Shadow, and Allegro hands.</p>
+      </div>
+    </div>
+
+    <div class="triad">
+      <div class="triad-head" data-lang="zh">3 行帶走（TAKEAWAY TRIAD）</div>
+      <div class="triad-head" data-lang="en">3-LINE TAKEAWAY TRIAD</div>
+      <dl>
+        <dt data-lang="zh">核心觀念</dt><dt data-lang="en">Concept</dt>
+        <dd data-lang="zh">把 5 萬小時人類影片的「相機轉頭」放進 67 維統一動作空間，再用「50% 腕視角丟棄」保住頭戴預訓練先驗，讓 20 指靈巧手大幅省資料。</dd>
+        <dd data-lang="en">Put camera extrinsics inside the 67-D action space and apply 50% wrist-view dropout during fine-tuning so human-video priors survive robot wrist cams.</dd>
+        <dt data-lang="zh">配對數據</dt><dt data-lang="en">Paired Stat</dt>
+        <dd data-lang="zh">5 項雙臂實機均值 <strong>74.0%</strong>（OpenWAM-α 23.0%、π0.5 9.0%）；50% 腕丟棄把三任務均值從 <strong>60.0% 拉到 86.7%</strong>。</dd>
+        <dd data-lang="en">5-task real avg <strong>74.0%</strong> (OpenWAM-α 23.0%, π0.5 9.0%); 50% wrist dropout lifts 3-task avg from <strong>60.0% to 86.7%</strong>.</dd>
+        <dt data-lang="zh">單卡驗證</dt><dt data-lang="en">Actionable</dt>
+        <dd data-lang="zh">Clone MIT 倉庫先看 <code>configs/train.yaml</code> 與 <code>compute_norm.py</code>，並在自有雙視角策略測試 50% 腕視角丟棄是否立刻提分。</dd>
+        <dd data-lang="en">Inspect <code>configs/train.yaml</code> and <code>compute_norm.py</code> in the MIT repo, and test 50% wrist dropout on your own multi-view policy.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <!-- ==================== 2. PAPER B QUICK READ ==================== -->
+  <section id="paper-b" class="quick-read-card">
+    <div class="kicker" data-lang="zh">FRONTIER QUICK READ 1 · 86 / 100 · 約 3 分鐘</div>
+    <div class="kicker" data-lang="en">FRONTIER QUICK READ 1 · 86 / 100 · ~3 MIN</div>
+
+    <h3 class="qr-title" data-lang="zh">世界模型放大強化學習：228 項未見實機任務從 41.6% 拉到 70.7%</h3>
+    <h3 class="qr-title" data-lang="en">Scaling World-Model RL: 228 Unseen Real Tasks Jump 41.6% → 70.7%</h3>
+
+    <p class="qr-hook" data-lang="zh">實機跑強化學習太貴？用 AI 自動造 1,024 任務與 1.6 萬場景在世界模型練 PPO，未見任務漲近 30 點且快四成。</p>
+    <p class="qr-hook" data-lang="en">Real-robot RL cannot scale—so AI agents generate 1,024 tasks and 16,384 scenes inside an Omni world model, lifting unseen SR to 70.7% and cutting time 40.5%.</p>
+
+    <div class="byline">
+      <span><b>Authors:</b> Zhilong Zhang, Yihao Sun, ..., Qian Wang (12 authors, incl. Nanjing Univ.)</span>
+      <span><b>Date:</b> 2026-12-21 (arXiv:2612.35592)</span>
+    </div>
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.35592" target="_blank" rel="noopener">arXiv Paper</a>
+      <a href="https://mbrl-scaling.org/" target="_blank" rel="noopener">Project Page</a>
+    </div>
+
+    <p data-lang="zh">在真實機械臂上跑試錯強化學習，換個場景就得人工復位，根本擴展不到上千種任務；但只靠單一任務的世界模型又學不出通用 <button class="term" data-term="vla">VLA</button> 能力。</p>
+    <p data-lang="en">Running trial-and-error RL on real robots cannot scale across hundreds of scenes, yet narrow single-task world models fail to build generalist <button class="term" data-term="vla">VLAs</button>.</p>
+
+    <p data-lang="zh">這篇把多模態 <button class="term" data-term="moe">MoE</button>（Omni）微調成能同時吐出頭＋腕雙視角的 <button class="term" data-term="world-model">世界模型</button>，並設計一組「AI 出題＋AI 審稿」代理自動生出 <strong>1,024 項任務與 16,384 個初始場景</strong>，連細到「用左手夾長邊中點」的評分細則都自動寫好。</p>
+    <p data-lang="en">This paper fine-tunes a multimodal <button class="term" data-term="moe">MoE</button> ("Omni") into a dual-view <button class="term" data-term="world-model">world model</button> and uses generator + reviewer AI agents to create <strong>1,024 tasks and 16,384 scenes</strong> complete with fine-grained success rubrics.</p>
+
+    <p data-lang="zh">接著由獨立 VLM 裁判在想像回放中打分、直接用 <button class="term" data-term="ppo">PPO</button> 更新自迴歸 VLA。搬回真實機器人做 <strong>228 項從未見過的任務</strong>（17 類技能、共 1,140 條軌跡）測試，成功率由 SFT 基準 <strong>41.58% 躍升至 70.70%</strong>，平均完成時間在同控制頻率下更大幅縮短 <strong>40.5%（13.13 秒 → 7.81 秒）</strong>。</p>
+    <p data-lang="en">An independent VLM verifier scores imagined rollouts to update the VLA via <button class="term" data-term="ppo">PPO</button>. Tested on <strong>228 unseen real-robot tasks</strong> (17 skills, 1,140 trials), success jumps from <strong>41.58% (SFT) to 70.70%</strong> while mean completion time drops <strong>40.5% (13.13s → 7.81s)</strong>.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">誠實缺點（Scaling WM-RL 邊界）</span>
+      <span class="cb-lbl" data-lang="en">HONEST CAVEAT</span>
+      <p data-lang="zh">目前為技術報告<strong>尚未開源程式與權重</strong>，且算力成本、世界模型幻覺率與 VLM 裁判誤判率未在公開頁揭露；此外耗時縮減在 256 任務就已觸底（7.67 秒），擴到 1,024 任務微幅回升至 7.81 秒，顯示速度紅利開始飽和。</p>
+      <p data-lang="en">No public code or weights yet, and compute cost, hallucination rate, and VLM verifier error rates are undisclosed; execution time also bottoms out at 256 tasks (7.67s) before ticking up to 7.81s at 1,024 tasks.</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">展開任務規模縮放耗時表與雙軌靈感</summary>
+      <summary data-lang="en">Task-Scaling Latency Table &amp; Dual-Track Ideas</summary>
+      <p><strong>執行時間縮放（同控制頻率、成功回合，17 技能全勝 SFT）：</strong>SFT 基準 13.13s → 16 任務 9.38s（−28.6%）→ 64 任務 8.51s（−35.2%）→ 256 任務 <strong>7.67s（−41.6%）</strong> → 1,024 任務 7.81s（−40.5%）。高階代理 Astra 亦將其當作可靠底層控制器串接泡茶、整理桌面與烹飪長時程任務。</p>
+      <p><strong>🟢 單卡可切入：</strong>在 LIBERO / ManiSkill 模擬器上復現「AI 自動出題＋細則 VLM 評分器」管線，量化 VLM 裁判誤判對小規模 PPO 收斂的衝擊。<br/><strong>🟡 大廠算力路線：</strong>結合跨本體世界模型與物理不確定度過濾，將 1,024 任務池擴大至多機型通用底層強化學習。</p>
+    </details>
+  </section>
+
+  <!-- ==================== 3. PAPER C QUICK READ ==================== -->
+  <section id="paper-c" class="quick-read-card trend">
+    <div class="kicker" data-lang="zh">FRONTIER QUICK READ 2 · 74 / 100 · 約 3 分鐘</div>
+    <div class="kicker" data-lang="en">FRONTIER QUICK READ 2 · 74 / 100 · ~3 MIN</div>
+
+    <h3 class="qr-title" data-lang="zh">SparseSpec：砍掉冗餘思考欄位，讓可編輯 VLA 提速 3.12 倍</h3>
+    <h3 class="qr-title" data-lang="en">SparseSpec: Pruning Redundant CoT Fields Speeds Editable VLAs 3.12x</h3>
+
+    <p class="qr-hook" data-lang="zh">具身思維鏈越寫越長不只拖慢速度，人類中途改指令還叫不動？因果干預 7 大欄位瘦身後提速 3.12 倍，更聽得懂急煞與改向。</p>
+    <p class="qr-hook" data-lang="en">Long embodied CoT slows VLAs and resists human edits. Causal intervention across 7 fields trims it into a compact interface that runs 3.12x faster.</p>
+
+    <div class="byline">
+      <span><b>Authors:</b> Junyi Zhao, Xingbo Hui, Yihao Qin, Mingwen Zhang, Qi Cao, Changsheng Ma</span>
+      <span><b>Date:</b> 2026-12-19 (arXiv:2612.32213)</span>
+    </div>
+    <div class="resource-links">
+      <a href="https://arxiv.org/abs/2612.32213" target="_blank" rel="noopener">arXiv Paper</a>
+    </div>
+
+    <p data-lang="zh">讓 <button class="term" data-term="vla">VLA</button> 在動手前先寫出完整 <button class="term" data-term="cot">具身思維鏈（ECoT）</button>，原本是為了方便人類監看與臨時改指令——但現實是字數暴漲拖慢控制頻率，而且很多欄位根本只是裝飾。</p>
+    <p data-lang="en">Writing full <button class="term" data-term="cot">embodied chain-of-thought</button> before every action makes <button class="term" data-term="vla">VLAs</button> inspectable, yet verbose fields slow control down and many carry little real causal leverage.</p>
+
+    <p data-lang="zh"><strong>SparseSpec</strong>（注意：與 2025 年同名 LLM 論文無關）在 1B VLA 上對 <strong>7 個推理欄位逐一做因果干預</strong>，特別盯緊夾爪開合轉折點，發現一個反直覺現象：同時擾動「動作指令」與「背後理由」造成的掉分，竟超過兩者單獨掉分總和的 <strong>2 倍以上</strong>。</p>
+    <p data-lang="en"><strong>SparseSpec</strong> (distinct from the 2025 LLM paper of the same name) runs <strong>causal interventions on 7 reasoning fields</strong> in a 1B VLA, finding that perturbing motion commands and their rationale together cuts accuracy by <strong>more than 2×</strong> the sum of individual drops.</p>
+
+    <p data-lang="zh">據此裁掉多餘欄位、只保留「當前子任務＋精簡可編輯欄位」後，在相同輸入與配對 <button class="term" data-term="speculative-decoding">推測解碼</button> 條件下，推論速度比完整推理模型快上 <strong>3.12 倍</strong>，在 <strong>LIBERO-90</strong>（3,330 局）取得 <strong>91.0%</strong> 成功率，且在 <button class="term" data-term="closed-loop">閉環模擬</button> 面對人類臨時下達「反轉移動」或「中斷抓取」編輯時更可靠。</p>
+    <p data-lang="en">Pruning dead weight down to current subtask plus a compact editable field yields a <strong>3.12× speedup</strong> under matched <button class="term" data-term="speculative-decoding">speculative decoding</button>, hits <strong>91.0%</strong> on <strong>LIBERO-90</strong> (3,330 episodes), and obeys mid-flight motion-reversal and grasp-interruption edits more reliably in <button class="term" data-term="closed-loop">closed-loop</button> sim.</p>
+
+    <div class="counter-beat">
+      <span class="cb-lbl" data-lang="zh">誠實缺點（SparseSpec 邊界）</span>
+      <span class="cb-lbl" data-lang="en">HONEST CAVEAT</span>
+      <p data-lang="zh">目前僅在 <strong>1B 小模型與純模擬環境（LIBERO-90）</strong>完成驗證，尚未測試 7B+ 大 VLA 或真實機械臂干預延遲，且尚未釋出開源程式碼與完整 7 欄位逐項消融明細。</p>
+      <p data-lang="en">Evaluated only on a <strong>1B model in simulation (LIBERO-90)</strong> with no verified real-robot latency tests or public code release yet.</p>
+    </div>
+
+    <details class="deep-dive">
+      <summary data-lang="zh">展開 SparseSpec 實驗細節與雙軌靈感</summary>
+      <summary data-lang="en">SparseSpec Notes &amp; Dual-Track Research Ideas</summary>
+      <p><strong>查核補充：</strong>論文透過對 7 個具身推理欄位做因果干預（含夾爪狀態切換關鍵幀），證實動作指令與理由具強烈超加性耦合（&gt;2× 單獨掉分和）。完整 7 欄位逐項表格與編輯響應精確百分比因全文受限未取得（標記 UNVERIFIED），核心亮點為 3.12× 配對推測解碼提速與 91.0% LIBERO-90（3,330 局）。</p>
+      <p><strong>🟢 單卡可切入：</strong>在開源 1B–3B OpenVLA / ECoT 檢查點上自己跑 7 欄位遮蔽干預實驗，量出不同任務類型下「最短可控文字介面」的帕累托前沿。<br/><strong>🟡 大廠算力路線：</strong>將精簡可編輯文字介面接入實機高頻安全監控（如語音急停與即時改向），打造可審計的人機協作 VLA 標準介面。</p>
+    </details>
+  </section>
+
+  <!-- Figure 3: Paper B + C visual contrast -->
+  <div class="figure-card">
+    <div class="fig-title" data-lang="zh">圖 3｜快讀雙鏡：世界模型放大 PPO × 具身思維鏈瘦身</div>
+    <div class="fig-title" data-lang="en">Fig 3 · Quick-Read Pair: Scaling World-Model RL × SparseSpec CoT Pruning</div>
+    <div class="svg-scroll"><svg viewBox="0 0 720 245" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Scaling RL in World Models vs SparseSpec compact VLA interface">
+  <rect x="0" y="0" width="720" height="245" rx="10" class="svg-bg"/>
+  <text x="20" y="26" font-size="13" font-weight="700" class="svg-text">快讀雙鏡：世界模型放大 PPO（快讀 1）× 具身思維鏈瘦身（快讀 2）</text>
+
+  <!-- Left: Paper B -->
+  <rect x="20" y="42" width="332" height="188" rx="8" class="svg-box-accent"/>
+  <text x="34" y="64" font-size="11.5" font-weight="700" class="svg-accent">Paper B｜Scaling RL in World Models</text>
+  <rect x="34" y="76" width="304" height="36" rx="6" class="svg-box"/>
+  <text x="44" y="98" font-size="10.2" class="svg-text">1. AI 生成＋審核代理自動造 1,024 任務 / 16,384 場景</text>
+  <rect x="34" y="118" width="304" height="44" rx="6" class="svg-box"/>
+  <text x="44" y="136" font-size="10.2" class="svg-text">2. Omni MoE 世界模型模擬頭＋腕視角回放</text>
+  <text x="44" y="153" font-size="9.8" class="svg-muted">獨立 VLM 依細則打分 → PPO 直接更新自迴歸 VLA</text>
+  <rect x="34" y="168" width="304" height="48" rx="6" class="svg-box-caution"/>
+  <text x="44" y="187" font-size="10.5" font-weight="700" class="svg-text">228 未見實機任務：41.58% → 70.70% SR</text>
+  <text x="44" y="205" font-size="10" class="svg-muted">平均完成時間省 40.5%（13.13s → 7.81s，17 技能全加速）</text>
+
+  <!-- Right: Paper C -->
+  <rect x="368" y="42" width="332" height="188" rx="8" class="svg-box"/>
+  <text x="382" y="64" font-size="11.5" font-weight="700" fill="var(--caution)">Paper C｜SparseSpec（VLA 推理瘦身）</text>
+  <rect x="382" y="76" width="304" height="36" rx="6" class="svg-box"/>
+  <text x="392" y="98" font-size="10.2" class="svg-text">1. 對 1B VLA 的 7 個具身思維鏈欄位逐一因果干預</text>
+  <rect x="382" y="118" width="304" height="44" rx="6" class="svg-box"/>
+  <text x="392" y="136" font-size="10.2" class="svg-text">2. 同時擾動「動作指令＋理由」掉分 &gt; 單獨掉分總和 2×</text>
+  <text x="392" y="153" font-size="9.8" class="svg-muted">裁掉多餘欄位，只留當前子任務＋精簡可編輯介面</text>
+  <rect x="382" y="168" width="304" height="48" rx="6" class="svg-box-accent"/>
+  <text x="392" y="187" font-size="10.5" font-weight="700" class="svg-accent">配對推測解碼提速 3.12×｜LIBERO-90 達 91.0%</text>
+  <text x="392" y="205" font-size="10" class="svg-muted">閉環模擬對「反轉移動／中斷抓取」人工編輯更聽話</text>
+</svg></div>
+    <div class="svg-hint" data-lang="zh">↔ 可左右滑動或點擊放大</div>
+    <div class="fig-guide">
+      <strong data-lang="zh">3 步看懂這張圖：</strong>
+      <strong data-lang="en">3-Step Reading Guide:</strong>
+      <ol>
+        <li data-lang="zh">左欄（快讀 1）：AI 出題＋審稿撐出 1,024 任務池，讓 PPO 在 Omni 世界模型練完直接上實機。</li>
+        <li data-lang="en">Left (Paper B): Generator + reviewer agents scale a 1,024-task pool for PPO inside an Omni world model.</li>
+        <li data-lang="zh">右欄（快讀 2）：因果干預找出真正左右動作的欄位，砍掉廢話換來 3.12× 提速與更聽話的急煞編輯。</li>
+        <li data-lang="en">Right (Paper C): Causal intervention prunes redundant CoT fields for 3.12× speed and sharper edit obedience.</li>
+        <li data-lang="zh">三篇串聯：人類影片預訓練（DexWAM）→ 世界模型大規模 RL（快讀 1）→ 推論介面瘦身（SparseSpec），正好對應具身大腦三階段生命週期。</li>
+        <li data-lang="en">Full arc: Human pretraining (DexWAM) → World-model RL scaling (Paper B) → Compact editable inference (SparseSpec).</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ==================== 4. ACTIVE RECALL (3 NARROW-GAP QUESTIONS) ==================== -->
+  <section id="active-recall">
+    <h2>
+      <span class="track" data-lang="zh">04 · 讀後檢核（工程取捨 A vs B）</span>
+      <span class="track" data-lang="en">04 · ACTIVE RECALL (ENGINEERING TRADE-OFFS)</span>
+      <span data-lang="zh">3 題窄縫判斷：確認你真的看懂關鍵機制</span>
+      <span data-lang="en">3 Narrow-Gap Trade-Off Checks</span>
+      <span class="read-time">2 min</span>
+    </h2>
+
+    <div class="quiz-box">
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q1｜你在做人類第一視角影片遷移到雙臂實機微調時，新增了左右腕鏡頭。直接把三張圖拼成一張大圖餵進模型，為何反而比「分視角＋50% 腕丟棄」掉分 26.7 個百分點？</span>
+          <span data-lang="en">Q1 · When fine-tuning a human-video pretrained model with new robot wrist cams, why does concatenating views drop 26.7 pp vs separate encoding + 50% wrist dropout?</span>
+        </summary>
+        <div class="quiz-ans">
+          <p data-lang="zh"><strong>解答：</strong>預訓練階段模型只看過單一頭戴視角，硬把三張圖拼成一張會破壞原本的空間佈局先驗（掉到 60.0%）；就算分開編碼，如果不做隨機丟棄，模型仍會偷懶過度依賴近距離腕鏡頭而忘掉頭部預訓練知識（73.3%）。唯有「分開編碼＋訓練期 50% 同步丟棄腕視角」才逼出雙視角互補，拉上 <strong>86.7%</strong>。</p>
+          <p data-lang="en"><strong>Answer:</strong> Concatenating views breaks the head-only spatial layout learned during pretraining (60.0%). Even with separate encoding, the policy over-relies on close-up wrist cams unless 50% wrist dropout forces it to preserve head-view priors (73.3% → <strong>86.7%</strong>).</p>
+        </div>
+      </details>
+
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q2｜看到快讀 B 把任務池從 16 擴到 1,024 後未見任務衝上 70.7%，為什麼不能直接假設「任務池越擴越大、機器人就會越做越快」？</span>
+          <span data-lang="en">Q2 · Paper B lifts unseen SR to 70.7% at 1,024 tasks—why shouldn't you assume scaling tasks further will keep making execution faster?</span>
+        </summary>
+        <div class="quiz-ans">
+          <p data-lang="zh"><strong>解答：</strong>看它的縮放表就會發現：平均完成時間從 SFT 的 13.13s 一路降到 256 任務的 <strong>7.67s（−41.6%）</strong>後就已觸底，擴到 1,024 任務時反而微幅回升到 <strong>7.81s（−40.5%）</strong>。這代表更廣的任務池主要繼續拉高「泛化成功率」，但「單任務動作速度」在 256 任務左右就開始飽和。</p>
+          <p data-lang="en"><strong>Answer:</strong> Mean completion time drops from 13.13s (SFT) to a floor of <strong>7.67s</strong> at 256 tasks, then ticks up slightly to <strong>7.81s</strong> at 1,024 tasks—showing broader task pools keep boosting generalization SR, while speed gains saturate around 256 tasks.</p>
+        </div>
+      </details>
+
+      <details class="quiz-card">
+        <summary>
+          <span data-lang="zh">Q3｜團隊想替 VLA 思維鏈瘦身加速，有人提議「直接把理由欄位全砍掉，只留動作指令就好」。根據 SparseSpec 的因果干預結果，這招藏著什麼風險？</span>
+          <span data-lang="en">Q3 · To speed up VLA reasoning, a teammate suggests deleting the rationale field and keeping only raw motion commands. What risk does SparseSpec's intervention expose?</span>
+        </summary>
+        <div class="quiz-ans">
+          <p data-lang="zh"><strong>解答：</strong>SparseSpec 發現「動作指令」與「理由」之間存在強烈超加性耦合——同時擾動兩者造成的掉分超過單獨掉分總和的 <strong>2 倍以上</strong>。這代表關鍵理由欄位不是廢話，而是支撐動作決策與人工干預（如急停、改向）生效的結構支架；砍欄位必須靠因果干預精準裁掉冗餘欄位，而不是盲砍核心理由。</p>
+          <p data-lang="en"><strong>Answer:</strong> Perturbing motion commands and rationale together drops accuracy by <strong>more than 2×</strong> the sum of individual drops, proving rationale acts as causal scaffolding for actions and mid-flight human edits—so pruning must be intervention-guided, not blind.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- ==================== 5. CEFR B1-B2 VOCABULARY & CONCLUSION ==================== -->
+  <details class="fold">
+    <summary data-lang="zh">附錄：6 個 CEFR B1–B2 高頻工程英語詞彙（點擊展開）</summary>
+    <summary data-lang="en">Appendix: 6 High-Frequency CEFR B1–B2 Engineering Terms</summary>
+    <dl class="gloss">
+      <dt>1. Egocentric video（第一視角影片）</dt>
+      <dd>Footage recorded from a head- or body-mounted camera showing what the person sees while using their hands.</dd>
+      <dt>2. Observation mismatch（觀測落差）</dt>
+      <dd>A gap between the camera views seen during pretraining (head only) and deployment (head plus wrist cams).</dd>
+      <dt>3. Wrist-view dropout（腕視角隨機丟棄）</dt>
+      <dd>Randomly hiding wrist camera images during training so the policy does not forget its head-camera skills.</dd>
+      <dt>4. Success rubric（成功評分細則）</dt>
+      <dd>A clear, checkable rule (e.g., which hand grips which edge) used by a VLM judge to grade simulated rollouts.</dd>
+      <dt>5. Causal intervention（因果干預）</dt>
+      <dd>Deliberately changing one internal text field to test whether it truly changes the robot's final action.</dd>
+      <dt>6. Grasp interruption（抓取中斷）</dt>
+      <dd>Editing a VLA's reasoning mid-task to tell the robot to abort a grasp before touching the wrong object.</dd>
+    </dl>
+  </details>
+
+  <div class="conclusion">
+    <div class="qa">
+      <span class="q" data-lang="zh">今日核心架構原則（#1 Architectural Principle）</span>
+      <span class="q" data-lang="en">#1 Architectural Principle</span>
+      <span class="a" data-lang="zh"><strong>用結構設計鎖住有效先驗，而不是盲目堆資料或堆字數：</strong>DexWAM 靠 67 維相機外參＋50% 腕丟棄保住人類影片先驗，SparseSpec 靠因果干預只留真正影響動作的推理欄位，兩者都證明「對齊介面」比硬堆規模更划算。</span>
+      <span class="a" data-lang="en"><strong>Design interfaces that preserve real signal instead of piling on raw tokens:</strong> DexWAM's 67-D camera extrinsics + 50% wrist dropout and SparseSpec's causal pruning both show that clean alignment beats brute force.</span>
+    </div>
+    <div class="qa">
+      <span class="q" data-lang="zh">今日最大部署提醒（#1 Deployment Caveat）</span>
+      <span class="q" data-lang="en">#1 Deployment Caveat</span>
+      <span class="a" data-lang="zh"><strong>看清「開源半套」與「無觸覺上限」：</strong>DexWAM 的 5 萬小時語料與實機推論碼未公開、未見物體翻箱仍僅 20%；而 Scaling WM-RL 與 SparseSpec 皆尚未開源——導入產線前務必先盤點手邊資料與觸覺需求。</span>
+      <span class="a" data-lang="en"><strong>Check release completeness and tactile ceilings:</strong> DexWAM's 50K hr dataset and runtime RTC code are private (with 20% unseen-object flipping), while Papers B and C have no public repos yet—audit your data and sensing budget first.</span>
+    </div>
+  </div>
+
+  <footer>
+    <span>Generated 2026-12-25 · Daily Paper Digest (@thing v3 Morandi · Threads v2.1)</span>
+    <span>Papers: 2612.09718 · 2612.35592 · 2612.32213</span>
+  </footer>
+
+  <script type="application/json" id="digest-metadata">
+{
+  "date": "2026-12-25",
+  "term_db_count": 12,
+  "papers": [
+    {
+      "arxiv_id": "2612.09718",
+      "short_name": "DexWAM",
+      "role": "deep_read",
+      "score": 88,
+      "milestone_candidate": true,
+      "branch_id": "1.3",
+      "one_line_breakthrough": "以5萬小時第一視角人類影片預訓練Wan2.2-5B+1.02B動作DiT（67維含相機外參）＋50%腕視角丟棄，20指靈巧手5任務均勝74.0%",
+      "one_line_limitation": "缺少觸覺回饋、未釋出5萬小時預訓練語料與推論碼、單一雙臂平台仍需150條遙操作示範且未見物體翻箱僅20%",
+      "glossary_keys": [
+        "world-model",
+        "mot",
+        "action-chunking",
+        "motion-retargeting",
+        "camera-extrinsics",
+        "ood",
+        "closed-loop"
+      ]
+    },
+    {
+      "arxiv_id": "2612.35592",
+      "short_name": "Scaling-WM-RL",
+      "role": "quick_read_1",
+      "score": 86,
+      "milestone_candidate": true,
+      "branch_id": "1.1",
+      "one_line_breakthrough": "以AI生成/審核代理造出1,024任務與16,384場景，在Omni多模態世界模型裡跑PPO，把228未見實機任務由41.58%拉到70.70%且快40.5%",
+      "one_line_limitation": "未開源程式與權重、算力成本與VLM裁判誤差未公開，且256→1,024任務的耗時優化出現飽和反彈（7.67s→7.81s）",
+      "glossary_keys": [
+        "world-model",
+        "ppo",
+        "moe",
+        "vla",
+        "ood",
+        "closed-loop"
+      ]
+    },
+    {
+      "arxiv_id": "2612.32213",
+      "short_name": "SparseSpec",
+      "role": "quick_read_2",
+      "score": 74,
+      "milestone_candidate": false,
+      "branch_id": "1.2",
+      "one_line_breakthrough": "對1B VLA七大具身思維鏈欄位做因果干預，裁成精簡可編輯介面並搭配推測解碼提速3.12倍，LIBERO-90達91.0%",
+      "one_line_limitation": "僅在1B模型與閉環模擬（LIBERO-90）驗證，缺實機測試與開源程式碼",
+      "glossary_keys": [
+        "vla",
+        "cot",
+        "speculative-decoding",
+        "closed-loop"
+      ]
+    }
+  ]
+}
+  </script>
+
+</article>
+
+<div class="svg-modal" id="svg-modal" onclick="if(event.target===this) closeSvgModal()">
+  <div class="svg-modal-inner">
+    <button class="svg-modal-close" type="button" onclick="closeSvgModal()">✕ Close</button>
+    <div class="svg-modal-content" id="svg-modal-content"></div>
+  </div>
+</div>
+
+<div class="term-backdrop" id="term-backdrop" onclick="if(event.target===this) closeTermSheet()">
+  <div class="term-sheet" role="dialog" aria-modal="true" aria-labelledby="ts-title">
+    <div class="term-sheet-head">
+      <div>
+        <div class="term-sheet-cat" id="ts-cat"></div>
+        <div class="term-sheet-title" id="ts-title"></div>
+      </div>
+      <button class="term-sheet-close" type="button" onclick="closeTermSheet()">✕</button>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-def"></span>
+      <p id="ts-def"></p>
+    </div>
+    <div class="term-row">
+      <span class="term-row-lbl" id="ts-lbl-int"></span>
+      <p id="ts-int"></p>
+    </div>
+    <div class="term-row paper-role">
+      <span class="term-row-lbl" id="ts-lbl-paper"></span>
+      <p id="ts-paper"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const TERM_DB = {
+  "world-model": {
+    "cat_zh": "具身基礎 · 預測與行動",
+    "cat_en": "Embodied Core · Prediction",
+    "title_zh": "世界動作模型（World Action Model / World Model）",
+    "title_en": "World Action Model (WAM / World Model)",
+    "def_zh": "不只輸出動作，還同步預測「做了這個動作之後，未來畫面會變成什麼樣子」的物理動態模型。",
+    "def_en": "A model that predicts future visual observations conditioned on actions, coupling physics foresight with control.",
+    "int_zh": "就像伸手拿滾燙水杯前，先在腦中預演水杯會不會傾斜灑出，再用預演畫面引導手指角度。",
+    "int_en": "Like picturing whether a mug will tilt before grabbing it, then letting that mental preview guide your fingers.",
+    "paper_zh": "DexWAM 讓未來影片潛在特徵直接引導 20 自由度靈巧手；快讀 B 則直接在 Omni 世界模型裡跑 1,024 任務 PPO 強化學習。",
+    "paper_en": "DexWAM feeds predicted video latents into 20-DoF finger control, while Paper B runs 1,024-task PPO directly inside an Omni world model."
+  },
+  "mot": {
+    "cat_zh": "模型架構 · 多專家耦合",
+    "cat_en": "Architecture · Dual Experts",
+    "title_zh": "混合 Transformer（Mixture-of-Transformers, MoT）",
+    "title_en": "Mixture-of-Transformers (MoT)",
+    "def_zh": "把不同模態（例如影片與機器人動作）放進各自獨立的權重分支，只在共享注意力層交換資訊的多模態架構。",
+    "def_en": "An architecture giving each modality its own Transformer weights while exchanging information through shared attention layers.",
+    "int_zh": "就像攝影師與機械臂技師各有專業筆記本，只在開會時交換重點，避免動作學習把影片常識洗壞。",
+    "int_en": "Like a filmmaker and a roboticist keeping separate notebooks and syncing only at shared attention meetings.",
+    "paper_zh": "DexWAM 把 Wan2.2-5B 影片專家與約 1.02B 動作 DiT 並排成 MoT，讓動作分支單向讀取未來影片特徵。",
+    "paper_en": "DexWAM pairs a Wan2.2-5B video expert with a ~1.02B Action DiT in an MoT where actions attend to future video latents."
+  },
+  "action-chunking": {
+    "cat_zh": "即時控制 · 軌跡平順",
+    "cat_en": "Control · Smooth Execution",
+    "title_zh": "動作分塊與即時銜接（Action Chunking / RTC）",
+    "title_en": "Action Chunking & Real-Time Chunking (RTC)",
+    "def_zh": "每次推論一次預測未來一整段連續動作而非單一時刻，並在訓練時模擬推論延遲以平順銜接相鄰片段。",
+    "def_en": "Predicting a multi-step action sequence per forward pass and conditioning on sampled inference delays to smooth chunk seams.",
+    "int_zh": "就像打字看一整句再連打，而不是打一個字停下來發呆半秒；RTC 則預先練習「邊執行上一段、邊算下一段」。",
+    "int_en": "Like executing a smooth phrase instead of stuttering word-by-word, with RTC rehearsing latency overlap during training.",
+    "paper_zh": "DexWAM 採用訓練期 RTC 減少真機塊間頓挫，在噴水澆花任務拿到 90% 成功率並降低單塊平均耗時。",
+    "paper_en": "DexWAM uses training-time RTC to smooth chunk transitions, reaching 90% SR on Spray the Flower with lower chunk latency."
+  },
+  "motion-retargeting": {
+    "cat_zh": "跨本體遷移 · 骨架映射",
+    "cat_en": "Cross-Embodiment · Mapping",
+    "title_zh": "動作重定向（Motion Retargeting）",
+    "title_en": "Motion Retargeting",
+    "def_zh": "將人類手部或身體關節的 3D 運動軌跡，依幾何與運動學約束轉換成特定機器人關節目標角度的技術。",
+    "def_en": "Mapping human hand or body 3D motion trajectories into feasible joint angles of a target robotic embodiment.",
+    "int_zh": "就像把真人鋼琴師的十指動作，翻譯成 20 顆馬達組成的機械手也能安全擺出的指型。",
+    "int_en": "Like translating a pianist's hand pose into motor angles that a 20-DoF mechanical hand can actually reach.",
+    "paper_zh": "DexWAM 把 5 萬小時影片中的 21 個人手關鍵點重定向到 20 自由度 Wuji2 靈巧手關節空間，並過濾指尖偏差過大的片段。",
+    "paper_en": "DexWAM retargets 21 human hand keypoints from 50K+ hr video into 20-DoF Wuji2 joint space and filters high-error clips."
+  },
+  "camera-extrinsics": {
+    "cat_zh": "3D 幾何 · 視角補償",
+    "cat_en": "3D Geometry · Camera Pose",
+    "title_zh": "相機外參（Camera Extrinsics）",
+    "title_en": "Camera Extrinsics",
+    "def_zh": "描述攝影機在 3D 空間中的位置與朝向（平移與旋轉）的幾何參數，用來區分「物體在動」還是「鏡頭在轉」。",
+    "def_en": "The 3D position and orientation of a camera in space, separating scene motion from head or camera movement.",
+    "int_zh": "戴頭戴攝影機轉頭時，整張桌子看起來在飄；記錄相機外參增量就能讓模型分清「是人轉頭，不是桌子飛走」。",
+    "int_en": "When you turn your head, the table appears to shift; tracking extrinsic deltas tells the model your head moved, not the table.",
+    "paper_zh": "DexWAM 在 67 維統一動作空間納入相機外參增量詞元，明顯壓低驗證集動作損失並提升疊杯與澆花成功率。",
+    "paper_en": "DexWAM includes camera extrinsic increments inside its 67-D action space, lowering validation loss and boosting stacking/spraying."
+  },
+  "ood": {
+    "cat_zh": "評估指標 · 泛化能力",
+    "cat_en": "Evaluation · Generalization",
+    "title_zh": "分佈外泛化（OOD Generalization）",
+    "title_en": "Out-of-Distribution (OOD) Generalization",
+    "def_zh": "策略在面對訓練示範從未看過的擺放佈局、背景顏色、新物體或全新任務組合時仍能完成的表現。",
+    "def_en": "How well a policy succeeds on unseen layouts, backgrounds, objects, or tasks outside its training set.",
+    "int_zh": "就像只在白桌練過疊藍杯，換成雜亂花桌布或換一個不同大小的盒子，手還能不能穩穩完成。",
+    "int_en": "Like practicing with blue cups on a white desk and then being tested on a new background or differently sized box.",
+    "paper_zh": "DexWAM 在未見佈局疊杯達 100%，但未見背景抓試管剩 40%、未見物體翻箱僅 20%；快讀 B 則在 228 項未見任務衝上 70.7%。",
+    "paper_en": "DexWAM hits 100% on unseen-layout stacking yet drops to 40% (background) and 20% (object); Paper B hits 70.7% across 228 unseen tasks."
+  },
+  "ppo": {
+    "cat_zh": "強化學習 · 策略更新",
+    "cat_en": "Reinforcement Learning · Policy",
+    "title_zh": "近端策略優化（PPO）",
+    "title_en": "Proximal Policy Optimization (PPO)",
+    "def_zh": "透過裁切更新幅度防止策略一次改過頭而崩盤的經典線上強化學習演算法，常搭配價值模型穩定訓練。",
+    "def_en": "An on-policy RL algorithm that clips policy updates to prevent destructive jumps while optimizing reward with a value model.",
+    "int_zh": "就像學騎車每次只微調一點重心，不讓自己因為某次偶爾成功就大幅亂改姿勢而摔車。",
+    "int_en": "Like nudging your balance gradually each practice run instead of overcorrecting and crashing after one lucky try.",
+    "paper_zh": "快讀 B 在 Omni 世界模型裡用 VLM 裁判打分＋PPO 更新自迴歸 VLA，不靠真機試錯就把未見任務成功率從 41.6% 拉到 70.7%。",
+    "paper_en": "Paper B runs PPO inside an Omni world model with VLM rubric rewards, lifting unseen real-robot SR from 41.6% to 70.7%."
+  },
+  "moe": {
+    "cat_zh": "模型架構 · 條件擴容",
+    "cat_en": "Architecture · Scaling",
+    "title_zh": "混合專家模型（Mixture of Experts, MoE）",
+    "title_en": "Mixture of Experts (MoE)",
+    "def_zh": "把大模型內部前饋層拆成多個專家子網路，每次輸入只啟動少數相關專家，以較低推論算力撐起大知識容量。",
+    "def_en": "Splitting feed-forward layers into specialized sub-networks and activating only a few per token for high capacity at lower compute.",
+    "int_zh": "就像大型醫院依症狀自動掛號給對應專科醫師，不用每次感冒都把全院十位醫師一起叫來會診。",
+    "int_en": "Like routing each patient to the right specialist instead of summoning every doctor in the hospital for every visit.",
+    "paper_zh": "快讀 B 以統一多模態 MoE（Omni）作為世界模型底座，同時吸收人類影片、UMI 示範與真機軌跡來模擬雙視角動態。",
+    "paper_en": "Paper B fine-tunes a unified multimodal MoE ('Omni') on human video, UMI demos, and robot trajectories to simulate head + wrist views."
+  },
+  "vla": {
+    "cat_zh": "具身控制 · 端到端策略",
+    "cat_en": "Embodied Control · Policy",
+    "title_zh": "視覺-語言-動作模型（VLA）",
+    "title_en": "Vision-Language-Action Model (VLA)",
+    "def_zh": "把攝影機畫面與自然語言指令直接映射成機器人動作輸出的端到端多模態策略模型。",
+    "def_en": "An end-to-end multimodal policy that maps camera images and language instructions directly to robot actions.",
+    "int_zh": "把「看懂畫面＋聽懂人話＋控制關節」整合成同一顆模型，讓機器人聽指令就能直接動手。",
+    "int_en": "Combining seeing, reading instructions, and acting inside one model so a robot executes commands directly.",
+    "paper_zh": "快讀 B 用世界模型 RL 強化自迴歸 VLA；快讀 C 則解剖 1B VLA 的 7 個文字思考欄位，砍掉冗詞讓它快 3.12 倍。",
+    "paper_en": "Paper B scales RL for an autoregressive VLA; Paper C dissects 7 text reasoning fields in a 1B VLA to make it 3.12x faster."
+  },
+  "cot": {
+    "cat_zh": "推理透明 · 思維鏈",
+    "cat_en": "Reasoning · Interpretability",
+    "title_zh": "具身思維鏈（Embodied Chain-of-Thought, CoT）",
+    "title_en": "Embodied Chain-of-Thought (ECoT)",
+    "def_zh": "讓 VLA 在輸出動作前先以文字寫出子任務、物體位置、運動方向與理由等中間步驟，方便人類監看與介入修改。",
+    "def_en": "Having a VLA emit structured text reasoning (subtasks, object cues, motion rationale) before actions so humans can inspect or edit it.",
+    "int_zh": "就像叫實習生動手前先唸出「我要往左移、打開夾爪」，主管聽出不對就能當場喊卡改口令。",
+    "int_en": "Like asking an apprentice to speak their next move aloud so a supervisor can catch and correct a mistake before contact.",
+    "paper_zh": "快讀 C 實證全套 CoT 太冗長且改不動，只留當前子任務與關鍵可編輯欄位（SparseSpec）反而更快也更聽指揮。",
+    "paper_en": "Paper C shows full ECoT is bloated and sluggish; trimming it to current subtask + compact editable fields runs faster and obeys edits better."
+  },
+  "speculative-decoding": {
+    "cat_zh": "推論加速 · 平行驗證",
+    "cat_en": "Inference · Speedup",
+    "title_zh": "推測解碼（Speculative Decoding）",
+    "title_en": "Speculative Decoding",
+    "def_zh": "先用快速機制一口氣猜出多個後續詞元，再由主模型單次前向平行驗證，在不改變輸出分佈下大幅降延遲。",
+    "def_en": "Drafting multiple future tokens quickly and verifying them in one parallel forward pass of the main model to cut latency losslessly.",
+    "int_zh": "就像請助教先快速打完一整句草稿，教授一眼掃完勾選正確部分，比教授自己一字一字手寫快得多。",
+    "int_en": "Like an assistant drafting a whole phrase for the professor to approve in one glance instead of writing word by word.",
+    "paper_zh": "快讀 C 在相同輸入與配對推測解碼條件下，瘦身後的 SparseSpec 比完整推理模型快上 3.12 倍。",
+    "paper_en": "Under matched inputs and speculative decoding, Paper C's compact SparseSpec interface runs 3.12x faster than full reasoning."
+  },
+  "closed-loop": {
+    "cat_zh": "系統驗證 · 即時回饋",
+    "cat_en": "Evaluation · Feedback",
+    "title_zh": "閉環控制與評估（Closed-Loop Control）",
+    "title_en": "Closed-Loop Control & Evaluation",
+    "def_zh": "每一步動作都真實改變環境狀態與下一刻攝影機畫面，模型必須即時承接前一步結果並持續修正的互動迴圈。",
+    "def_en": "An execution loop where every action alters the environment and next camera view, forcing continuous real-time correction.",
+    "int_zh": "不是看錄影帶填答案，而是真的上陣操作：如果剛剛沒抓準，下一秒得看著歪掉的杯子自己救回來。",
+    "int_en": "Not answering from a prerecorded clip—if a grasp slips now, you must see the tilted cup and recover on the next step.",
+    "paper_zh": "今日三篇全落腳閉環實戰：DexWAM 真機 5 任務、快讀 B 真機 228 未見任務、SparseSpec 閉環模擬即時改向與急停。",
+    "paper_en": "All three papers test true closed-loop control: DexWAM's 5 real tasks, Paper B's 228 unseen real tasks, and SparseSpec's mid-flight edits."
+  }
+};
+  const visitedTerms = new Set();
+
+  function updateTermProgress() {
+    var total = Object.keys(TERM_DB || {}).length;
+    var el = document.getElementById("term-progress");
+    if (!el || !total) return;
+    var lang = document.documentElement.getAttribute("data-active-lang") || "zh";
+    el.textContent = lang === "en"
+      ? "Checked " + visitedTerms.size + " / " + total + " terms"
+      : "已點閱 " + visitedTerms.size + " / " + total + " 個術語";
+  }
+
+  function openTermSheet(key) {
+    var item = TERM_DB && TERM_DB[key];
+    if (!item) return;
+    var isEn = (document.documentElement.getAttribute("data-active-lang") || "zh") === "en";
+    document.getElementById("ts-cat").textContent = isEn ? item.cat_en : item.cat_zh;
+    document.getElementById("ts-title").textContent = isEn ? item.title_en : item.title_zh;
+    document.getElementById("ts-lbl-def").textContent = isEn ? "1. General Definition (Reusable)" : "1. 通用定義（帶得走）";
+    document.getElementById("ts-def").textContent = isEn ? item.def_en : item.def_zh;
+    document.getElementById("ts-lbl-int").textContent = isEn ? "2. Core Intuition" : "2. 核心直覺（好記憶）";
+    document.getElementById("ts-int").textContent = isEn ? item.int_en : item.int_zh;
+    document.getElementById("ts-lbl-paper").textContent = isEn ? "3. Role in This Paper" : "3. 本篇用法（對號入座）";
+    document.getElementById("ts-paper").textContent = isEn ? item.paper_en : item.paper_zh;
+    document.getElementById("term-backdrop").classList.add("open");
+    visitedTerms.add(key);
+    document.querySelectorAll('button.term[data-term="' + key + '"]').forEach(function (b) { b.classList.add("visited"); });
+    updateTermProgress();
+  }
+
+  function closeTermSheet() {
+    var el = document.getElementById("term-backdrop");
+    if (el) el.classList.remove("open");
+  }
+
+  function setLang(lang) {
+    document.documentElement.setAttribute("data-active-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "zh" ? "zh-Hant-TW" : "en");
+    var bz = document.getElementById("btn-zh"), be = document.getElementById("btn-en");
+    if (bz) bz.classList.toggle("active", lang === "zh");
+    if (be) be.classList.toggle("active", lang === "en");
+    try { localStorage.setItem("daily_paper_lang", lang); } catch (e) {}
+    updateTermProgress();
+  }
+  function openMediaModal(el) {
+    var media = el.querySelector("svg, img");
+    if (!media) return;
+    document.getElementById("svg-modal-content").innerHTML = media.outerHTML;
+    document.getElementById("svg-modal").classList.add("open");
+  }
+  function closeSvgModal() {
+    document.getElementById("svg-modal").classList.remove("open");
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeSvgModal(); closeTermSheet(); }
+  });
+
+  (function init() {
+    var root = document.documentElement, btn = document.getElementById("themeToggle");
+    function syncTheme() { if (btn) btn.textContent = root.getAttribute("data-theme") === "dark" ? "淺色模式" : "深色模式"; }
+    syncTheme();
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        root.setAttribute("data-theme", next);
+        try { localStorage.setItem("thing-theme", next); } catch (e) {}
+        syncTheme();
+      });
+    }
+    try {
+      var savedLang = localStorage.getItem("daily_paper_lang");
+      if (savedLang === "en" || savedLang === "zh") setLang(savedLang);
+    } catch (e) {}
+    document.querySelectorAll(".svg-scroll, .fig-img-wrap").forEach(function (el) {
+      el.addEventListener("click", function () { openMediaModal(el); });
+    });
+    document.querySelectorAll("button.term").forEach(function (b) {
+      b.addEventListener("click", function () { openTermSheet(b.dataset.term); });
+    });
+    updateTermProgress();
+
+    /* ---------- @thing v3 純 CSS 數據圖表渲染器 (.hbar / .dv) ---------- */
+    function n(x) { return parseFloat(x); }
+    function mk(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+    function fmt(v, unit, sign, dec) { var s = isNaN(dec) ? (Math.round(v * 100) / 100).toString() : v.toFixed(dec); if (sign && v > 0) s = "+" + s; return s + (unit || ""); }
+
+    document.querySelectorAll(".hbar").forEach(function (box) {
+      var max = n(box.dataset.max), unit = box.dataset.unit || "", dec = parseInt(box.dataset.decimals, 10);
+      box.querySelectorAll(".hb-row").forEach(function (r) {
+        var v = n(r.dataset.value); r.textContent = "";
+        r.appendChild(mk("span", null, r.dataset.label));
+        var t = mk("span", "t"), i = mk("i"); i.style.width = Math.min(v / max * 100, 100) + "%"; t.appendChild(i); r.appendChild(t);
+        r.appendChild(mk("span", "v", r.dataset.text || fmt(v, unit, false, dec)));
+      });
+    });
+
+    document.querySelectorAll(".dv").forEach(function (box) {
+      var min = n(box.dataset.min), max = n(box.dataset.max), span = max - min, unit = box.dataset.unit || "";
+      var zero = (0 - min) / span * 100;
+      box.querySelectorAll(".dv-row").forEach(function (r) {
+        var v = n(r.dataset.value), w = Math.abs(v) / span * 100, dir = v >= 0 ? "up" : "down";
+        var track = mk("span", "dv-track"), bar = mk("i", "dv-bar " + (r.dataset.tone === "ref" ? "ref" : dir)), z = mk("i", "dv-zero");
+        bar.style.width = w + "%"; bar.style.left = (v >= 0 ? zero : zero - w) + "%"; z.style.left = zero + "%";
+        track.appendChild(bar); track.appendChild(z);
+        r.textContent = ""; r.appendChild(mk("span", "dv-label", r.dataset.label)); r.appendChild(track);
+        r.appendChild(mk("span", "dv-val " + (r.dataset.tone === "ref" ? "" : dir), r.dataset.text || fmt(v, unit, true, parseInt(box.dataset.decimals, 10))));
+      });
+    });
+
+    window.addEventListener("beforeprint", function () {
+      document.querySelectorAll("details").forEach(function (d) { d.open = true; });
+    });
+  })();
+</script>
+</body>
+</html>
